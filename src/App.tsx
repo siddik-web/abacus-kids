@@ -3,12 +3,19 @@ import { allLessons } from './curriculum';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { orderLessons, unlockedIds } from './lesson/engine';
 import type { Lesson, Track } from './lesson/types';
-import { useProgress } from './store/progress';
+import { drillRecord, useProgress } from './store/progress';
 import { isSoundEnabled, setSoundEnabled } from './audio';
+import { DRILL_INFO, DrillPlayer } from './drills/DrillPlayer';
+import type { DrillKind } from './drills/types';
+
+type View = 'lessons' | 'practice';
+const KINDS: DrillKind[] = ['flash', 'rhythm', 'listening'];
 
 export default function App() {
-  const { track, completed, stars, setTrack, recordResult } = useProgress();
+  const { track, completed, stars, drills, setTrack, recordResult, recordDrill } = useProgress();
   const [active, setActive] = useState<Lesson | null>(null);
+  const [drill, setDrill] = useState<DrillKind | null>(null);
+  const [view, setView] = useState<View>('lessons');
   const [sound, setSound] = useState(isSoundEnabled());
 
   const lessons = useMemo(() => orderLessons(allLessons, track), [track]);
@@ -19,6 +26,8 @@ export default function App() {
     setSound(!sound);
   };
 
+  const playing = active !== null || drill !== null;
+
   return (
     <main className="app">
       <header className="top">
@@ -28,14 +37,27 @@ export default function App() {
         </button>
       </header>
 
-      {active ? (
+      {active && (
         <LessonPlayer
           key={active.id}
           lesson={active}
           onFinish={(s, mastered) => recordResult(active.id, s, mastered)}
           onExit={() => setActive(null)}
         />
-      ) : (
+      )}
+
+      {drill && (
+        <DrillPlayer
+          key={`${track}-${drill}`}
+          kind={drill}
+          track={track}
+          startLevel={drillRecord(drills, track, drill).level}
+          onFinish={(summary) => recordDrill(track, summary)}
+          onExit={() => setDrill(null)}
+        />
+      )}
+
+      {!playing && (
         <>
           <div className="tabs" role="tablist" aria-label="Choose your level">
             {(['junior', 'senior'] as Track[]).map((t) => (
@@ -44,24 +66,57 @@ export default function App() {
               </button>
             ))}
           </div>
-          <ol className="lessons">
-            {lessons.map((l, i) => {
-              const isOpen = open.has(l.id);
-              const s = stars[l.id] ?? 0;
-              return (
-                <li key={l.id}>
-                  <button className="lesson" disabled={!isOpen} onClick={() => setActive(l)}>
-                    <span className="num">{isOpen ? i + 1 : '🔒'}</span>
-                    <span className="name">{l.title}</span>
-                    <span className="mini-stars" aria-label={`${s} stars`}>
-                      {'★'.repeat(s)}
-                      {'☆'.repeat(3 - s)}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="tabs small" role="tablist" aria-label="Lessons or practice">
+            {(['lessons', 'practice'] as View[]).map((v) => (
+              <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'tab on' : 'tab'} onClick={() => setView(v)}>
+                {v === 'lessons' ? '📘 Lessons' : '🎯 Practice'}
+              </button>
+            ))}
+          </div>
+
+          {view === 'lessons' && (
+            <ol className="lessons">
+              {lessons.map((l, i) => {
+                const isOpen = open.has(l.id);
+                const s = stars[l.id] ?? 0;
+                return (
+                  <li key={l.id}>
+                    <button className="lesson" disabled={!isOpen} onClick={() => setActive(l)}>
+                      <span className="num">{isOpen ? i + 1 : '🔒'}</span>
+                      <span className="name">{l.title}</span>
+                      <span className="mini-stars" aria-label={`${s} stars`}>
+                        {'★'.repeat(s)}
+                        {'☆'.repeat(3 - s)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+
+          {view === 'practice' && (
+            <ul className="lessons">
+              {KINDS.map((k) => {
+                const rec = drillRecord(drills, track, k);
+                return (
+                  <li key={k}>
+                    <button className="lesson" onClick={() => setDrill(k)}>
+                      <span className="num">{DRILL_INFO[k].icon}</span>
+                      <span className="name">
+                        {DRILL_INFO[k].title}
+                        <small className="sub">{rec.sessions > 0 ? `Best: ${rec.bestCorrect} correct · Level ${rec.level}` : DRILL_INFO[k].blurb}</small>
+                      </span>
+                      <span className="mini-stars" aria-label={`${rec.bestStars} stars`}>
+                        {'★'.repeat(rec.bestStars)}
+                        {'☆'.repeat(3 - rec.bestStars)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </>
       )}
     </main>

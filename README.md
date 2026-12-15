@@ -27,8 +27,8 @@ npm run preview
 | 0 | Docs and scaffold, PWA, tests | done |
 | 1 | Soroban component and bead math | done |
 | 2 | Lesson engine and player (basic) | done, hint animations still to do |
-| 3 | Drills (flash, rhythm, listening) | next |
-| 4 | Mental mode (progressive fading) | planned; `hideBeads` prop already exists |
+| 3 | Drills (flash, rhythm, listening) | done |
+| 4 | Mental mode (progressive fading) | next; `hideBeads` prop already exists |
 | 5 | Rewards and parent area | planned |
 | 6 | Polish, Lighthouse, deploy | planned |
 

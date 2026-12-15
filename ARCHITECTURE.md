@@ -18,7 +18,11 @@ src/
     junior/*.json     lesson content (data only)
     senior/*.json
     index.ts          loads all lesson JSON at build time
-  store/progress.ts   Zustand store (track, completed lessons, stars), persisted to localStorage
+  drills/
+    generate.ts       seeded item generators per track and level (flash, rhythm, listening)
+    engine.ts         answers, rhythm timing, adaptive level, stars (pure, tested)
+    DrillPlayer.tsx   timed 3-minute session UI with metronome and spoken sequences
+  store/progress.ts   Zustand store (track, completed lessons, stars, drill records), persisted to localStorage
   audio.ts            tiny WebAudio sounds, vibration, speech synthesis (all optional, fail silently)
 scripts/
   validate-curriculum.mjs   schema + answer-fits-on-rods + unlock-chain checks
@@ -34,8 +38,17 @@ scripts/
 - **Sound** uses a small WebAudio helper instead of an audio library for now (no assets to cache). Swap in Howler later if recorded sounds are wanted.
 - **Storage** is `localStorage` via Zustand persist for now. Planned: move to IndexedDB (Dexie) when the parent area and per-child profiles arrive in Phase 5.
 
+## Drills
+
+- **Flash:** a number appears (and is spoken); the child sets it on the abacus.
+- **Rhythm:** a two-term sum with the first term preset; a metronome ticks and a row of dots counts down the beats. Running out of beats is a gentle miss and the answer is shown. Tempo and beats per question get faster with level.
+- **Listening:** 3 to 5 terms are spoken one at a time ("5, plus 3, minus 2"); the child keeps the running total on the abacus, and Check unlocks once the sequence has finished.
+- **Adaptive difficulty:** 4 right in a row moves up a level, 3 wrong in a row moves down (levels 1-5). The level a session ends on is where the next one starts, stored per track and drill kind.
+- Generated items always keep the running total between 0 and the rods' capacity, so they are always possible on the abacus. This is covered by tests.
+- Sessions default to 3 minutes (`DEFAULT_DURATION`); the clock only runs while a question is active.
+
 ## Known gaps (planned)
 - Finger-technique hint animations (hints are text only today)
 - Per-child profiles, parent gate and dashboard
-- Drills and mental mode screens
+- Mental mode screens
 - Recorded voice (speech synthesis is used for now)

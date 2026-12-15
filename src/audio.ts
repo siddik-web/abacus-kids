@@ -44,6 +44,11 @@ export function playClick() {
   }
 }
 
+/** Metronome tick for rhythm drills; the first beat of a question is accented. */
+export function playTick(accent = false) {
+  tone(accent ? 1200 : 800, 0.06, 'triangle', accent ? 0.09 : 0.05);
+}
+
 export function playSuccess() {
   tone(523, 0.15, 'triangle', 0.1);
   tone(659, 0.15, 'triangle', 0.1, 0.12);

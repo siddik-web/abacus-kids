@@ -104,3 +104,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .soroban .bead, .progress-bar { transition: none; }
 }
+
+/* drills */
+.tabs.small { margin-top: -4px; }
+.tabs.small .tab { min-height: 52px; font-size: 1.05rem; }
+.lesson .sub { display: block; font-size: 0.85rem; font-weight: 500; opacity: 0.75; margin-top: 2px; }
+.drill-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 4px; }
+.chip { background: #fff3c4; border-radius: 14px; padding: 6px 14px; font-weight: 800; }
+.beats { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+.beat { width: 18px; height: 18px; border-radius: 50%; background: #eadcb6; transition: background 0.1s; }
+.beat.on { background: var(--good); }
+.btn:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
