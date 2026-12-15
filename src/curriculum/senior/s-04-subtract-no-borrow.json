@@ -1,0 +1,88 @@
+{
+  "id": "s-04-subtract-no-borrow",
+  "track": "senior",
+  "title": "Subtracting two digits",
+  "rods": 2,
+  "intro": {
+    "voice": "Take away the tens and the ones.",
+    "animation": "sub-2d"
+  },
+  "problems": [
+    {
+      "type": "sub",
+      "operands": [
+        24,
+        12
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        24,
+        13
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        20,
+        20
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        24,
+        1
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        28,
+        17
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        28,
+        24
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        28,
+        21
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        26,
+        15
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        22,
+        11
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        26,
+        10
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 20
+  },
+  "unlocks": "s-05-subtract-with-borrow"
+}

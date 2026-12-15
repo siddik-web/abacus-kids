@@ -1,0 +1,78 @@
+{
+  "id": "j-01-numbers-1-to-4",
+  "track": "junior",
+  "title": "Numbers 1 to 4",
+  "rods": 1,
+  "intro": {
+    "voice": "Let's count beads! Pull up one to four beads.",
+    "animation": "beads-up"
+  },
+  "problems": [
+    {
+      "type": "set",
+      "operands": [
+        3
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        1
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 12
+  },
+  "unlocks": "j-02-heaven-bead"
+}

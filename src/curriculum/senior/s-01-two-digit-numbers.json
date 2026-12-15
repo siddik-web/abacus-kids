@@ -1,0 +1,78 @@
+{
+  "id": "s-01-two-digit-numbers",
+  "track": "senior",
+  "title": "Two-digit numbers",
+  "rods": 2,
+  "intro": {
+    "voice": "Tens on the left, ones on the right. Show the number!",
+    "animation": "two-digit"
+  },
+  "problems": [
+    {
+      "type": "set",
+      "operands": [
+        52
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        68
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        12
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        58
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        60
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        72
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        90
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        84
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        98
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        26
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 20
+  },
+  "unlocks": "s-02-add-no-carry"
+}

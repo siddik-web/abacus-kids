@@ -1,0 +1,88 @@
+{
+  "id": "s-07-multiplication-intro",
+  "track": "senior",
+  "title": "Multiplication begins",
+  "rods": 3,
+  "intro": {
+    "voice": "Multiply and show the answer on the abacus.",
+    "animation": "mul-intro"
+  },
+  "problems": [
+    {
+      "type": "mul",
+      "operands": [
+        2,
+        2
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        3,
+        2
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        2,
+        3
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        3,
+        2
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        2,
+        2
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        2,
+        2
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        2,
+        2
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        2,
+        2
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        2,
+        2
+      ]
+    },
+    {
+      "type": "mul",
+      "operands": [
+        2,
+        2
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 20
+  },
+  "unlocks": "s-08-division-intro"
+}

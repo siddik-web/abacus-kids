@@ -1,0 +1,98 @@
+{
+  "id": "j-04-friends-of-5",
+  "track": "junior",
+  "title": "Friends of 5: adding",
+  "rods": 1,
+  "intro": {
+    "voice": "Five has friends! When the bottom beads are full, call the top bead.",
+    "animation": "friends5-add"
+  },
+  "problems": [
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        2,
+        3
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        4
+      ],
+      "hint": "use-heaven-bead"
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 12
+  },
+  "unlocks": "j-05-friends-of-5-subtract"
+}

@@ -1,0 +1,88 @@
+{
+  "id": "s-06-three-digits",
+  "track": "senior",
+  "title": "Three-digit numbers",
+  "rods": 3,
+  "intro": {
+    "voice": "Hundreds, tens and ones! Add and subtract bigger numbers.",
+    "animation": "three-digit"
+  },
+  "problems": [
+    {
+      "type": "add",
+      "operands": [
+        161,
+        10
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        550,
+        110
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        314,
+        238
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        414,
+        256
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        177,
+        298
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        214,
+        272
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        114,
+        96
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        290,
+        374
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        450,
+        358
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        370,
+        358
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 20
+  },
+  "unlocks": "s-07-multiplication-intro"
+}

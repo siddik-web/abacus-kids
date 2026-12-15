@@ -1,0 +1,98 @@
+{
+  "id": "j-07-friends-of-10-subtract",
+  "track": "junior",
+  "title": "Friends of 10: subtracting",
+  "rods": 2,
+  "intro": {
+    "voice": "Borrow from the next rod to take beads away.",
+    "animation": "friends10-sub"
+  },
+  "problems": [
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        2
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        3
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        12,
+        7
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        2
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        2
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        2
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        2
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        2
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        2
+      ],
+      "hint": "borrow-from-tens"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        2
+      ],
+      "hint": "borrow-from-tens"
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 12
+  },
+  "unlocks": "j-08-review"
+}

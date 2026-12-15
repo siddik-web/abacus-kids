@@ -1,0 +1,88 @@
+{
+  "id": "j-03-add-1-to-4",
+  "track": "junior",
+  "title": "Adding 1 to 4",
+  "rods": 1,
+  "intro": {
+    "voice": "Let's add with the bottom beads!",
+    "animation": "add-earth"
+  },
+  "problems": [
+    {
+      "type": "add",
+      "operands": [
+        1,
+        3
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        2,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        3,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        2
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        3,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        2,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        2,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        2,
+        1
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 12
+  },
+  "unlocks": "j-04-friends-of-5"
+}

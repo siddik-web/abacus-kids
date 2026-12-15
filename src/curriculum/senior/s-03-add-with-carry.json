@@ -1,0 +1,88 @@
+{
+  "id": "s-03-add-with-carry",
+  "track": "senior",
+  "title": "Adding with carrying",
+  "rods": 2,
+  "intro": {
+    "voice": "When the ones are full, carry to the tens.",
+    "animation": "add-carry"
+  },
+  "problems": [
+    {
+      "type": "add",
+      "operands": [
+        72,
+        8
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        32,
+        28
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        22,
+        48
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        22,
+        68
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        42,
+        28
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        12,
+        8
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        32,
+        8
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        52,
+        8
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        62,
+        28
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        32,
+        48
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 20
+  },
+  "unlocks": "s-04-subtract-no-borrow"
+}

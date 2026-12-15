@@ -1,0 +1,88 @@
+{
+  "id": "s-08-division-intro",
+  "track": "senior",
+  "title": "Division begins",
+  "rods": 2,
+  "intro": {
+    "voice": "Share equally! Show how many in each group.",
+    "animation": "div-intro"
+  },
+  "problems": [
+    {
+      "type": "div",
+      "operands": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        6,
+        3
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        6,
+        2
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        4,
+        2
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 20
+  },
+  "unlocks": null
+}

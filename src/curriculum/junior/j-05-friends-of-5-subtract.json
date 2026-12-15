@@ -1,0 +1,98 @@
+{
+  "id": "j-05-friends-of-5-subtract",
+  "track": "junior",
+  "title": "Friends of 5: subtracting",
+  "rods": 1,
+  "intro": {
+    "voice": "Now let's take beads away using the top bead.",
+    "animation": "friends5-sub"
+  },
+  "problems": [
+    {
+      "type": "sub",
+      "operands": [
+        7,
+        3
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        1
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        6,
+        2
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        2
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        6,
+        4
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        1
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        1
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        1
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        1
+      ],
+      "hint": "give-back-heaven"
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        1
+      ],
+      "hint": "give-back-heaven"
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 12
+  },
+  "unlocks": "j-06-friends-of-10-add"
+}

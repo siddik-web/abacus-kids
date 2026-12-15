@@ -1,0 +1,88 @@
+{
+  "id": "s-02-add-no-carry",
+  "track": "senior",
+  "title": "Adding two digits",
+  "rods": 2,
+  "intro": {
+    "voice": "Add the tens and the ones. No carrying yet!",
+    "animation": "add-2d"
+  },
+  "problems": [
+    {
+      "type": "add",
+      "operands": [
+        66,
+        30
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        50,
+        10
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        12,
+        10
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        52,
+        10
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        20,
+        24
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        58,
+        10
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        34,
+        32
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        48,
+        10
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        26,
+        70
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        46,
+        40
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 20
+  },
+  "unlocks": "s-03-add-with-carry"
+}

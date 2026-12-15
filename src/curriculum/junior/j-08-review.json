@@ -1,0 +1,88 @@
+{
+  "id": "j-08-review",
+  "track": "junior",
+  "title": "Super review",
+  "rods": 2,
+  "intro": {
+    "voice": "Let's show what you know!",
+    "animation": "review"
+  },
+  "problems": [
+    {
+      "type": "add",
+      "operands": [
+        5,
+        2
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        8,
+        6
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        4,
+        9
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        8,
+        7
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        9
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        6,
+        3
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        6
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        9,
+        5
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        2,
+        5
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        2,
+        7
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 12
+  },
+  "unlocks": null
+}

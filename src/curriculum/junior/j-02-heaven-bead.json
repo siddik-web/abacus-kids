@@ -1,0 +1,78 @@
+{
+  "id": "j-02-heaven-bead",
+  "track": "junior",
+  "title": "The heaven bead",
+  "rods": 1,
+  "intro": {
+    "voice": "The top bead is worth five! Push it down to the beam.",
+    "animation": "heaven-bead"
+  },
+  "problems": [
+    {
+      "type": "set",
+      "operands": [
+        5
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        8
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        7
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        6
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        9
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        6
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        7
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        8
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        6
+      ]
+    },
+    {
+      "type": "set",
+      "operands": [
+        5
+      ]
+    }
+  ],
+  "mastery": {
+    "correct": 8,
+    "of": 10,
+    "maxSecondsEach": 12
+  },
+  "unlocks": "j-03-add-1-to-4"
+}
