@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { allLessons } from './curriculum';
 import { LessonPlayer } from './lesson/LessonPlayer';
 import { orderLessons } from './lesson/engine';
 import type { Lesson, Track } from './lesson/types';
 import { getDrill, useActive, useProgress } from './store/progress';
 import { limitReached, localDate, openLessons, visibleStreak } from './store/profile';
-import { isSoundEnabled, setSoundEnabled } from './audio';
+import { setSoundEnabled, setVoiceEnabled } from './audio';
+import { useSettings } from './store/settings';
 import { DRILL_INFO, DrillPlayer } from './drills/DrillPlayer';
 import type { DrillKind } from './drills/types';
 import { MentalPlayer } from './mental/MentalPlayer';
@@ -36,7 +37,7 @@ export default function App() {
   const [mental, setMental] = useState(false);
   const [view, setView] = useState<View>('lessons');
   const [screen, setScreen] = useState<Screen>('home');
-  const [sound, setSound] = useState(isSoundEnabled());
+  const { sound, voice, reduceMotion, setSound } = useSettings();
   const [won, setWon] = useState<Stop[]>([]);
 
   const track = child.track;
@@ -48,10 +49,14 @@ export default function App() {
   const playing = active !== null || drill !== null || mental;
   usePlayTimer(playing, logTime);
 
-  const toggleSound = () => {
-    setSoundEnabled(!sound);
-    setSound(!sound);
-  };
+  // keep the audio helpers and the page in step with the saved settings
+  useEffect(() => {
+    setSoundEnabled(sound);
+    setVoiceEnabled(voice);
+  }, [sound, voice]);
+  useEffect(() => {
+    document.documentElement.dataset.reduceMotion = reduceMotion ? 'on' : 'off';
+  }, [reduceMotion]);
 
   /** Run a result-recording action and celebrate any new stops on the reward map. */
   const celebrate = (record: () => void) => {
@@ -85,7 +90,7 @@ export default function App() {
         <h1>🧮 Abacus Kids</h1>
         <div className="top-actions">
           {streak > 0 && (
-            <span className="chip" aria-label={`${streak} day streak`}>
+            <span className="chip" role="img" aria-label={`${streak} day streak`}>
               🔥 {streak}
             </span>
           )}
@@ -94,7 +99,7 @@ export default function App() {
               🔒
             </button>
           )}
-          <button className="btn ghost" onClick={toggleSound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>
+          <button className="btn ghost" onClick={() => setSound(!sound)} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>
             {sound ? '🔊' : '🔇'}
           </button>
         </div>
@@ -183,7 +188,7 @@ export default function App() {
                     <button className="lesson" disabled={!isOpen} onClick={() => setActiveLesson(l)}>
                       <span className="num">{isOpen ? i + 1 : '🔒'}</span>
                       <span className="name">{l.title}</span>
-                      <span className="mini-stars" aria-label={`${s} stars`}>
+                      <span className="mini-stars" role="img" aria-label={`${s} stars`}>
                         {'★'.repeat(s)}
                         {'☆'.repeat(3 - s)}
                       </span>
@@ -206,7 +211,7 @@ export default function App() {
                         {DRILL_INFO[k].title}
                         <small className="sub">{rec.sessions > 0 ? `Best: ${rec.bestCorrect} correct · Level ${rec.level}` : DRILL_INFO[k].blurb}</small>
                       </span>
-                      <span className="mini-stars" aria-label={`${rec.bestStars} stars`}>
+                      <span className="mini-stars" role="img" aria-label={`${rec.bestStars} stars`}>
                         {'★'.repeat(rec.bestStars)}
                         {'☆'.repeat(3 - rec.bestStars)}
                       </span>
@@ -226,7 +231,7 @@ export default function App() {
                           {rec.sessions > 0 ? `Best: ${rec.bestCorrect} correct · ${stageById(rec.level).name}` : 'The beads fade away. See them in your mind!'}
                         </small>
                       </span>
-                      <span className="mini-stars" aria-label={`${rec.bestStars} stars`}>
+                      <span className="mini-stars" role="img" aria-label={`${rec.bestStars} stars`}>
                         {'★'.repeat(rec.bestStars)}
                         {'☆'.repeat(3 - rec.bestStars)}
                       </span>

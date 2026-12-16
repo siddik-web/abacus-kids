@@ -159,7 +159,7 @@ body {
 .field-row label { display: grid; gap: 4px; font-weight: 700; flex: 1; min-width: 140px; }
 .parent input[type='text'], .parent input:not([type]), .parent select { min-height: 48px; border: 3px solid #e6cd85; border-radius: 14px; padding: 0 12px; font-size: 1rem; background: #fff; color: var(--ink); }
 .parent .btn { min-height: 52px; font-size: 1.05rem; padding: 0 18px; }
-.btn.danger { background: #e76f51; color: #fff; box-shadow: 0 4px 0 #a8452c; }
+.btn.danger { background: #b23a25; color: #fff; box-shadow: 0 4px 0 #7f2616; }
 .confirm { background: #fff1ec; }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0; }
 .stats div { background: #fff8e7; border-radius: 14px; padding: 8px 12px; }
@@ -172,3 +172,48 @@ body {
 .spots li { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff8e7; border-radius: 12px; padding: 8px 12px; }
 .switch { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 .switch input { width: 28px; height: 28px; }
+
+/* finger hints */
+.hint-player { display: grid; gap: 8px; justify-items: center; }
+.hint-title { margin: 0; font-size: 1.2rem; font-weight: 800; }
+.hint-caption { min-height: 120px; text-align: center; display: grid; align-content: start; gap: 2px; width: 100%; }
+.hint-caption p { margin: 2px 0; font-size: 1.15rem; }
+.hint-op { font-size: 1.6rem !important; }
+.hint-finger { font-size: 2rem; }
+.hint-note { display: inline-block; justify-self: center; background: #fff3c4; border-radius: 12px; padding: 4px 12px; font-weight: 800; font-size: 0.95rem !important; }
+.hint-done { background: #d6f5ee; border-radius: 14px; padding: 6px 12px; font-weight: 800; }
+
+/* touch, focus and motion polish */
+html { overscroll-behavior-y: contain; -webkit-text-size-adjust: 100%; }
+body { -webkit-user-select: none; user-select: none; }
+input, select, textarea { -webkit-user-select: text; user-select: text; }
+button, [role='tab'], .lesson, .kid, .pad-key { touch-action: manipulation; }
+:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 3px; border-radius: 12px; }
+[data-reduce-motion='on'] *, [data-reduce-motion='on'] *::before, [data-reduce-motion='on'] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* small screens and landscape */
+.tabs .tab { min-width: 0; }
+.soroban { max-height: 58vh; }
+@media (max-width: 380px) {
+  .app { padding-left: 12px; padding-right: 12px; }
+  .top h1 { font-size: 1.1rem; white-space: nowrap; min-width: 0; }
+  .top-actions { gap: 6px; }
+  .top-actions .btn { min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 1rem; }
+  .tabs { gap: 8px; }
+  .tabs .tab { font-size: 1.05rem; }
+  .tabs.small .tab { white-space: normal; font-size: 0.85rem; line-height: 1.1; padding: 4px 2px; }
+  .reward-top { gap: 4px; }
+  .reward-num { font-size: 1.25rem; }
+  .pad-keys { grid-template-columns: repeat(3, 68px); }
+}
+.chip { white-space: nowrap; }
+
+.page-title { font-size: 1.5rem; margin: 4px 0; }
+.parent .page-title { margin: 4px 0; }
+
+.parent .card > h2 { font-size: 1.25rem; }
+.parent .card > h3 { font-size: 1.05rem; }

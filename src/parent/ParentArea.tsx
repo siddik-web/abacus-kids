@@ -6,6 +6,8 @@ import type { Track } from '../lesson/types';
 import { DRILL_INFO } from '../drills/DrillPlayer';
 import type { DrillKind } from '../drills/types';
 import { MAX_CHILDREN, useProgress } from '../store/progress';
+import { useSettings } from '../store/settings';
+import { useInstallPrompt } from '../useInstallPrompt';
 import {
   AVATARS,
   LIMIT_OPTIONS,
@@ -50,6 +52,8 @@ function readFile(file: File): Promise<string> {
 
 export function ParentArea({ onClose }: Props) {
   const store = useProgress();
+  const settings = useSettings();
+  const install = useInstallPrompt();
   const { profiles, activeId } = store;
   const child = profiles.find((p) => p.id === activeId) ?? profiles[0];
   const today = localDate(new Date());
@@ -134,7 +138,7 @@ export function ParentArea({ onClose }: Props) {
   return (
     <section className="parent" aria-label="Parent area">
       <div className="row between">
-        <h2>👨‍👩‍👧 Parent area</h2>
+        <h1 className="page-title">👨‍👩‍👧 Parent area</h1>
         <button className="btn ghost" onClick={onClose}>
           Done
         </button>
@@ -161,7 +165,7 @@ export function ParentArea({ onClose }: Props) {
       )}
 
       <div className="card">
-        <h3>Children</h3>
+        <h2>Children</h2>
         <div className="kids" role="group" aria-label="Choose a child">
           {profiles.map((p) => (
             <button key={p.id} className={p.id === child.id ? 'kid on' : 'kid'} aria-pressed={p.id === child.id} onClick={() => switchChild(p)}>
@@ -206,9 +210,9 @@ export function ParentArea({ onClose }: Props) {
       </div>
 
       <div className="card">
-        <h3>
+        <h2>
           {child.avatar} {child.name}'s progress
-        </h3>
+        </h2>
         <dl className="stats">
           <div>
             <dt>Junior lessons</dt>
@@ -238,7 +242,7 @@ export function ParentArea({ onClose }: Props) {
           </div>
         </dl>
 
-        <h4>Last 7 days</h4>
+        <h3>Last 7 days</h3>
         <div className="bars" role="img" aria-label={`Play time, last 7 days: ${days.map((d) => `${d.date} ${minutesText(d.seconds)}`).join(', ')}`}>
           {days.map((d) => (
             <div key={d.date} className="bar-col">
@@ -248,7 +252,7 @@ export function ParentArea({ onClose }: Props) {
           ))}
         </div>
 
-        <h4>Needs more practice</h4>
+        <h3>Needs more practice</h3>
         {spots.length === 0 ? (
           <p className="soft-note">Nothing stands out yet. Weak spots show up after a few sessions.</p>
         ) : (
@@ -264,7 +268,7 @@ export function ParentArea({ onClose }: Props) {
       </div>
 
       <div className="card">
-        <h3>Daily time limit</h3>
+        <h2>Daily time limit</h2>
         <label className="field-row">
           <span>Play time per day</span>
           <select
@@ -283,7 +287,7 @@ export function ParentArea({ onClose }: Props) {
       </div>
 
       <div className="card">
-        <h3>{trackName(child.track)} lessons</h3>
+        <h2>{trackName(child.track)} lessons</h2>
         <div className="row between">
           <p className="soft-note">Unlock a lesson to let {child.name} skip ahead.</p>
           <button className="btn ghost" onClick={() => store.openAll(child.id, trackLessons.map((l) => l.id))}>
@@ -310,7 +314,39 @@ export function ParentArea({ onClose }: Props) {
       </div>
 
       <div className="card">
-        <h3>Your data</h3>
+        <h2>Sound and motion</h2>
+        <label className="switch">
+          <input type="checkbox" checked={settings.sound} onChange={(e) => settings.setSound(e.target.checked)} />
+          <span>Sounds</span>
+        </label>
+        <label className="switch">
+          <input type="checkbox" checked={settings.voice} onChange={(e) => settings.setVoice(e.target.checked)} />
+          <span>Spoken instructions</span>
+        </label>
+        <label className="switch">
+          <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => settings.setReduceMotion(e.target.checked)} />
+          <span>Reduce motion (no automatic animations)</span>
+        </label>
+        <p className="soft-note">These settings are for this device. Devices that ask for reduced motion are respected automatically.</p>
+      </div>
+
+      <div className="card">
+        <h2>Install the app</h2>
+        {install.installed ? (
+          <p className="soft-note">✓ Installed on this device. It works offline.</p>
+        ) : install.canInstall ? (
+          <button className="btn" onClick={() => void install.install()}>
+            Install on this device
+          </button>
+        ) : (
+          <p className="soft-note">
+            To install: on iPhone or iPad, tap Share, then Add to Home Screen. On Android, open the browser menu and tap Install app. Once installed it works offline.
+          </p>
+        )}
+      </div>
+
+      <div className="card">
+        <h2>Your data</h2>
         <p className="soft-note">Everything is stored only on this device. Make a backup to move it to another device.</p>
         <div className="row">
           <button className="btn" onClick={download}>

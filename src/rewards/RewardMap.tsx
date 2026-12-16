@@ -32,11 +32,11 @@ export function RewardMap({ profile, today }: Props) {
       {streak === 0 && <p className="soft-note">Practice today to start a new streak! 🌟</p>}
 
       {map.next && (
-        <div className="next-stop card" aria-label={`${map.starsToNext} stars to ${map.next.name}`}>
+        <div className="next-stop card">
           <p className="big">
             {map.starsToNext} more {map.starsToNext === 1 ? 'star' : 'stars'} to reach {map.next.icon} {map.next.name}
           </p>
-          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(map.fractionToNext * 100)}>
+          <div className="progress" role="progressbar" aria-label={`Progress to ${map.next.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(map.fractionToNext * 100)}>
             <div className="progress-bar" style={{ width: `${map.fractionToNext * 100}%` }} />
           </div>
         </div>

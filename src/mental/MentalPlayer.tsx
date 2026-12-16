@@ -166,7 +166,7 @@ export function MentalPlayer({ track, startStage, duration = DEFAULT_DURATION, o
     return (
       <section className="card center">
         <h2>{summary.stars >= 2 ? 'Amazing mind! 🎉' : 'Good practice! 💪'}</h2>
-        <div className="stars" aria-label={`${summary.stars} stars`}>
+        <div className="stars" role="img" aria-label={`${summary.stars} stars`}>
           {[1, 2, 3].map((n) => (
             <span key={n} className={n <= summary.stars ? 'star on' : 'star'}>
               ★
@@ -199,7 +199,7 @@ export function MentalPlayer({ track, startStage, duration = DEFAULT_DURATION, o
     <section className="card">
       <div className="drill-bar">
         <span className="chip">{cfg.name}</span>
-        <span className="chip" aria-label="time left">
+        <span className="chip" role="timer" aria-label="time left">
           ⏱ {mins}:{secs}
         </span>
         <span className="chip">✓ {answers.filter(Boolean).length}</span>

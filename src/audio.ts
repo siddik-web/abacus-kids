@@ -4,6 +4,7 @@
  */
 let ctx: AudioContext | null = null;
 let soundOn = true;
+let voiceOn = true;
 
 export function setSoundEnabled(on: boolean) {
   soundOn = on;
@@ -12,6 +13,12 @@ export function setSoundEnabled(on: boolean) {
 
 export function isSoundEnabled() {
   return soundOn;
+}
+
+/** Spoken instructions can be switched off on their own; muting sound also silences them. */
+export function setVoiceEnabled(on: boolean) {
+  voiceOn = on;
+  if (!on && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
 function tone(freq: number, duration: number, type: OscillatorType = 'sine', gain = 0.08, delay = 0) {
@@ -61,7 +68,7 @@ export function playTryAgain() {
 }
 
 export function speak(text: string) {
-  if (!soundOn || !('speechSynthesis' in window)) return;
+  if (!soundOn || !voiceOn || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);

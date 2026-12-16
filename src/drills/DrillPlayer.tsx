@@ -171,7 +171,7 @@ export function DrillPlayer({ kind, track, startLevel, duration = DEFAULT_DURATI
     return (
       <section className="card center">
         <h2>{summary.stars >= 2 ? 'Fantastic! 🎉' : 'Good practice! 💪'}</h2>
-        <div className="stars" aria-label={`${summary.stars} stars`}>
+        <div className="stars" role="img" aria-label={`${summary.stars} stars`}>
           {[1, 2, 3].map((n) => (
             <span key={n} className={n <= summary.stars ? 'star on' : 'star'}>
               ★
@@ -199,7 +199,7 @@ export function DrillPlayer({ kind, track, startLevel, duration = DEFAULT_DURATI
         <span className="chip">
           Level {level}
         </span>
-        <span className="chip" aria-label="time left">
+        <span className="chip" role="timer" aria-label="time left">
           ⏱ {mins}:{secs}
         </span>
         <span className="chip">

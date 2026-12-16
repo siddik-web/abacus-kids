@@ -8,18 +8,25 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'],
       manifest: {
+        id: '/',
         name: 'Abacus Kids',
         short_name: 'Abacus Kids',
-        description: 'Learn abacus and mental math the fun way.',
+        description: 'Learn abacus and mental math the fun way, for ages 4 to 8.',
+        lang: 'en',
+        categories: ['education', 'kids'],
         theme_color: '#ffb703',
         background_color: '#fff8e7',
         display: 'standalone',
         orientation: 'portrait',
+        scope: '/',
         start_url: '/',
         icons: [
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
         ]
       },
       workbox: { globPatterns: ['**/*.{js,css,html,svg,json,png,mp3,ogg}'] }

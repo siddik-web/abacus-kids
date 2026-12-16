@@ -14,6 +14,8 @@ src/
     types.ts          Lesson, Problem, Attempt
     engine.ts         expectedAnswer, mastery, unlocking (pure, fully tested)
     LessonPlayer.tsx  intro -> problems -> feedback -> result
+    hint.ts           finger-technique step generator for add and subtract (pure, brute-force tested)
+    HintPlayer.tsx    shows those steps on a copy of the abacus, one move at a time
   curriculum/
     junior/*.json     lesson content (data only)
     senior/*.json
@@ -37,7 +39,11 @@ src/
     profile.ts        a child's data and all the logic on it: results, streak, play time, limits, weak spots (pure)
     exportData.ts     backup file: build, parse and sanitize untrusted input (pure)
     progress.ts       Zustand store of children, persisted to localStorage (version 2)
+    settings.ts       device settings: sound, voice, reduce motion (persisted)
   usePlayTimer.ts     counts visible play seconds while a lesson or drill is open
+  useReducedMotion.ts device setting or parent setting, whichever asks for less motion
+  useInstallPrompt.ts "add to home screen" support
+  ErrorBoundary.tsx   friendly screen instead of a blank page if something breaks
   audio.ts            tiny WebAudio sounds, vibration, speech synthesis (all optional, fail silently)
 scripts/
   validate-curriculum.mjs   schema + answer-fits-on-rods + unlock-chain checks
@@ -87,7 +93,27 @@ Four stages, each a step further from the beads:
 - **Parent area:** per-child progress, a 7-day play time chart, average session length, weak spots (under 70% correct after at least 5 answers), lesson unlock overrides, daily limit, add, rename and remove children, backup export and import, reset one child or everything. Destructive actions ask for confirmation in the page.
 - **Backup file:** JSON with `app`, `version` and `profiles`. Import treats the file as untrusted: unknown fields are dropped, numbers are clamped, bad dates and ids are repaired, and a failed import leaves the current data untouched.
 
+## Finger-technique hints
+
+`buildHint(problem, rods)` works out the exact bead moves for add and subtract problems with any number of terms and digits, working left to right like a real soroban:
+
+- direct moves: thumb pulls bottom beads up; index finger pushes them down
+- friend of 5: add the top bead and take away the friend, or the reverse for subtraction
+- friend of 10: carry 1 to the next rod then take away the friend, or borrow 1 then add the friend; carries and borrows can chain across rods (99 + 1, 100 - 1)
+
+Each step records the rod, the move, the finger, the abacus value before and after, and an optional note ("Friend of 5", "Carry", "Borrow"). The generator checks its own result against the real answer and returns `null` when it cannot make a useful hint (more than 14 steps, numbers that do not fit, multiplication or division). Tests replay every hint for all two-rod additions and subtractions, plus thousands of random three-rod and three-term cases, validating every step as a legal bead move.
+
+In a lesson, the Hint button swaps the child's abacus for the demo, which plays automatically and can be stepped through with buttons; "My turn!" brings back the child's own beads exactly as they left them. With reduced motion on, nothing plays by itself.
+
+## Settings, accessibility and offline
+
+- **Settings** (sounds, spoken instructions, reduce motion) are per device and remembered. Muting sound also silences speech. Reduce motion follows the device setting too, and sets a `data-reduce-motion` attribute that switches off every CSS transition and animation.
+- **Accessibility:** every screen was scanned with axe (see README). Notable choices: real headings on every screen, progress bars with roles and names, star and timer displays with roles, a visible focus outline, 44px or larger touch targets, and no information carried by colour alone.
+- **Touch:** double-tap zoom, pull-to-refresh and text selection are switched off on the play screens so a child's taps do not trigger them.
+- **Offline:** the service worker precaches the whole app, so it works after a single visit. `registerType: 'autoUpdate'` installs new versions in the background.
+- **Errors:** an error boundary shows a friendly screen with a Try again button; progress lives on the device and is not lost.
+
 ## Known gaps (planned)
-- Finger-technique hint animations (hints are text only today)
+- Hint demos show a moving abacus and finger icons, not an animated hand
 - Parent gate is a child-proofing check only; there is no PIN or account
 - Recorded voice (speech synthesis is used for now)

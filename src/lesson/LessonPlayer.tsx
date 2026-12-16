@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Soroban } from '../soroban/Soroban';
+import { HintPlayer } from './HintPlayer';
+import { buildHint } from './hint';
 import { playSuccess, playTryAgain, speak } from '../audio';
 import {
   evaluateSession,
@@ -38,6 +40,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
   const startedAt = useRef(0);
 
   const problem = problems[index];
+  const hint = useMemo(() => buildHint(problem, lesson.rods), [problem, lesson.rods]);
 
   useEffect(() => {
     if (phase === 'intro') speak(lesson.intro.voice);
@@ -99,7 +102,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
     return (
       <section className="card center">
         <h2>{r.mastered ? 'You did it! 🎉' : 'Good practice! 💪'}</h2>
-        <div className="stars" aria-label={`${r.stars} stars`}>
+        <div className="stars" role="img" aria-label={`${r.stars} stars`}>
           {[1, 2, 3].map((n) => (
             <span key={n} className={n <= r.stars ? 'star on' : 'star'}>
               ★
@@ -119,7 +122,15 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
 
   return (
     <section className="card">
-      <div className="progress" aria-label={`Question ${index + 1} of ${problems.length}`}>
+      <div
+        className="progress"
+        role="progressbar"
+        aria-label="Lesson progress"
+        aria-valuemin={0}
+        aria-valuemax={problems.length}
+        aria-valuenow={index}
+        aria-valuetext={`Question ${index + 1} of ${problems.length}`}
+      >
         <div className="progress-bar" style={{ width: `${(index / problems.length) * 100}%` }} />
       </div>
       <p className="problem" aria-live="polite">
@@ -127,17 +138,15 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
         {problem.type !== 'set' && ' = ?'}
       </p>
 
-      <Soroban
-        rods={lesson.rods}
-        value={value}
-        onChange={setValue}
-        readOnly={phase === 'feedback'}
-        highlightRod={showHint ? 0 : undefined}
-      />
+      {showHint && hint && phase === 'problem' ? (
+        <HintPlayer key={index} problem={problem} rods={lesson.rods} onDone={() => setShowHint(false)} />
+      ) : (
+        <Soroban rods={lesson.rods} value={value} onChange={setValue} readOnly={phase === 'feedback'} />
+      )}
 
-      {phase === 'problem' && (
+      {phase === 'problem' && !(showHint && hint) && (
         <div className="row">
-          {problem.hint && (
+          {(hint || problem.hint) && (
             <button className="btn ghost" onClick={() => setShowHint(true)}>
               💡 Hint
             </button>
@@ -147,7 +156,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
           </button>
         </div>
       )}
-      {showHint && problem.hint && phase === 'problem' && <p className="hint">{HINTS[problem.hint] ?? 'Look at the beads carefully.'}</p>}
+      {showHint && !hint && problem.hint && phase === 'problem' && <p className="hint">{HINTS[problem.hint] ?? 'Look at the beads carefully.'}</p>}
 
       {phase === 'feedback' && (
         <div className={lastCorrect ? 'feedback good' : 'feedback soft'} role="status">

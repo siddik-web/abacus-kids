@@ -29,7 +29,7 @@ export function ParentGate({ onPass, onCancel }: Props) {
 
   return (
     <section className="card center" aria-labelledby="gate-title">
-      <h2 id="gate-title">🔒 Grown-ups only</h2>
+      <h1 id="gate-title" className="page-title">🔒 Grown-ups only</h1>
       <p>Please answer to continue.</p>
       <p className="problem">{gate.question}</p>
       {missed && (
