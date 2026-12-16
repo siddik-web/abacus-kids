@@ -115,3 +115,13 @@ body {
 .beat { width: 18px; height: 18px; border-radius: 50%; background: #eadcb6; transition: background 0.1s; }
 .beat.on { background: var(--good); }
 .btn:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+
+/* number pad */
+.pad { display: grid; gap: 10px; justify-items: center; margin-top: 8px; }
+.pad-display { font-size: 2.6rem; font-weight: 800; min-width: 160px; text-align: center; padding: 4px 16px; border-radius: 16px; background: #fff3c4; }
+.pad-keys { display: grid; grid-template-columns: repeat(3, 76px); gap: 10px; }
+.pad-key { min-height: 64px; border: 0; border-radius: 18px; background: var(--accent); color: var(--accent-ink); font-size: 1.6rem; font-weight: 800; box-shadow: 0 4px 0 #d98f00; cursor: pointer; }
+.pad-key:active { transform: translateY(2px); box-shadow: 0 2px 0 #d98f00; }
+.pad-key.alt { background: #ffeab0; box-shadow: 0 4px 0 #e6cd85; }
+.pad-key.ok { background: var(--good); color: #fff; box-shadow: 0 4px 0 #1b6e64; }
+.pad-key:disabled { opacity: 0.45; box-shadow: none; cursor: default; }

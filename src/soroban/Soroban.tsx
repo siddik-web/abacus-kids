@@ -25,6 +25,8 @@ export interface SorobanProps {
   hideBeads?: boolean;
   /** place to highlight, 0 = ones rod, 1 = tens rod, ... */
   highlightRod?: number;
+  /** 0 to 1; use a lower value for the faint-beads step of mental mode (default 1) */
+  beadOpacity?: number;
 }
 
 const ROD_W = 64;
@@ -56,7 +58,8 @@ export function Soroban({
   readOnly = false,
   showLabels = true,
   hideBeads = false,
-  highlightRod
+  highlightRod,
+  beadOpacity = 1
 }: SorobanProps) {
   const safeRods = Math.min(MAX_RODS, Math.max(1, Math.floor(rods)));
   const safeValue = Number.isInteger(value) && value >= 0 && value <= maxValue(safeRods) ? value : 0;
@@ -151,7 +154,7 @@ export function Soroban({
         }
 
         return (
-          <g key={r}>
+          <g key={r} opacity={Math.min(1, Math.max(0.1, beadOpacity))}>
             <g
               className="bead"
               data-testid={`heaven-${r}`}

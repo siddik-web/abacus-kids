@@ -5,11 +5,14 @@ export interface DrillItem {
   terms: number[];
 }
 
+/** Practice activities that keep a record: the three drills plus mental mode. */
+export type PracticeKind = DrillKind | 'mental';
+
 export interface DrillSummary {
-  kind: DrillKind;
+  kind: PracticeKind;
   total: number;
   correct: number;
-  /** level the child finished on (1-5) */
+  /** level the child finished on (1-5); for mental mode this is the fade stage (1-4) */
   level: number;
   stars: number;
 }

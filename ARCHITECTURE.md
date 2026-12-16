@@ -22,6 +22,10 @@ src/
     generate.ts       seeded item generators per track and level (flash, rhythm, listening)
     engine.ts         answers, rhythm timing, adaptive level, stars (pure, tested)
     DrillPlayer.tsx   timed 3-minute session UI with metronome and spoken sequences
+  mental/
+    engine.ts         fade stages, stage stepping, visualization turns, number pad entry (pure, tested)
+    NumberPad.tsx     big kid-sized pad for typing answers
+    MentalPlayer.tsx  timed session with fading beads and look-then-recall questions
   store/progress.ts   Zustand store (track, completed lessons, stars, drill records), persisted to localStorage
   audio.ts            tiny WebAudio sounds, vibration, speech synthesis (all optional, fail silently)
 scripts/
@@ -47,8 +51,21 @@ scripts/
 - Generated items always keep the running total between 0 and the rods' capacity, so they are always possible on the abacus. This is covered by tests.
 - Sessions default to 3 minutes (`DEFAULT_DURATION`); the clock only runs while a question is active.
 
+## Mental mode
+
+Four stages, each a step further from the beads:
+
+1. **Beads:** full abacus, answer set on the beads.
+2. **Faint beads:** the abacus is drawn at 40% opacity (`beadOpacity`), answer still set on the beads.
+3. **Ghost beads:** only a dashed outline is shown (`hideBeads`); the answer is typed on the number pad.
+4. **In your head:** no abacus at all; number pad only.
+
+- Questions are the same two-term sums as the rhythm drill, with difficulty 1 to 3 following the stage.
+- Every third question is a **visualization question**: the beads show a number for 3 seconds, vanish, and the child types what they saw.
+- 5 right in a row moves up a stage, 3 wrong in a row moves back one. The stage a session ends on is where the next one starts (stored under the `mental` practice kind).
+- Wrong answers are always gentle ("Nice try! The answer is...").
+
 ## Known gaps (planned)
 - Finger-technique hint animations (hints are text only today)
 - Per-child profiles, parent gate and dashboard
-- Mental mode screens
 - Recorded voice (speech synthesis is used for now)

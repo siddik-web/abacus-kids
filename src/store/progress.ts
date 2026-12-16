@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Track } from '../lesson/types';
-import type { DrillKind, DrillSummary } from '../drills/types';
+import type { DrillSummary, PracticeKind } from '../drills/types';
 
 export interface DrillRecord {
   sessions: number;
@@ -11,7 +11,7 @@ export interface DrillRecord {
   level: number;
 }
 
-const key = (track: Track, kind: DrillKind) => `${track}:${kind}`;
+const key = (track: Track, kind: PracticeKind) => `${track}:${kind}`;
 
 interface ProgressState {
   track: Track;
@@ -27,7 +27,7 @@ interface ProgressState {
   reset: () => void;
 }
 
-export const drillRecord = (drills: Record<string, DrillRecord>, track: Track, kind: DrillKind): DrillRecord =>
+export const drillRecord = (drills: Record<string, DrillRecord>, track: Track, kind: PracticeKind): DrillRecord =>
   drills[key(track, kind)] ?? { sessions: 0, bestCorrect: 0, bestStars: 0, level: 1 };
 
 export const useProgress = create<ProgressState>()(

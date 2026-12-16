@@ -28,8 +28,8 @@ npm run preview
 | 1 | Soroban component and bead math | done |
 | 2 | Lesson engine and player (basic) | done, hint animations still to do |
 | 3 | Drills (flash, rhythm, listening) | done |
-| 4 | Mental mode (progressive fading) | next; `hideBeads` prop already exists |
-| 5 | Rewards and parent area | planned |
+| 4 | Mental mode (progressive fading) | done |
+| 5 | Rewards and parent area | next |
 | 6 | Polish, Lighthouse, deploy | planned |
 
 See `ARCHITECTURE.md` for how it is put together and `CURRICULUM.md` for adding lessons.

@@ -7,6 +7,8 @@ import { drillRecord, useProgress } from './store/progress';
 import { isSoundEnabled, setSoundEnabled } from './audio';
 import { DRILL_INFO, DrillPlayer } from './drills/DrillPlayer';
 import type { DrillKind } from './drills/types';
+import { MentalPlayer } from './mental/MentalPlayer';
+import { stageById } from './mental/engine';
 
 type View = 'lessons' | 'practice';
 const KINDS: DrillKind[] = ['flash', 'rhythm', 'listening'];
@@ -15,6 +17,7 @@ export default function App() {
   const { track, completed, stars, drills, setTrack, recordResult, recordDrill } = useProgress();
   const [active, setActive] = useState<Lesson | null>(null);
   const [drill, setDrill] = useState<DrillKind | null>(null);
+  const [mental, setMental] = useState(false);
   const [view, setView] = useState<View>('lessons');
   const [sound, setSound] = useState(isSoundEnabled());
 
@@ -26,7 +29,7 @@ export default function App() {
     setSound(!sound);
   };
 
-  const playing = active !== null || drill !== null;
+  const playing = active !== null || drill !== null || mental;
 
   return (
     <main className="app">
@@ -54,6 +57,16 @@ export default function App() {
           startLevel={drillRecord(drills, track, drill).level}
           onFinish={(summary) => recordDrill(track, summary)}
           onExit={() => setDrill(null)}
+        />
+      )}
+
+      {mental && (
+        <MentalPlayer
+          key={`${track}-mental`}
+          track={track}
+          startStage={drillRecord(drills, track, 'mental').level}
+          onFinish={(summary) => recordDrill(track, summary)}
+          onExit={() => setMental(false)}
         />
       )}
 
@@ -115,6 +128,23 @@ export default function App() {
                   </li>
                 );
               })}
+              <li>
+                <button className="lesson" onClick={() => setMental(true)}>
+                  <span className="num">🧠</span>
+                  <span className="name">
+                    Mental
+                    <small className="sub">
+                      {drillRecord(drills, track, 'mental').sessions > 0
+                        ? `Best: ${drillRecord(drills, track, 'mental').bestCorrect} correct · ${stageById(drillRecord(drills, track, 'mental').level).name}`
+                        : 'The beads fade away. See them in your mind!'}
+                    </small>
+                  </span>
+                  <span className="mini-stars" aria-label={`${drillRecord(drills, track, 'mental').bestStars} stars`}>
+                    {'★'.repeat(drillRecord(drills, track, 'mental').bestStars)}
+                    {'☆'.repeat(3 - drillRecord(drills, track, 'mental').bestStars)}
+                  </span>
+                </button>
+              </li>
             </ul>
           )}
         </>
