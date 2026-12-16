@@ -7,7 +7,7 @@ Two tracks:
 - **Junior** (about ages 4-6): number recognition, bead counting, friends of 5 and 10, voice-guided.
 - **Senior** (about ages 7-8+): two- and three-digit add/subtract with carry and borrow, intro multiplication and division.
 
-No accounts, no ads, no tracking, no external links. Progress is stored on the device.
+No accounts, no ads, no tracking, no external links. Progress is stored on the device, for up to 6 children. A parent area (behind a times-table check) shows progress, sets a daily time limit, unlocks lessons and makes backups.
 
 ## Run it
 
@@ -29,8 +29,8 @@ npm run preview
 | 2 | Lesson engine and player (basic) | done, hint animations still to do |
 | 3 | Drills (flash, rhythm, listening) | done |
 | 4 | Mental mode (progressive fading) | done |
-| 5 | Rewards and parent area | next |
-| 6 | Polish, Lighthouse, deploy | planned |
+| 5 | Rewards and parent area | done |
+| 6 | Polish, Lighthouse, deploy | next |
 
 See `ARCHITECTURE.md` for how it is put together and `CURRICULUM.md` for adding lessons.
 

@@ -107,7 +107,7 @@ body {
 
 /* drills */
 .tabs.small { margin-top: -4px; }
-.tabs.small .tab { min-height: 52px; font-size: 1.05rem; }
+.tabs.small .tab { min-height: 52px; font-size: 0.95rem; padding: 0 4px; white-space: nowrap; }
 .lesson .sub { display: block; font-size: 0.85rem; font-weight: 500; opacity: 0.75; margin-top: 2px; }
 .drill-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 4px; }
 .chip { background: #fff3c4; border-radius: 14px; padding: 6px 14px; font-weight: 800; }
@@ -125,3 +125,50 @@ body {
 .pad-key.alt { background: #ffeab0; box-shadow: 0 4px 0 #e6cd85; }
 .pad-key.ok { background: var(--good); color: #fff; box-shadow: 0 4px 0 #1b6e64; }
 .pad-key:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+
+/* header, children, rewards, parent area */
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.top-actions .btn { min-width: 52px; min-height: 52px; padding: 0 12px; font-size: 1.1rem; }
+.kids { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.kid { min-height: 52px; padding: 0 16px; border: 3px solid var(--accent); border-radius: 18px; background: #fff; color: var(--ink); font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+.kid.on { background: var(--accent); }
+.soft-note { background: #eef6ff; border-radius: 14px; padding: 10px 14px; margin: 8px 0; font-size: 0.95rem; }
+.center-text { text-align: center; }
+.row.between { justify-content: space-between; align-items: center; }
+
+.reward-top { display: flex; justify-content: space-around; text-align: center; gap: 8px; margin-bottom: 12px; }
+.reward-stat { display: grid; gap: 2px; font-size: 0.85rem; }
+.reward-num { font-size: 1.5rem; font-weight: 800; }
+.next-stop { margin-bottom: 14px; }
+.path { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.stop { display: flex; align-items: center; gap: 12px; width: 82%; padding: 10px 16px; border-radius: 20px; background: #f3ead2; opacity: 0.8; }
+.stop:nth-child(even) { margin-left: auto; }
+.stop.reached { background: #d6f5ee; opacity: 1; }
+.stop-icon { font-size: 2rem; }
+.stop-name { flex: 1; font-weight: 800; }
+.stop-stars { font-weight: 800; }
+.celebrate { display: flex; align-items: center; gap: 12px; background: #fff3c4; border-radius: 20px; padding: 10px 16px; margin: 8px 0; flex-wrap: wrap; }
+.celebrate-icon { font-size: 2.4rem; }
+.celebrate .big { flex: 1; margin: 0; }
+.rest-icon { font-size: 4rem; }
+
+.parent { display: grid; gap: 14px; padding-bottom: 24px; }
+.parent h2, .parent h3, .parent h4 { margin: 4px 0; }
+.parent .card { display: grid; gap: 10px; }
+.field-row { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.field-row label { display: grid; gap: 4px; font-weight: 700; flex: 1; min-width: 140px; }
+.parent input[type='text'], .parent input:not([type]), .parent select { min-height: 48px; border: 3px solid #e6cd85; border-radius: 14px; padding: 0 12px; font-size: 1rem; background: #fff; color: var(--ink); }
+.parent .btn { min-height: 52px; font-size: 1.05rem; padding: 0 18px; }
+.btn.danger { background: #e76f51; color: #fff; box-shadow: 0 4px 0 #a8452c; }
+.confirm { background: #fff1ec; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0; }
+.stats div { background: #fff8e7; border-radius: 14px; padding: 8px 12px; }
+.stats dt { font-size: 0.8rem; opacity: 0.75; }
+.stats dd { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.bars { display: flex; align-items: end; gap: 8px; height: 90px; }
+.bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 2px; }
+.bar { width: 100%; background: var(--good); border-radius: 6px 6px 0 0; min-height: 3px; }
+.spots { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.spots li { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff8e7; border-radius: 12px; padding: 8px 12px; }
+.switch { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.switch input { width: 28px; height: 28px; }

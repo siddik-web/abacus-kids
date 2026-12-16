@@ -1,77 +1,163 @@
 import { useMemo, useState } from 'react';
 import { allLessons } from './curriculum';
 import { LessonPlayer } from './lesson/LessonPlayer';
-import { orderLessons, unlockedIds } from './lesson/engine';
+import { orderLessons } from './lesson/engine';
 import type { Lesson, Track } from './lesson/types';
-import { drillRecord, useProgress } from './store/progress';
+import { getDrill, useActive, useProgress } from './store/progress';
+import { limitReached, localDate, openLessons, visibleStreak } from './store/profile';
 import { isSoundEnabled, setSoundEnabled } from './audio';
 import { DRILL_INFO, DrillPlayer } from './drills/DrillPlayer';
 import type { DrillKind } from './drills/types';
 import { MentalPlayer } from './mental/MentalPlayer';
 import { stageById } from './mental/engine';
+import { Celebration, RewardMap } from './rewards/RewardMap';
+import { newlyReached } from './rewards/map';
+import type { Stop } from './rewards/map';
+import { ParentGate } from './parent/ParentGate';
+import { ParentArea } from './parent/ParentArea';
+import { usePlayTimer } from './usePlayTimer';
 
-type View = 'lessons' | 'practice';
+type View = 'lessons' | 'practice' | 'rewards';
+type Screen = 'home' | 'gate' | 'parent';
 const KINDS: DrillKind[] = ['flash', 'rhythm', 'listening'];
 
+const starsOfActive = () => {
+  const s = useProgress.getState();
+  return (s.profiles.find((p) => p.id === s.activeId) ?? s.profiles[0]).starsEarned;
+};
+
 export default function App() {
-  const { track, completed, stars, drills, setTrack, recordResult, recordDrill } = useProgress();
-  const [active, setActive] = useState<Lesson | null>(null);
+  const child = useActive();
+  const profiles = useProgress((s) => s.profiles);
+  const { setActive, setTrack, recordResult, recordDrill, logTime } = useProgress.getState();
+
+  const [active, setActiveLesson] = useState<Lesson | null>(null);
   const [drill, setDrill] = useState<DrillKind | null>(null);
   const [mental, setMental] = useState(false);
   const [view, setView] = useState<View>('lessons');
+  const [screen, setScreen] = useState<Screen>('home');
   const [sound, setSound] = useState(isSoundEnabled());
+  const [won, setWon] = useState<Stop[]>([]);
 
+  const track = child.track;
+  const today = localDate(new Date());
   const lessons = useMemo(() => orderLessons(allLessons, track), [track]);
-  const open = useMemo(() => unlockedIds(lessons, completed), [lessons, completed]);
+  const open = useMemo(() => openLessons(lessons, child), [lessons, child]);
+  const streak = visibleStreak(child.streak, today);
+
+  const playing = active !== null || drill !== null || mental;
+  usePlayTimer(playing, logTime);
 
   const toggleSound = () => {
     setSoundEnabled(!sound);
     setSound(!sound);
   };
 
-  const playing = active !== null || drill !== null || mental;
+  /** Run a result-recording action and celebrate any new stops on the reward map. */
+  const celebrate = (record: () => void) => {
+    const before = starsOfActive();
+    record();
+    const reached = newlyReached(before, starsOfActive());
+    if (reached.length > 0) setWon(reached);
+  };
+
+  if (screen === 'gate') {
+    return (
+      <main className="app">
+        <ParentGate onPass={() => setScreen('parent')} onCancel={() => setScreen('home')} />
+      </main>
+    );
+  }
+
+  if (screen === 'parent') {
+    return (
+      <main className="app">
+        <ParentArea onClose={() => setScreen('home')} />
+      </main>
+    );
+  }
+
+  const resting = !playing && limitReached(child, today);
 
   return (
     <main className="app">
       <header className="top">
         <h1>🧮 Abacus Kids</h1>
-        <button className="btn ghost" onClick={toggleSound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>
-          {sound ? '🔊' : '🔇'}
-        </button>
+        <div className="top-actions">
+          {streak > 0 && (
+            <span className="chip" aria-label={`${streak} day streak`}>
+              🔥 {streak}
+            </span>
+          )}
+          {!playing && (
+            <button className="btn ghost" onClick={() => setScreen('gate')} aria-label="Parents">
+              🔒
+            </button>
+          )}
+          <button className="btn ghost" onClick={toggleSound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>
+            {sound ? '🔊' : '🔇'}
+          </button>
+        </div>
       </header>
 
       {active && (
         <LessonPlayer
           key={active.id}
           lesson={active}
-          onFinish={(s, mastered) => recordResult(active.id, s, mastered)}
-          onExit={() => setActive(null)}
+          onFinish={(result) => celebrate(() => recordResult(active.id, result))}
+          onExit={() => setActiveLesson(null)}
         />
       )}
 
       {drill && (
         <DrillPlayer
-          key={`${track}-${drill}`}
+          key={`${child.id}-${track}-${drill}`}
           kind={drill}
           track={track}
-          startLevel={drillRecord(drills, track, drill).level}
-          onFinish={(summary) => recordDrill(track, summary)}
+          startLevel={getDrill(child, track, drill).level}
+          onFinish={(summary) => celebrate(() => recordDrill(track, summary))}
           onExit={() => setDrill(null)}
         />
       )}
 
       {mental && (
         <MentalPlayer
-          key={`${track}-mental`}
+          key={`${child.id}-${track}-mental`}
           track={track}
-          startStage={drillRecord(drills, track, 'mental').level}
-          onFinish={(summary) => recordDrill(track, summary)}
+          startStage={getDrill(child, track, 'mental').level}
+          onFinish={(summary) => celebrate(() => recordDrill(track, summary))}
           onExit={() => setMental(false)}
         />
       )}
 
-      {!playing && (
+      {resting && (
+        <section className="card center rest" aria-label="Time to rest">
+          <span className="rest-icon" aria-hidden="true">
+            🌙
+          </span>
+          <h2>Great practice today, {child.name}!</h2>
+          <p className="big">Time to rest your brain. Come back tomorrow for more fun!</p>
+          {streak > 0 && <p>🔥 {streak} {streak === 1 ? 'day' : 'days'} in a row</p>}
+          <button className="btn ghost" onClick={() => setScreen('gate')}>
+            🔒 Parents
+          </button>
+        </section>
+      )}
+
+      {!playing && !resting && (
         <>
+          <Celebration stops={won} onClose={() => setWon([])} />
+
+          {profiles.length > 1 && (
+            <div className="kids" role="group" aria-label="Who is playing?">
+              {profiles.map((p) => (
+                <button key={p.id} className={p.id === child.id ? 'kid on' : 'kid'} aria-pressed={p.id === child.id} onClick={() => setActive(p.id)}>
+                  <span aria-hidden="true">{p.avatar}</span> {p.name}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="tabs" role="tablist" aria-label="Choose your level">
             {(['junior', 'senior'] as Track[]).map((t) => (
               <button key={t} role="tab" aria-selected={track === t} className={track === t ? 'tab on' : 'tab'} onClick={() => setTrack(t)}>
@@ -79,10 +165,10 @@ export default function App() {
               </button>
             ))}
           </div>
-          <div className="tabs small" role="tablist" aria-label="Lessons or practice">
-            {(['lessons', 'practice'] as View[]).map((v) => (
+          <div className="tabs small" role="tablist" aria-label="Lessons, practice or rewards">
+            {(['lessons', 'practice', 'rewards'] as View[]).map((v) => (
               <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'tab on' : 'tab'} onClick={() => setView(v)}>
-                {v === 'lessons' ? '📘 Lessons' : '🎯 Practice'}
+                {v === 'lessons' ? '📘 Lessons' : v === 'practice' ? '🎯 Practice' : '🗺️ Rewards'}
               </button>
             ))}
           </div>
@@ -91,10 +177,10 @@ export default function App() {
             <ol className="lessons">
               {lessons.map((l, i) => {
                 const isOpen = open.has(l.id);
-                const s = stars[l.id] ?? 0;
+                const s = child.stars[l.id] ?? 0;
                 return (
                   <li key={l.id}>
-                    <button className="lesson" disabled={!isOpen} onClick={() => setActive(l)}>
+                    <button className="lesson" disabled={!isOpen} onClick={() => setActiveLesson(l)}>
                       <span className="num">{isOpen ? i + 1 : '🔒'}</span>
                       <span className="name">{l.title}</span>
                       <span className="mini-stars" aria-label={`${s} stars`}>
@@ -111,7 +197,7 @@ export default function App() {
           {view === 'practice' && (
             <ul className="lessons">
               {KINDS.map((k) => {
-                const rec = drillRecord(drills, track, k);
+                const rec = getDrill(child, track, k);
                 return (
                   <li key={k}>
                     <button className="lesson" onClick={() => setDrill(k)}>
@@ -128,25 +214,30 @@ export default function App() {
                   </li>
                 );
               })}
-              <li>
-                <button className="lesson" onClick={() => setMental(true)}>
-                  <span className="num">🧠</span>
-                  <span className="name">
-                    Mental
-                    <small className="sub">
-                      {drillRecord(drills, track, 'mental').sessions > 0
-                        ? `Best: ${drillRecord(drills, track, 'mental').bestCorrect} correct · ${stageById(drillRecord(drills, track, 'mental').level).name}`
-                        : 'The beads fade away. See them in your mind!'}
-                    </small>
-                  </span>
-                  <span className="mini-stars" aria-label={`${drillRecord(drills, track, 'mental').bestStars} stars`}>
-                    {'★'.repeat(drillRecord(drills, track, 'mental').bestStars)}
-                    {'☆'.repeat(3 - drillRecord(drills, track, 'mental').bestStars)}
-                  </span>
-                </button>
-              </li>
+              {(() => {
+                const rec = getDrill(child, track, 'mental');
+                return (
+                  <li>
+                    <button className="lesson" onClick={() => setMental(true)}>
+                      <span className="num">🧠</span>
+                      <span className="name">
+                        Mental
+                        <small className="sub">
+                          {rec.sessions > 0 ? `Best: ${rec.bestCorrect} correct · ${stageById(rec.level).name}` : 'The beads fade away. See them in your mind!'}
+                        </small>
+                      </span>
+                      <span className="mini-stars" aria-label={`${rec.bestStars} stars`}>
+                        {'★'.repeat(rec.bestStars)}
+                        {'☆'.repeat(3 - rec.bestStars)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })()}
             </ul>
           )}
+
+          {view === 'rewards' && <RewardMap profile={child} today={today} />}
         </>
       )}
     </main>

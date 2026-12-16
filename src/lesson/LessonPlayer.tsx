@@ -10,6 +10,7 @@ import {
   startValue
 } from './engine';
 import type { Attempt, Lesson } from './types';
+import type { LessonResult } from '../store/profile';
 
 const HINTS: Record<string, string> = {
   'use-heaven-bead': 'Not enough bottom beads? Use the top bead, then take some bottom beads away.',
@@ -20,7 +21,7 @@ const HINTS: Record<string, string> = {
 
 interface Props {
   lesson: Lesson;
-  onFinish: (stars: number, mastered: boolean) => void;
+  onFinish: (result: LessonResult) => void;
   onExit: () => void;
 }
 
@@ -74,7 +75,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
     } else {
       const result = evaluateSession(lesson, attempts);
       setPhase('result');
-      onFinish(result.stars, result.mastered);
+      onFinish({ stars: result.stars, mastered: result.mastered, correct: result.correctCount, total: result.total });
     }
   };
 
