@@ -8,10 +8,10 @@ export interface Gate {
 
 /**
  * A grown-up check: a times-table question that a 4 to 8 year old is unlikely to answer,
- * for example "7 × 8". Both factors are 6 to 9, so the answer has two digits.
+ * for example "14 × 7". A two-digit number (12 to 19) times 6 to 9, well beyond the lessons here.
  */
 export function makeGate(rng: Rng): Gate {
-  const a = randInt(rng, 6, 9);
+  const a = randInt(rng, 12, 19);
   const b = randInt(rng, 6, 9);
   return { question: `What is ${a} × ${b}?`, answer: a * b };
 }

@@ -23,7 +23,7 @@ const typeOnPad = (n: number) => {
 };
 
 const gateAnswer = () => {
-  const m = screen.getByText(/What is \d × \d\?/).textContent!.match(/(\d) × (\d)/)!;
+  const m = screen.getByText(/What is \d+ × \d\?/).textContent!.match(/(\d+) × (\d)/)!;
   return Number(m[1]) * Number(m[2]);
 };
 
