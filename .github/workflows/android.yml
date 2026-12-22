@@ -11,6 +11,12 @@ on:
       - "android/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
+    inputs:
+      run_instrumented_tests:
+        description: 'Run emulator instrumentation tests (requires a runner with Android hardware acceleration)'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: native-android-${{ github.ref }}
@@ -54,7 +60,10 @@ jobs:
             :app:testDebugUnitTest \
             :app:assembleDebug
 
+      # GitHub-hosted runners may not expose the hardware CPU accelerator required by the emulator.
+      # Keep instrumentation tests opt-in until a reliable KVM-capable runner is configured.
       - name: Run Android instrumented tests
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_instrumented_tests }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
