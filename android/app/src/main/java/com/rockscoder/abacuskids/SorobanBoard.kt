@@ -1,6 +1,7 @@
 package com.rockscoder.abacuskids
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -117,7 +118,8 @@ private fun BeadControl(
     Surface(
         onClick = onClick,
         enabled = enabled,
-        color = (if (active) color else InactiveBead).copy(alpha = if (hideBeads) 0.12f else beadOpacity.coerceIn(0f, 1f)),
+        color = if (hideBeads) Color.Transparent else (if (active) color else InactiveBead).copy(alpha = beadOpacity.coerceIn(0f, 1f)),
+        border = if (hideBeads) BorderStroke(1.dp, BoardInk.copy(alpha = 0.35f)) else null,
         contentColor = (if (active) Color.White else BoardInk).copy(alpha = if (hideBeads) 0.18f else 1f),
         shape = CircleShape,
         modifier = Modifier.size(width = 43.dp, height = 27.dp).semantics(mergeDescendants = true) {
@@ -127,7 +129,7 @@ private fun BeadControl(
         }
     ) {
         Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text(if (active) "●" else "○", fontSize = 12.sp)
+            Text(if (hideBeads || !active) "○" else "●", fontSize = 12.sp)
         }
     }
 }
