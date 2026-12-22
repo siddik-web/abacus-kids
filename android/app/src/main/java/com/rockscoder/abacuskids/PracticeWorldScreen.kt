@@ -80,10 +80,13 @@ fun PracticeWorldScreen(
     val currentItem = remember(kind, isMental, profile.track, level, stage, itemIndex) {
         val random = Random(0xABAC + itemIndex * 97 + level * 13 + stage)
         if (isMental) {
-            val max = when (MentalEngine.difficultyFor(stage)) { 1 -> 9; 2 -> 99; else -> 999 }
-            val first = random.nextInt(1, max + 1)
-            val second = random.nextInt(1, max + 1)
-            DrillItem(listOf(first, if (random.nextBoolean()) second else -minOf(second, first)))
+            val mentalKind = if (MentalEngine.isVisualizationTurn(itemIndex)) DrillKind.FLASH else DrillKind.RHYTHM
+            DrillEngine.makeItem(
+                mentalKind,
+                profile.track,
+                MentalEngine.difficultyFor(stage),
+                SeededRandom(0xABAC + itemIndex * 97 + stage * 13)
+            )
         } else if (kind != null) {
             DrillEngine.makeItem(kind, profile.track, level, SeededRandom(0xABAC + itemIndex * 97 + level * 13))
         } else null
@@ -145,7 +148,7 @@ fun PracticeWorldScreen(
     LaunchedEffect(kind, isMental, itemIndex, level, stage) {
         val item = currentItem ?: return@LaunchedEffect
         boardValue = when {
-            isMental && MentalEngine.isVisualizationTurn(itemIndex) -> DrillEngine.answer(item).toLong()
+            isMental && MentalEngine.isVisualizationTurn(itemIndex) -> item.terms.firstOrNull()?.toLong() ?: 0L
             isMental -> DrillEngine.startValue(DrillKind.RHYTHM, item).toLong()
             kind != null -> DrillEngine.startValue(kind, item).toLong()
             else -> 0L
@@ -253,12 +256,20 @@ fun PracticeWorldScreen(
             if (isMental) {
                 Text(MentalEngine.stageById(stage).voice, color = Color(0xFF688092))
                 if (plan?.kind == MentalQuestionKind.VISUALIZATION) {
-                    Text(if (looking) "Look closely — remember the beads!" else "Now picture the number in your mind.", color = PracticeTeal, fontWeight = FontWeight.Bold)
-                    if (revealed) NumberSequence(item = currentItem)
-                } else if (plan?.showAbacus == true) {
-                    Text(if (plan.fade == MentalFade.FULL) "Use the full abacus" else "Imagine the fading beads", color = PracticeTeal)
-                    NumberSequence(currentItem, faded = plan.fade != MentalFade.FULL)
-                } else NumberSequence(currentItem)
+                    Text(
+                        if (looking) "Look closely — remember the beads!" else "What number did you see?",
+                        color = PracticeTeal,
+                        fontWeight = FontWeight.Bold
+                    )
+                } else {
+                    Text(
+                        "${DrillEngine.text(currentItem ?: DrillItem(listOf(0)))} = ?",
+                        color = PracticeOcean,
+                        fontSize = 29.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+                }
             } else when (kind) {
                 DrillKind.FLASH -> {
                     Text("Look at this number", color = Color(0xFF688092))
@@ -285,6 +296,8 @@ fun PracticeWorldScreen(
                     value = boardValue,
                     onValueChange = { boardValue = it },
                     enabled = running && !looking && feedback == null && (!isMental || plan?.input == MentalInput.ABACUS),
+                    beadOpacity = if (isMental && plan?.fade == MentalFade.FAINT) 0.4f else 1f,
+                    hideBeads = isMental && plan?.fade == MentalFade.GHOST,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
