@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { allLessons } from './curriculum';
 import { Celebration } from './rewards/RewardMap';
 import { STOPS } from './rewards/map';
 import { useProgress } from './store/progress';
@@ -62,7 +63,8 @@ describe('home', () => {
   });
 
   it('updates map progress and marks completed lessons as explored', () => {
-    act(() => patchActive((p) => applyLesson(p, 'j-01', { stars: 2, mastered: true, correct: 8, total: 10 }, TODAY())));
+    const firstLessonId = allLessons.find((lesson) => lesson.track === 'junior' && lesson.title === 'Numbers 1 to 4')!.id;
+    act(() => patchActive((p) => applyLesson(p, firstLessonId, { stars: 2, mastered: true, correct: 8, total: 10 }, TODAY())));
     render(<App />);
     const map = screen.getByRole('region', { name: 'Adventure learning map' });
     expect(within(map).getByText('1 of 8 stops explored')).toBeInTheDocument();
@@ -73,7 +75,7 @@ describe('home', () => {
 
   it('shows the lessons with the Rewards tab, and the rewards for a new child', () => {
     render(<App />);
-    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByRole('button', { name: /Numbers 1 to 4/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
     expect(screen.getByText('⭐ 0')).toBeInTheDocument();
     expect(screen.getByText(/Practice today to start a new streak/)).toBeInTheDocument();
