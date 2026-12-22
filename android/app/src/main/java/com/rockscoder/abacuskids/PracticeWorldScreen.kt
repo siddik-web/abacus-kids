@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.sp
 import com.rockscoder.abacuskids.domain.*
 import kotlinx.coroutines.delay
 import java.util.Locale
-import kotlin.random.Random
 
 private val PracticeOcean = Color(0xFF153C59)
 private val PracticeTeal = Color(0xFF2B9C91)
@@ -56,7 +55,6 @@ fun PracticeWorldScreen(
     var running by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
     var looking by remember { mutableStateOf(false) }
-    var revealed by remember { mutableStateOf(false) }
     var recent by remember { mutableStateOf(emptyList<Boolean>()) }
     var sessionStarted by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
@@ -97,7 +95,6 @@ fun PracticeWorldScreen(
     val kind = selected
     val isMental = mental
     val currentItem = remember(kind, isMental, profile.track, level, stage, itemIndex) {
-        val random = Random(0xABAC + itemIndex * 97 + level * 13 + stage)
         if (isMental) {
             val mentalKind = if (MentalEngine.isVisualizationTurn(itemIndex)) DrillKind.FLASH else DrillKind.RHYTHM
             DrillEngine.makeItem(
@@ -140,11 +137,9 @@ fun PracticeWorldScreen(
     LaunchedEffect(isMental, itemIndex, running, feedback) {
         if (isMental && running && feedback == null && MentalEngine.isVisualizationTurn(itemIndex)) {
             looking = true
-            revealed = true
             playVoiceClip(R.raw.look_at_beads)
             delay(MentalEngine.LOOK_MS)
             looking = false
-            revealed = false
             playVoiceClip(R.raw.what_number)
         }
     }
@@ -331,6 +326,7 @@ fun PracticeWorldScreen(
                     enabled = running && !looking && feedback == null && (!isMental || plan?.input == MentalInput.ABACUS),
                     beadOpacity = if (isMental && plan?.fade == MentalFade.FAINT) 0.4f else 1f,
                     hideBeads = isMental && plan?.fade == MentalFade.GHOST,
+                    showValue = !isMental,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
