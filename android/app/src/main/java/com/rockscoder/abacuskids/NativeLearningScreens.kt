@@ -1,5 +1,6 @@
 package com.rockscoder.abacuskids
 
+import android.media.MediaPlayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -33,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +51,9 @@ import com.rockscoder.abacuskids.domain.LessonSessionResult
 import com.rockscoder.abacuskids.domain.HintEngine
 import com.rockscoder.abacuskids.domain.HintResult
 import com.rockscoder.abacuskids.domain.Track
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 private val MapOcean = Color(0xFF153C59)
 private val MapTeal = Color(0xFF2B9C91)
@@ -161,6 +167,24 @@ fun LessonPlayerScreen(
     var showHint by remember(lesson.id) { mutableStateOf(false) }
     var startedAt by remember(lesson.id) { mutableStateOf(0L) }
     var result by remember(lesson.id) { mutableStateOf<LessonSessionResult?>(null) }
+    var replayIntro by remember(lesson.id) { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lesson.id, phase, replayIntro, lifecycleOwner) {
+        val resource = lessonVoiceResource(lesson.id)
+        val player = if (phase == "intro" && replayIntro > 0 && resource != 0) {
+            MediaPlayer.create(context, resource)?.apply { start() }
+        } else null
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) player?.pause()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            player?.release()
+        }
+    }
     val problem = problems.getOrNull(index)
     val hint = remember(problem, lesson.rods) { problem?.let { HintEngine.buildHint(it, lesson.rods) } }
 
@@ -211,6 +235,7 @@ fun LessonPlayerScreen(
                 Text("🧭", fontSize = 54.sp)
                 Text(lesson.title, color = MapOcean, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                 Text(lesson.introVoice, color = MapMuted, fontSize = 16.sp, textAlign = TextAlign.Center)
+                TextButton(onClick = { replayIntro += 1 }) { Text("🔊 Play lesson voice") }
                 Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Your mission", color = MapOcean, fontWeight = FontWeight.Bold)
@@ -336,4 +361,25 @@ private fun HintGuideScreen(
             ) { Text(if (stepIndex + 1 < hint.steps.size) "Next move  →" else "Back to practice") }
         }
     }
+}
+
+
+private fun lessonVoiceResource(lessonId: String): Int = when (lessonId) {
+    "j-01" -> R.raw.j_01_intro
+    "j-02" -> R.raw.j_02_intro
+    "j-03" -> R.raw.j_03_intro
+    "j-04" -> R.raw.j_04_intro
+    "j-05" -> R.raw.j_05_intro
+    "j-06" -> R.raw.j_06_intro
+    "j-07" -> R.raw.j_07_intro
+    "j-08" -> R.raw.j_08_intro
+    "s-01" -> R.raw.s_01_intro
+    "s-02" -> R.raw.s_02_intro
+    "s-03" -> R.raw.s_03_intro
+    "s-04" -> R.raw.s_04_intro
+    "s-05" -> R.raw.s_05_intro
+    "s-06" -> R.raw.s_06_intro
+    "s-07" -> R.raw.s_07_intro
+    "s-08" -> R.raw.s_08_intro
+    else -> 0
 }
