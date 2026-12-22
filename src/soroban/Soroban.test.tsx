@@ -16,7 +16,7 @@ const drag = (el: HTMLElement, dy: number) => {
 describe('<Soroban />', () => {
   it('describes its value for screen readers', () => {
     render(<Soroban rods={2} value={42} />);
-    expect(screen.getByRole('img')).toHaveAttribute('aria-label', 'Abacus showing 42');
+    expect(screen.getByRole('group')).toHaveAttribute('aria-label', 'Abacus showing 42');
   });
 
   it('moves beads with Enter and Space for keyboard users', () => {
