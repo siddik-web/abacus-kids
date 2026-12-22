@@ -1,6 +1,7 @@
 package com.rockscoder.abacuskids
 
 import android.speech.tts.TextToSpeech
+import android.media.MediaPlayer
 import android.media.AudioManager
 import android.media.ToneGenerator
 import androidx.compose.foundation.background
@@ -60,9 +61,27 @@ fun PracticeWorldScreen(
     var sessionStarted by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+    var voicePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+
+    fun playVoiceClip(resourceId: Int) {
+        voicePlayer?.setOnCompletionListener(null)
+        voicePlayer?.release()
+        voicePlayer = MediaPlayer.create(context, resourceId)?.apply {
+            setOnCompletionListener { player ->
+                player.release()
+                if (voicePlayer === player) voicePlayer = null
+            }
+            start()
+        }
+    }
 
     DisposableEffect(metronome) {
-        onDispose { metronome.release() }
+        onDispose {
+            metronome.release()
+            voicePlayer?.setOnCompletionListener(null)
+            voicePlayer?.release()
+            voicePlayer = null
+        }
     }
 
     DisposableEffect(Unit) {
@@ -106,13 +125,27 @@ fun PracticeWorldScreen(
         }
     }
 
+    LaunchedEffect(isMental, stage) {
+        if (isMental && running) {
+            val clip = when (stage) {
+                1 -> R.raw.mental_stage_1
+                2 -> R.raw.mental_stage_2
+                3 -> R.raw.mental_stage_3
+                else -> R.raw.mental_stage_4
+            }
+            playVoiceClip(clip)
+        }
+    }
+
     LaunchedEffect(isMental, itemIndex, running, feedback) {
         if (isMental && running && feedback == null && MentalEngine.isVisualizationTurn(itemIndex)) {
             looking = true
             revealed = true
+            playVoiceClip(R.raw.look_at_beads)
             delay(MentalEngine.LOOK_MS)
             looking = false
             revealed = false
+            playVoiceClip(R.raw.what_number)
         }
     }
 
