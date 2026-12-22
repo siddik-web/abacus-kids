@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
 private fun AdventureHome(viewModel: AdventureHomeViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var tab by remember { mutableIntStateOf(0) }
+    var activeLesson by remember { mutableStateOf<com.rockscoder.abacuskids.domain.LessonDefinition?>(null) }
     var profileDialog by remember { mutableStateOf(false) }
     var createDialog by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
@@ -110,7 +111,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel) {
     Scaffold(
         containerColor = Sand,
         bottomBar = {
-            NavigationBar(containerColor = Color.White, windowInsets = WindowInsets.navigationBars) {
+            if (activeLesson == null) NavigationBar(containerColor = Color.White, windowInsets = WindowInsets.navigationBars) {
                 val tabs = listOf(Triple("Home", Icons.Rounded.Home, 0), Triple("Explore", Icons.Rounded.Explore, 1), Triple("Rewards", Icons.Rounded.Stars, 2), Triple("Parents", Icons.Rounded.FamilyRestroom, 3))
                 tabs.forEach { (label, icon, index) ->
                     NavigationBarItem(selected = tab == index, onClick = {
@@ -121,8 +122,27 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel) {
         }
     ) { padding ->
         when (tab) {
-            0 -> HomeDashboard(state, Modifier.padding(padding), { profileDialog = true }, { createDialog = true }, { tab = 1 })
-            1 -> Destination("Explore the island", state.nextLesson?.let { "Your next lesson: ${it.title}" } ?: "Your learning journey will appear here.", Modifier.padding(padding)) { tab = 0 }
+            0 -> HomeDashboard(state, Modifier.padding(padding), { profileDialog = true }, { createDialog = true }, {
+                tab = 1
+                activeLesson = state.nextLesson
+            })
+            1 -> {
+                if (activeLesson != null) {
+                    LessonPlayerScreen(
+                        lesson = activeLesson!!,
+                        onResult = { result -> viewModel.recordLessonResult(activeLesson!!.id, result) },
+                        onExit = { activeLesson = null },
+                        modifier = Modifier.padding(padding)
+                    )
+                } else if (state.activeProfile != null) {
+                    LearningMapScreen(
+                        profile = state.activeProfile!!,
+                        onTrackChange = { track -> activeLesson = null; viewModel.setTrack(track) },
+                        onLessonSelected = { activeLesson = it },
+                        modifier = Modifier.padding(padding)
+                    )
+                }
+            }
             2 -> Destination("Your rewards", "You have earned ${state.activeProfile?.starsEarned ?: 0} stars. Keep learning to discover more rewards.", Modifier.padding(padding)) { tab = 0 }
         }
     }

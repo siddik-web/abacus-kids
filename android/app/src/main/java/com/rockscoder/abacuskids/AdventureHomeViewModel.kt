@@ -8,6 +8,9 @@ import com.rockscoder.abacuskids.domain.Curriculum
 import com.rockscoder.abacuskids.domain.LessonDefinition
 import com.rockscoder.abacuskids.domain.LessonEngine
 import com.rockscoder.abacuskids.domain.ProfileRules
+import com.rockscoder.abacuskids.domain.LessonResultData
+import com.rockscoder.abacuskids.domain.LessonSessionResult
+import com.rockscoder.abacuskids.domain.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -73,6 +76,26 @@ class AdventureHomeViewModel(private val container: AppContainer) : ViewModel() 
             val created = container.profiles.createProfile(name)
             if (created == null) _state.value = _state.value.copy(error = "Could not create this profile.")
             else container.selectActiveProfile(created.id)
+        }
+    }
+
+    fun setTrack(track: Track) {
+        viewModelScope.launch {
+            val profile = _state.value.activeProfile ?: return@launch
+            if (profile.track != track) container.profiles.save(profile.copy(track = track))
+        }
+    }
+
+    fun recordLessonResult(lessonId: String, result: LessonSessionResult) {
+        viewModelScope.launch {
+            val profile = container.profiles.profile(_state.value.activeProfile?.id ?: return@launch) ?: return@launch
+            val updated = ProfileRules.applyLesson(
+                profile,
+                lessonId,
+                LessonResultData(result.stars, result.mastered, result.correctCount, result.total),
+                LocalDate.now().toString()
+            )
+            container.profiles.save(updated)
         }
     }
 
