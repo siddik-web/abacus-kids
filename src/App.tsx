@@ -122,8 +122,8 @@ export default function App() {
             <span className="eyebrow">YOUR LITTLE LEARNING WORLD</span>
             <h2 id="welcome-title">Ahoy, {child.name}! <span aria-hidden="true">👋</span></h2>
             <p>Your next big adventure starts with one little number.</p>
-            <button className="hero-cta" onClick={() => setActiveLesson(lessons.find((l) => open.has(l.id)) ?? lessons[0])}>
-              {child.completed.length > 0 ? 'Continue adventure' : 'Start your adventure'} <span aria-hidden="true">→</span>
+            <button className="hero-cta" disabled={!nextLesson} onClick={() => nextLesson && setActiveLesson(nextLesson)}>
+              {nextLesson ? (completedCount > 0 ? 'Continue adventure' : 'Start your adventure') : 'Journey complete'} <span aria-hidden="true">→</span>
             </button>
           </div>
           <div className="hero-art" aria-hidden="true">
@@ -138,7 +138,7 @@ export default function App() {
 
       {!playing && !resting && (
         <section className="journey-summary" aria-label="Learning progress">
-          <div className="journey-stat"><span className="journey-icon lessons-icon" aria-hidden="true">📚</span><span><strong>{child.completed.length}/{lessons.length}</strong><small>Lessons done</small></span></div>
+          <div className="journey-stat"><span className="journey-icon lessons-icon" aria-hidden="true">📚</span><span><strong>{completedCount}/{lessons.length}</strong><small>Lessons done</small></span></div>
           <div className="journey-stat"><span className="journey-icon stars-icon" aria-hidden="true">⭐</span><span><strong>{child.starsEarned}</strong><small>Stars earned</small></span></div>
           <div className="journey-stat"><span className="journey-icon streak-icon" aria-hidden="true">🔥</span><span><strong>{streak}</strong><small>Day streak</small></span></div>
         </section>
