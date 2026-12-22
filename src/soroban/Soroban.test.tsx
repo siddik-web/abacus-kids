@@ -24,10 +24,10 @@ describe('<Soroban />', () => {
     render(<Soroban rods={1} value={0} onChange={onChange} />);
     const earth = screen.getByRole('button', { name: 'Earth bead 2, worth 1, rod 1, inactive' });
     earth.focus();
-    fireEvent.click(earth);
+    fireEvent.keyDown(earth, { key: 'Enter' });
     expect(onChange).toHaveBeenCalledWith(2);
     const heaven = screen.getByRole('button', { name: 'Heaven bead, worth 5, rod 1, inactive' });
-    fireEvent.click(heaven);
+    fireEvent.keyDown(heaven, { key: ' ' });
     expect(onChange).toHaveBeenLastCalledWith(5);
   });
 
