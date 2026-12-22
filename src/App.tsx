@@ -47,8 +47,7 @@ export default function App() {
   const streak = visibleStreak(child.streak, today);
   const completedCount = lessons.filter((lesson) => child.completed.includes(lesson.id)).length;
   const progressPercent = lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
-  const nextLesson = lessons.find((lesson) => open.has(lesson.id) && !child.completed.includes(lesson.id))
-    ?? lessons.find((lesson) => open.has(lesson.id));
+  const nextLesson = lessons.find((lesson) => open.has(lesson.id) && !child.completed.includes(lesson.id));
 
   const playing = active !== null || drill !== null || mental;
   usePlayTimer(playing, logTime);
