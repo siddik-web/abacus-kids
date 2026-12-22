@@ -110,6 +110,12 @@ export function Soroban({
   const hi = highlightRod === undefined ? -1 : safeRods - 1 - highlightRod;
 
   return (
+    <div className="soroban-stage">
+      <div className="soroban-toolbar">
+        <span className="soroban-value-label">CURRENT NUMBER</span>
+        <strong className="soroban-value" aria-live="polite">{safeValue}</strong>
+        <span className="soroban-instruction">Tap a bead or drag it towards the beam</span>
+      </div>
     <svg
       className="soroban"
       viewBox={`0 0 ${width} ${height}`}
@@ -188,5 +194,31 @@ export function Soroban({
         );
       })}
     </svg>
+      <div className="soroban-access-controls" role="group" aria-label="Keyboard bead controls">
+        {beads.map((rod, r) => (
+          <div key={r}>
+            <button
+              type="button"
+              className="soroban-sr-only"
+              disabled={!interactive}
+              aria-pressed={rod.heaven}
+              aria-label={`Heaven bead, worth 5, rod ${safeRods - r}, ${rod.heaven ? 'active' : 'inactive'}`}
+              onClick={() => commit(r, tapHeaven(rod))}
+            />
+            {[1, 2, 3, 4].map((i) => (
+              <button
+                key={i}
+                type="button"
+                className="soroban-sr-only"
+                disabled={!interactive}
+                aria-pressed={i <= rod.earth}
+                aria-label={`Earth bead ${i}, worth 1, rod ${safeRods - r}, ${i <= rod.earth ? 'active' : 'inactive'}`}
+                onClick={() => commit(r, tapEarth(rod, i))}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

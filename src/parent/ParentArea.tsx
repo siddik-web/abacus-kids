@@ -131,19 +131,42 @@ export function ParentArea({ onClose }: Props) {
   };
 
   const spotLabel = (s: WeakSpot) => (s.kind === 'lesson' ? lessonTitle.get(s.id) ?? s.id : practiceName(s.id));
-  const done = (t: Track) => {
+  const trackCounts = (t: Track) => {
     const ids = allLessons.filter((l) => l.track === t).map((l) => l.id);
-    return `${ids.filter((id) => child.completed.includes(id)).length}/${ids.length}`;
+    return { completed: ids.filter((id) => child.completed.includes(id)).length, total: ids.length };
   };
+  const junior = trackCounts('junior');
+  const senior = trackCounts('senior');
+  const totalLessons = junior.total + senior.total;
+  const completedLessons = junior.completed + senior.completed;
+  const overallProgress = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const nextLesson = trackLessons.find((lesson) => open.has(lesson.id) && !child.completed.includes(lesson.id));
 
   return (
-    <section className="parent" aria-label="Parent area">
-      <div className="row between">
-        <h1 className="page-title">👨‍👩‍👧 Parent area</h1>
-        <button className="btn ghost" onClick={onClose}>
-          Done
-        </button>
+    <section className="parent adventure-parent" aria-label="Parent area">
+      <div className="parent-header row between">
+        <div>
+          <span className="parent-eyebrow">FAMILY CONTROL CENTRE</span>
+          <h1 className="page-title">👨‍👩‍👧 Parent dashboard</h1>
+          <p className="parent-subtitle">A calm place to follow progress and manage your child’s learning island.</p>
+        </div>
+        <button className="btn ghost" onClick={onClose}>Done</button>
       </div>
+      <section className="parent-overview" aria-label="Learning overview">
+        <div className="parent-overview-copy">
+          <span className="parent-eyebrow">LEARNING AT A GLANCE</span>
+          <h2>{child.avatar} {child.name}'s journey</h2>
+          <p>{nextLesson ? `Next up: ${nextLesson.title}` : 'Every available lesson has been explored.'}</p>
+        </div>
+        <div className="parent-overview-progress" role="img" aria-label={`${overallProgress}% of lessons completed`}>
+          <strong>{overallProgress}%</strong><span>completed</span>
+        </div>
+        <div className="parent-overview-stats">
+          <span><strong>{child.starsEarned}</strong><small>⭐ Stars</small></span>
+          <span><strong>{visibleStreak(child.streak, today)}</strong><small>🔥 Day streak</small></span>
+          <span><strong>{minutesText(todaySeconds(child, today))}</strong><small>Today’s play</small></span>
+        </div>
+      </section>
 
       {message && (
         <p className="soft-note" role="status">
@@ -165,8 +188,8 @@ export function ParentArea({ onClose }: Props) {
         </div>
       )}
 
-      <div className="card">
-        <h2>Children</h2>
+      <div className="card parent-card parent-children">
+        <div className="parent-section-heading"><span aria-hidden="true">🧒</span><div><h2>Children & profiles</h2><p>Switch profiles, choose an avatar, or add a child.</p></div></div>
         <div className="kids" role="group" aria-label="Choose a child">
           {profiles.map((p) => (
             <button key={p.id} className={p.id === child.id ? 'kid on' : 'kid'} aria-pressed={p.id === child.id} onClick={() => switchChild(p)}>
@@ -210,18 +233,18 @@ export function ParentArea({ onClose }: Props) {
         {profiles.length >= MAX_CHILDREN && <p className="soft-note">You can have up to {MAX_CHILDREN} children.</p>}
       </div>
 
-      <div className="card">
+      <div className="card parent-card parent-progress">
         <h2>
           {child.avatar} {child.name}'s progress
         </h2>
         <dl className="stats">
           <div>
             <dt>Junior lessons</dt>
-            <dd>{done('junior')}</dd>
+            <dd>{junior.completed}/{junior.total}</dd>
           </div>
           <div>
             <dt>Senior lessons</dt>
-            <dd>{done('senior')}</dd>
+            <dd>{senior.completed}/{senior.total}</dd>
           </div>
           <div>
             <dt>Stars earned</dt>
@@ -268,8 +291,8 @@ export function ParentArea({ onClose }: Props) {
         )}
       </div>
 
-      <div className="card">
-        <h2>Daily time limit</h2>
+      <div className="card parent-card parent-time">
+        <div className="parent-section-heading"><span aria-hidden="true">⏱️</span><div><h2>Daily time limit</h2><p>Set a healthy daily play window.</p></div></div>
         <label className="field-row">
           <span>Play time per day</span>
           <select
@@ -287,8 +310,8 @@ export function ParentArea({ onClose }: Props) {
         <p className="soft-note">When the time is up, a friendly rest screen appears. It never cuts off a question in progress.</p>
       </div>
 
-      <div className="card">
-        <h2>{trackName(child.track)} lessons</h2>
+      <div className="card parent-card parent-lessons">
+        <div className="parent-section-heading"><span aria-hidden="true">🗺️</span><div><h2>Lesson access</h2><p>Manage which {trackName(child.track)} lessons are available.</p></div></div>
         <div className="row between">
           <p className="soft-note">Unlock a lesson to let {child.name} skip ahead.</p>
           <button className="btn ghost" onClick={() => store.openAll(child.id, trackLessons.map((l) => l.id))}>
@@ -314,8 +337,8 @@ export function ParentArea({ onClose }: Props) {
         </ul>
       </div>
 
-      <div className="card">
-        <h2>Sound and motion</h2>
+      <div className="card parent-card parent-settings">
+        <div className="parent-section-heading"><span aria-hidden="true">🎧</span><div><h2>Sound & accessibility</h2><p>Adjust the learning experience for this device.</p></div></div>
         <label className="switch">
           <input type="checkbox" checked={settings.sound} onChange={(e) => settings.setSound(e.target.checked)} />
           <span>Sounds</span>
@@ -348,8 +371,8 @@ export function ParentArea({ onClose }: Props) {
         <p className="soft-note">These settings are for this device. Devices that ask for reduced motion are respected automatically.</p>
       </div>
 
-      <div className="card">
-        <h2>Install the app</h2>
+      <div className="card parent-card parent-install">
+        <div className="parent-section-heading"><span aria-hidden="true">📲</span><div><h2>Install the app</h2><p>Keep Abacus Island close and ready offline.</p></div></div>
         {install.installed ? (
           <p className="soft-note">✓ Installed on this device. It works offline.</p>
         ) : install.canInstall ? (
@@ -363,8 +386,8 @@ export function ParentArea({ onClose }: Props) {
         )}
       </div>
 
-      <div className="card">
-        <h2>Your data</h2>
+      <div className="card parent-card parent-data">
+        <div className="parent-section-heading"><span aria-hidden="true">💾</span><div><h2>Backup & data</h2><p>Your family’s learning stays on this device.</p></div></div>
         <p className="soft-note">Everything is stored only on this device. Make a backup to move it to another device.</p>
         <div className="row">
           <button className="btn" onClick={download}>

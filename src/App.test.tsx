@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { allLessons } from './curriculum';
 import { Celebration } from './rewards/RewardMap';
 import { STOPS } from './rewards/map';
 import { useProgress } from './store/progress';
@@ -43,13 +44,91 @@ afterEach(() => {
 });
 
 describe('home', () => {
+  it('shows the Adventure Island welcome, progress summary and a working start action', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /Ahoy, Explorer/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Learning progress' })).toHaveTextContent('0/8');
+    fireEvent.click(screen.getByRole('button', { name: /Start your adventure/ }));
+    expect(screen.getByRole('heading', { name: 'Numbers 1 to 4' })).toBeInTheDocument();
+  });
+
+  it('shows a track-scoped lesson count and does not restart a completed journey', () => {
+    const juniorIds = allLessons.filter((lesson) => lesson.track === 'junior').map((lesson) => lesson.id);
+    patchActive((p) => ({ ...p, completed: juniorIds }));
+    render(<App />);
+    expect(screen.getByRole('region', { name: 'Learning progress' })).toHaveTextContent('8/8');
+    expect(screen.getByRole('button', { name: /Journey complete/ })).toBeDisabled();
+  });
+
+  it('shows the next unlocked destination and keeps later stops locked', () => {
+    render(<App />);
+    const map = screen.getByRole('region', { name: 'Adventure learning map' });
+    expect(within(map).getByText('0 of 8 stops explored')).toBeInTheDocument();
+    expect(within(map).getByRole('progressbar', { name: 'Learning map progress' })).toHaveAttribute('aria-valuenow', '0');
+    expect(within(map).getByText(/Next stop:/)).toHaveTextContent('Numbers 1 to 4');
+    expect(within(map).getByRole('button', { name: /Numbers 1 to 4/ })).toBeEnabled();
+    expect(within(map).getByRole('button', { name: /Friends of 5: adding/ })).toBeDisabled();
+  });
+
+  it('updates map progress and marks completed lessons as explored', () => {
+    const firstLessonId = allLessons.find((lesson) => lesson.track === 'junior' && lesson.title === 'Numbers 1 to 4')!.id;
+    act(() => patchActive((p) => applyLesson(p, firstLessonId, { stars: 2, mastered: true, correct: 8, total: 10 }, TODAY())));
+    render(<App />);
+    const map = screen.getByRole('region', { name: 'Adventure learning map' });
+    expect(within(map).getByText('1 of 8 stops explored')).toBeInTheDocument();
+    expect(within(map).getByRole('progressbar', { name: 'Learning map progress' })).toHaveAttribute('aria-valuenow', '13');
+    expect(within(map).getByText('Island explored')).toBeInTheDocument();
+    expect(within(map).getByText(/Next stop:/)).toHaveTextContent('The heaven bead');
+  });
+
   it('shows the lessons with the Rewards tab, and the rewards for a new child', () => {
     render(<App />);
-    expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByRole('button', { name: /Numbers 1 to 4/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
     expect(screen.getByText('⭐ 0')).toBeInTheDocument();
     expect(screen.getByText(/Practice today to start a new streak/)).toBeInTheDocument();
     expect(screen.getByText(/3 more stars to reach/)).toBeInTheDocument();
+  });
+
+  it('shows the adventure treasure collection and marks earned rewards', () => {
+    patchActive((p) => ({ ...p, starsEarned: 8 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
+    const collection = screen.getByRole('list', { name: 'Island reward collection' });
+    expect(within(collection).getByText('Sandy Beach')).toBeInTheDocument();
+    expect(within(collection).getByText('Shiny Shell')).toBeInTheDocument();
+    expect(within(collection).getByText('Crabby Cove')).toBeInTheDocument();
+    expect(within(collection).getAllByText('Discovered ✓')).toHaveLength(3);
+    expect(within(collection).getAllByText('Mystery treasure')).toHaveLength(7);
+    expect(screen.getByText(/YOUR NEXT DISCOVERY/i)).toBeInTheDocument();
+  });
+
+  it('celebrates the full treasure collection without changing reward thresholds', () => {
+    patchActive((p) => ({ ...p, starsEarned: 150 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('Treasure Island discovered');
+    expect(screen.getByText('10/10')).toBeInTheDocument();
+  });
+
+  it('presents all four practice activities as clear adventure challenges', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /Practice/ }));
+    const world = screen.getByRole('region', { name: 'Practice game world' });
+    expect(within(world).getByRole('button', { name: /Flash\. Spot the number/ })).toBeInTheDocument();
+    expect(within(world).getByRole('button', { name: /Rhythm\. Solve each sum/ })).toBeInTheDocument();
+    expect(within(world).getByRole('button', { name: /Listening\. Listen carefully/ })).toBeInTheDocument();
+    expect(within(world).getByRole('button', { name: /Mental\. Picture the beads/ })).toBeInTheDocument();
+    expect(world).toHaveTextContent('Ready for your first round');
+  });
+
+  it('opens the existing Flash drill flow from its adventure challenge card', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /Practice/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Flash\. Spot the number/ }));
+    expect(screen.getByRole('heading', { name: /Flash/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start ▶' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
   });
 
   it('shows the streak chip once the child has practised', () => {
@@ -58,7 +137,7 @@ describe('home', () => {
     expect(screen.getByLabelText('1 day streak')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
     expect(screen.getByText('⭐ 3')).toBeInTheDocument();
-    expect(screen.getByText('Shiny Shell')).toBeInTheDocument(); // reached at 3 stars
+    expect(screen.getAllByText('Shiny Shell').length).toBeGreaterThan(0); // reached at 3 stars
   });
 
   it('opens lessons a parent opened by hand', () => {
@@ -81,7 +160,7 @@ describe('home', () => {
     patchActive((p) => addTime({ ...p, dailyLimitMin: 15 }, TODAY(), 600));
     render(<App />);
     expect(screen.queryByRole('region', { name: 'Time to rest' })).toBeNull();
-    expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByRole('button', { name: /Numbers 1 to 4/ })).toBeInTheDocument();
   });
 
   it('lets children pick who is playing when there is more than one', () => {
@@ -116,11 +195,35 @@ describe('parent gate', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Parents' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByRole('button', { name: /Numbers 1 to 4/ })).toBeInTheDocument();
   });
 });
 
 describe('parent area', () => {
+  it('shows a clear family overview with progress, next lesson and quick stats', () => {
+    render(<App />);
+    openParentArea();
+    expect(screen.getByRole('heading', { name: /Parent dashboard/ })).toBeInTheDocument();
+    const overview = screen.getByRole('region', { name: 'Learning overview' });
+    expect(overview).toHaveTextContent("Explorer's journey");
+    expect(overview).toHaveTextContent('Next up: Numbers 1 to 4');
+    expect(within(overview).getByRole('img', { name: '0% of lessons completed' })).toBeInTheDocument();
+    expect(overview).toHaveTextContent('Stars');
+    expect(overview).toHaveTextContent('Today’s play');
+    expect(screen.getByRole('heading', { name: 'Children & profiles' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Backup & data' })).toBeInTheDocument();
+  });
+
+  it('updates the parent overview when switching child profiles', () => {
+    useProgress.getState().addProfile('Mia');
+    render(<App />);
+    openParentArea();
+    const children = screen.getByRole('group', { name: 'Choose a child' });
+    fireEvent.click(within(children).getByRole('button', { name: /Mia/ }));
+    expect(screen.getByRole('region', { name: 'Learning overview' })).toHaveTextContent("Mia's journey");
+    expect(active().name).toBe('Mia');
+  });
+
   it('sets the daily limit', () => {
     render(<App />);
     openParentArea();
@@ -221,7 +324,7 @@ describe('parent area', () => {
     render(<App />);
     openParentArea();
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByRole('button', { name: /Numbers 1 to 4/ })).toBeInTheDocument();
   });
 });
 
