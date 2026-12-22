@@ -52,4 +52,16 @@ class AppContainer(
         settings.setActiveProfile(id)
         return true
     }
+
+    /** Removes a child only when another profile remains and repairs the active selection. */
+    suspend fun removeProfile(id: String): Boolean {
+        val activeId = settings.settings.first().activeProfileId
+        if (!profiles.removeProfile(id)) return false
+        if (activeId == id) {
+            val fallback = profiles.profiles().firstOrNull()
+                ?: profiles.ensureInitialProfile()
+            settings.setActiveProfile(fallback.id)
+        }
+        return true
+    }
 }
