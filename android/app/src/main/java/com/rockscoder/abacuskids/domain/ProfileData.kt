@@ -87,6 +87,10 @@ object ProfileRules {
     fun limitReached(profile: ChildProfile, date: String): Boolean =
         profile.dailyLimitMin != null && (profile.time[date]?.seconds ?: 0) >= profile.dailyLimitMin * 60
 
+    fun remainingSeconds(profile: ChildProfile, date: String): Int? = profile.dailyLimitMin?.let { limit ->
+        (limit * 60 - (profile.time[date]?.seconds ?: 0)).coerceAtLeast(0)
+    }
+
     fun weakSpots(profile: ChildProfile): List<WeakSpot> {
         val result = mutableListOf<WeakSpot>()
         profile.lessonStats.forEach { (id, stat) ->

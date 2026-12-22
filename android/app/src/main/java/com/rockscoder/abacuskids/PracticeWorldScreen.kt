@@ -38,6 +38,7 @@ fun PracticeWorldScreen(
     profile: ChildProfile,
     onBack: () -> Unit,
     onFinish: (DrillSummaryData, Int) -> Unit,
+    remainingAllowedSeconds: Int = 180,
     modifier: Modifier = Modifier
 ) {
     var selected by rememberSaveable(profile.id) { mutableStateOf<DrillKind?>(null) }
@@ -57,7 +58,7 @@ fun PracticeWorldScreen(
     var listeningDone by rememberSaveable(profile.id) { mutableStateOf(false) }
     var listeningReplay by rememberSaveable(profile.id) { mutableIntStateOf(0) }
     val metronome = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
-    var remaining by rememberSaveable(profile.id) { mutableIntStateOf(180) }
+    var remaining by rememberSaveable(profile.id) { mutableIntStateOf(minOf(180, remainingAllowedSeconds.coerceAtLeast(0))) }
     var running by rememberSaveable(profile.id) { mutableStateOf(false) }
     var finished by rememberSaveable(profile.id) { mutableStateOf(false) }
     var resultSaved by rememberSaveable(profile.id) { mutableStateOf(false) }
@@ -227,7 +228,7 @@ fun PracticeWorldScreen(
         entry = ""
         feedback = null
         recent = emptyList()
-        remaining = 180
+        remaining = minOf(180, remainingAllowedSeconds.coerceAtLeast(0))
         finished = false
         resultSaved = false
         flashVisible = true

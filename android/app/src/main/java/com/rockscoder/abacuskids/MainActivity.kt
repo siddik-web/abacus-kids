@@ -68,6 +68,10 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
     var profileDialog by remember { mutableStateOf(false) }
     var createDialog by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
+    LaunchedEffect(state.activeProfile?.id, state.dailyLimitReached) {
+        if (state.dailyLimitReached && tab != 4) tab = 6
+        else if (!state.dailyLimitReached && tab == 6) tab = 0
+    }
     val context = androidx.compose.ui.platform.LocalContext.current
 
     if (createDialog) AlertDialog(
@@ -123,7 +127,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
                 val tabs = listOf(Triple("Home", Icons.Rounded.Home, 0), Triple("Explore", Icons.Rounded.Explore, 1), Triple("Practice", Icons.Rounded.PlayArrow, 2), Triple("Rewards", Icons.Rounded.Stars, 3), Triple("Parents", Icons.Rounded.FamilyRestroom, 4))
                 tabs.forEach { (label, icon, index) ->
                     NavigationBarItem(selected = tab == index, onClick = {
-                        tab = index
+                        tab = if (state.dailyLimitReached && index != 4) 6 else index
                     }, icon = { Icon(icon, contentDescription = label) }, label = { Text(label) })
                 }
             }
@@ -131,14 +135,13 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
     ) { padding ->
         when (tab) {
             0 -> HomeDashboard(state, Modifier.padding(padding), { profileDialog = true }, { createDialog = true }, {
-                tab = 1
-                activeLesson = state.nextLesson
-            }, { tab = 5 })
+                if (state.dailyLimitReached) tab = 6 else { tab = 1; activeLesson = state.nextLesson }
+            }, { if (state.dailyLimitReached) tab = 6 else tab = 5 })
             1 -> {
                 if (activeLesson != null) {
                     LessonPlayerScreen(
                         lesson = activeLesson!!,
-                        onResult = { result -> viewModel.recordLessonResult(activeLesson!!.id, result) },
+                        onResult = { result, elapsed -> viewModel.recordLessonResult(activeLesson!!.id, result, elapsed) },
                         onExit = { activeLesson = null },
                         modifier = Modifier.padding(padding)
                     )
@@ -156,12 +159,14 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
                     profile = profile,
                     onBack = { tab = 0 },
                     onFinish = { summary, elapsed -> practiceViewModel.record(summary, elapsed) },
+                    remainingAllowedSeconds = state.remainingSeconds,
                     modifier = Modifier.padding(padding)
                 )
             }
             3 -> state.activeProfile?.let { profile -> RewardMapScreen(profile = profile, modifier = Modifier.padding(padding)) }
             4 -> ParentDashboardScreen(parentViewModel, onExit = { tab = 0 }, onBackup = { context.startActivity(Intent(context, BackupActivity::class.java)) }, modifier = Modifier.padding(padding))
             5 -> SorobanExplorerScreen(onBack = { tab = 0 }, modifier = Modifier.padding(padding))
+            6 -> DailyRestScreen(onParentAccess = { tab = 4 }, modifier = Modifier.padding(padding))
         }
     }
 }
@@ -244,5 +249,23 @@ private fun StatCard(value: String, label: String, emoji: String, modifier: Modi
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(emoji, fontSize = 20.sp); Text(value, color = Ocean, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold); Text(label, color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
         }
+    }
+}
+
+ 
+@Composable
+private fun DailyRestScreen(onParentAccess: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxSize().background(Sand).padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("🌙", fontSize = 64.sp)
+        Spacer(Modifier.height(18.dp))
+        Text("Adventure break time!", color = Ocean, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.height(10.dp))
+        Text("You have reached today's learning time limit. Take a break and come back tomorrow.", color = Muted, fontSize = 15.sp)
+        Spacer(Modifier.height(22.dp))
+        Button(onClick = onParentAccess, modifier = Modifier.fillMaxWidth()) { Text("Grown-up access") }
     }
 }

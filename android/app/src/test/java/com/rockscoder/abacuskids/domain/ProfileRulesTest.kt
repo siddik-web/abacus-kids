@@ -52,6 +52,8 @@ class ProfileRulesTest {
         val initial = ProfileRules.newProfile("kid-1", "A").copy(dailyLimitMin = 10)
         val logged = ProfileRules.addTime(initial, "2026-12-22", 600)
         assertTrue(ProfileRules.limitReached(logged, "2026-12-22"))
+        assertEquals(0, ProfileRules.remainingSeconds(logged, "2026-12-22"))
+        assertEquals(600, ProfileRules.remainingSeconds(initial, "2026-12-22"))
         val weak = logged.copy(lessonStats = mapOf("j-weak" to LessonStat(2, 6, 1)))
         assertEquals("j-weak", ProfileRules.weakSpots(weak).first().id)
     }

@@ -155,7 +155,7 @@ fun LearningMapScreen(
 @Composable
 fun LessonPlayerScreen(
     lesson: LessonDefinition,
-    onResult: (LessonSessionResult) -> Unit,
+    onResult: (LessonSessionResult, Int) -> Unit,
     onExit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -166,6 +166,7 @@ fun LessonPlayerScreen(
     var value by remember(lesson.id) { mutableLongStateOf(0L) }
     var showHint by remember(lesson.id) { mutableStateOf(false) }
     var startedAt by remember(lesson.id) { mutableStateOf(0L) }
+    var sessionStartedAt by remember(lesson.id) { mutableStateOf(0L) }
     var result by remember(lesson.id) { mutableStateOf<LessonSessionResult?>(null) }
     var replayIntro by remember(lesson.id) { mutableIntStateOf(0) }
     val context = LocalContext.current
@@ -194,6 +195,7 @@ fun LessonPlayerScreen(
         value = problems.firstOrNull()?.let { LessonEngine.startValue(it).toLong() } ?: 0L
         showHint = false
         startedAt = System.currentTimeMillis()
+        sessionStartedAt = startedAt
         phase = "problem"
     }
 
@@ -214,7 +216,7 @@ fun LessonPlayerScreen(
         } else {
             val completed = LessonEngine.evaluateSession(lesson, attempts)
             result = completed
-            onResult(completed)
+            onResult(completed, ((System.currentTimeMillis() - sessionStartedAt).coerceAtLeast(0L) / 1000L).toInt())
             phase = "result"
         }
     }

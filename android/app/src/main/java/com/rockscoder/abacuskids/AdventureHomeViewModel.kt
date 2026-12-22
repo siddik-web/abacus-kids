@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlin.math.max
 
 data class AdventureHomeState(
     val loading: Boolean = true,
@@ -31,6 +32,11 @@ data class AdventureHomeState(
 ) {
     val completedCount: Int get() = activeProfile?.completed?.count { id -> trackLessons.any { it.id == id } } ?: 0
     val progressPercent: Int get() = if (trackLessons.isEmpty()) 0 else (completedCount * 100 / trackLessons.size)
+    val remainingSeconds: Int get() = activeProfile?.let { profile ->
+        val limit = profile.dailyLimitMin ?: return Int.MAX_VALUE
+        max(0, limit * 60 - (profile.time[LocalDate.now().toString()]?.seconds ?: 0))
+    } ?: Int.MAX_VALUE
+    val dailyLimitReached: Boolean get() = remainingSeconds <= 0
 }
 
 class AdventureHomeViewModel(private val container: AppContainer) : ViewModel() {
@@ -86,7 +92,7 @@ class AdventureHomeViewModel(private val container: AppContainer) : ViewModel() 
         }
     }
 
-    fun recordLessonResult(lessonId: String, result: LessonSessionResult) {
+    fun recordLessonResult(lessonId: String, result: LessonSessionResult, elapsedSeconds: Int) {
         viewModelScope.launch {
             val profile = container.profiles.profile(_state.value.activeProfile?.id ?: return@launch) ?: return@launch
             val updated = ProfileRules.applyLesson(
@@ -95,7 +101,8 @@ class AdventureHomeViewModel(private val container: AppContainer) : ViewModel() 
                 LessonResultData(result.stars, result.mastered, result.correctCount, result.total),
                 LocalDate.now().toString()
             )
-            container.profiles.save(updated)
+            val timed = ProfileRules.addTime(updated, LocalDate.now().toString(), elapsedSeconds)
+            container.profiles.save(timed)
         }
     }
 
