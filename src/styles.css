@@ -405,3 +405,43 @@ body {
 .soroban-access-controls { position:absolute; }
 .soroban-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .soroban-sr-only:focus { position:static; width:auto; height:auto; margin:2px; padding:8px 12px; overflow:visible; clip:auto; border:2px solid #1769aa; border-radius:10px; background:#fff; color:#243653; }
+
+
+/* M4 — Practice Game World */
+.practice-world { display:grid; gap:14px; }
+.practice-intro { display:flex; align-items:center; gap:11px; padding:12px 15px; border:1px solid #dcecf4; border-radius:17px; background:linear-gradient(110deg,#effaff,#f1fbf5); color:#557185; }
+.practice-intro > span { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; border-radius:13px; background:#fff; font-size:1.35rem; }
+.practice-intro p { margin:0; font-size:.84rem; line-height:1.45; }
+.practice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.practice-card { display:flex; flex-direction:column; align-items:stretch; min-width:0; min-height:225px; padding:15px; border:1px solid #e4edf5; border-radius:22px; background:#fff; color:#2c405c; text-align:left; box-shadow:0 4px 0 rgba(63,104,144,.08),var(--shadow-soft); cursor:pointer; transition:transform .16s,border-color .16s,box-shadow .16s; }
+.practice-card:active { transform:translateY(2px); box-shadow:0 2px 0 rgba(63,104,144,.08); }
+.practice-card:focus-visible { outline:3px solid #3c91d5; outline-offset:3px; }
+.practice-card-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.practice-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:16px; background:#fff0c8; font-size:1.65rem; }
+.practice-tag { padding:5px 8px; border-radius:999px; background:#f3f6fa; color:#71839a; font-size:.64rem; font-weight:900; white-space:nowrap; }
+.practice-card-title { margin-top:13px; color:#2c405c; font-size:1.08rem; font-weight:900; }
+.practice-card-description { min-height:40px; margin-top:4px; color:#71839a; font-size:.78rem; line-height:1.4; }
+.practice-card-footer { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid #edf2f7; }
+.practice-record { color:#7c8da1; font-size:.67rem; line-height:1.3; }
+.practice-stars { color:#e5a62e; font-size:.78rem; white-space:nowrap; }
+.practice-play { display:flex; justify-content:space-between; align-items:center; margin-top:10px; color:#347d86; font-size:.78rem; font-weight:900; }
+.practice-rhythm .practice-icon { background:#eee9ff; }
+.practice-listening .practice-icon { background:#e4f5ff; }
+.practice-mental .practice-icon { background:#e3f7ed; }
+.practice-flash .practice-icon { background:#fff0c8; }
+@media (max-width:430px) {
+  .practice-grid { gap:9px; }
+  .practice-card { min-height:230px; padding:11px; border-radius:18px; }
+  .practice-icon { width:42px; height:42px; border-radius:14px; font-size:1.45rem; }
+  .practice-tag { padding:4px 6px; font-size:.58rem; }
+  .practice-card-title { margin-top:10px; font-size:1rem; }
+  .practice-card-description { font-size:.73rem; }
+  .practice-record { font-size:.61rem; }
+}
+@media (max-width:340px) {
+  .practice-grid { grid-template-columns:1fr; }
+  .practice-card { min-height:190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-card { transition:none; }
+}
