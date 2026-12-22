@@ -28,6 +28,7 @@ import com.rockscoder.abacuskids.data.backup.BackupCodec
 import com.rockscoder.abacuskids.data.backup.BackupResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 class BackupActivity : ComponentActivity() {
