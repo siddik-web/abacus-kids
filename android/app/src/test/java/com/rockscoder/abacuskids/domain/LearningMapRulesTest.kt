@@ -31,7 +31,7 @@ class LearningMapRulesTest {
         val unlocked = LessonEngine.unlockedIds(junior, setOf(junior.first().id, junior[1].id))
         assertTrue(junior.first().id in unlocked)
         assertTrue(junior[1].id in unlocked)
-        assertEquals(8, junior.size)
-        assertEquals(8, Curriculum.forTrack(Track.SENIOR).size)
+        assertEquals(12, junior.size)
+        assertEquals(12, Curriculum.forTrack(Track.SENIOR).size)
     }
 }

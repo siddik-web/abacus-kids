@@ -1,0 +1,27 @@
+{
+  "id": "j-09-numbers-10-to-99",
+  "track": "junior",
+  "title": "Numbers 10 to 99",
+  "rods": 2,
+  "intro": { "voice": "The left rod counts tens. Show the big number!" },
+  "problems": [
+    {"type": "set", "operands": [69]},
+    {"type": "set", "operands": [88]},
+    {"type": "set", "operands": [57]},
+    {"type": "set", "operands": [44]},
+    {"type": "set", "operands": [27]},
+    {"type": "set", "operands": [33]},
+    {"type": "set", "operands": [96]},
+    {"type": "set", "operands": [10]},
+    {"type": "set", "operands": [53]},
+    {"type": "set", "operands": [74]},
+    {"type": "set", "operands": [87]},
+    {"type": "set", "operands": [20]},
+    {"type": "set", "operands": [52]},
+    {"type": "set", "operands": [80]},
+    {"type": "set", "operands": [99]},
+    {"type": "set", "operands": [15]}
+  ],
+  "mastery": {"correct": 8, "of": 10},
+  "unlocks": "j-10-adding-tens"
+}

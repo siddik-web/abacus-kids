@@ -1,0 +1,27 @@
+{
+  "id": "j-10-adding-tens",
+  "track": "junior",
+  "title": "Adding tens",
+  "rods": 2,
+  "intro": { "voice": "Add on the tens rod." },
+  "problems": [
+    {"type": "add", "operands": [40, 40]},
+    {"type": "add", "operands": [20, 30]},
+    {"type": "add", "operands": [50, 30]},
+    {"type": "add", "operands": [50, 20]},
+    {"type": "add", "operands": [70, 20]},
+    {"type": "add", "operands": [10, 60]},
+    {"type": "add", "operands": [10, 80]},
+    {"type": "add", "operands": [10, 20]},
+    {"type": "add", "operands": [10, 40]},
+    {"type": "add", "operands": [10, 50]},
+    {"type": "add", "operands": [30, 20]},
+    {"type": "add", "operands": [30, 40]},
+    {"type": "add", "operands": [10, 30]},
+    {"type": "add", "operands": [40, 20]},
+    {"type": "add", "operands": [20, 50]},
+    {"type": "add", "operands": [60, 30]}
+  ],
+  "mastery": {"correct": 8, "of": 10},
+  "unlocks": "j-11-three-numbers"
+}

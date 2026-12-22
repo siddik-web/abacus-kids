@@ -1,0 +1,27 @@
+{
+  "id": "j-12-add-and-take-away",
+  "track": "junior",
+  "title": "Add and take away",
+  "rods": 2,
+  "intro": { "voice": "Look at the sign. Add beads or take them away!" },
+  "problems": [
+    {"type": "add", "operands": [13, 3]},
+    {"type": "add", "operands": [74, 3]},
+    {"type": "add", "operands": [36, 3]},
+    {"type": "add", "operands": [71, 8]},
+    {"type": "add", "operands": [44, 4]},
+    {"type": "add", "operands": [21, 2]},
+    {"type": "add", "operands": [11, 8]},
+    {"type": "add", "operands": [26, 2]},
+    {"type": "sub", "operands": [75, 3]},
+    {"type": "sub", "operands": [28, 3]},
+    {"type": "sub", "operands": [98, 6]},
+    {"type": "sub", "operands": [13, 2]},
+    {"type": "sub", "operands": [28, 8]},
+    {"type": "sub", "operands": [97, 3]},
+    {"type": "sub", "operands": [39, 5]},
+    {"type": "sub", "operands": [39, 7]}
+  ],
+  "mastery": {"correct": 8, "of": 10},
+  "unlocks": null
+}

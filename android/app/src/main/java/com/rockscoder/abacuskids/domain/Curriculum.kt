@@ -1,6 +1,6 @@
 package com.rockscoder.abacuskids.domain
 
-/** Bundled, offline-first port of the 16 PWA lesson JSON files. Keep IDs and problem order stable. */
+/** Bundled, offline-first port of the PWA lesson JSON files. Keep IDs and problem order stable. */
 object Curriculum {
     val all: List<LessonDefinition> = listOf(
         LessonDefinition(
@@ -220,7 +220,7 @@ object Curriculum {
             LessonProblem(ProblemType.SUB, listOf(10, 5), null)
             ),
             mastery = LessonMastery(8, 10, null),
-            unlocks = null,
+            unlocks = "j-09-numbers-10-to-99",
             introVoice = "Let's show what you know!",
             introAnimation = "review"
         ),
@@ -528,9 +528,225 @@ object Curriculum {
             LessonProblem(ProblemType.DIV, listOf(25, 5), null)
             ),
             mastery = LessonMastery(8, 10, 20.0),
-            unlocks = null,
+            unlocks = "s-09-add-three-numbers",
             introVoice = "Share equally! Show how many in each group.",
             introAnimation = "div-intro"
+        ),
+        LessonDefinition(
+            id = "j-09-numbers-10-to-99",
+            track = Track.JUNIOR,
+            title = "Numbers 10 to 99",
+            rods = 2,
+            problems = listOf(
+            LessonProblem(ProblemType.SET, listOf(69), null),
+            LessonProblem(ProblemType.SET, listOf(88), null),
+            LessonProblem(ProblemType.SET, listOf(57), null),
+            LessonProblem(ProblemType.SET, listOf(44), null),
+            LessonProblem(ProblemType.SET, listOf(27), null),
+            LessonProblem(ProblemType.SET, listOf(33), null),
+            LessonProblem(ProblemType.SET, listOf(96), null),
+            LessonProblem(ProblemType.SET, listOf(10), null),
+            LessonProblem(ProblemType.SET, listOf(53), null),
+            LessonProblem(ProblemType.SET, listOf(74), null),
+            LessonProblem(ProblemType.SET, listOf(87), null),
+            LessonProblem(ProblemType.SET, listOf(20), null),
+            LessonProblem(ProblemType.SET, listOf(52), null),
+            LessonProblem(ProblemType.SET, listOf(80), null),
+            LessonProblem(ProblemType.SET, listOf(99), null),
+            LessonProblem(ProblemType.SET, listOf(15), null)
+            ),
+            mastery = LessonMastery(8, 10, null),
+            unlocks = "j-10-adding-tens",
+            introVoice = "The left rod counts tens. Show the big number!"
+        ),
+        LessonDefinition(
+            id = "j-10-adding-tens",
+            track = Track.JUNIOR,
+            title = "Adding tens",
+            rods = 2,
+            problems = listOf(
+            LessonProblem(ProblemType.ADD, listOf(40, 40), null),
+            LessonProblem(ProblemType.ADD, listOf(20, 30), null),
+            LessonProblem(ProblemType.ADD, listOf(50, 30), null),
+            LessonProblem(ProblemType.ADD, listOf(50, 20), null),
+            LessonProblem(ProblemType.ADD, listOf(70, 20), null),
+            LessonProblem(ProblemType.ADD, listOf(10, 60), null),
+            LessonProblem(ProblemType.ADD, listOf(10, 80), null),
+            LessonProblem(ProblemType.ADD, listOf(10, 20), null),
+            LessonProblem(ProblemType.ADD, listOf(10, 40), null),
+            LessonProblem(ProblemType.ADD, listOf(10, 50), null),
+            LessonProblem(ProblemType.ADD, listOf(30, 20), null),
+            LessonProblem(ProblemType.ADD, listOf(30, 40), null),
+            LessonProblem(ProblemType.ADD, listOf(10, 30), null),
+            LessonProblem(ProblemType.ADD, listOf(40, 20), null),
+            LessonProblem(ProblemType.ADD, listOf(20, 50), null),
+            LessonProblem(ProblemType.ADD, listOf(60, 30), null)
+            ),
+            mastery = LessonMastery(8, 10, null),
+            unlocks = "j-11-three-numbers",
+            introVoice = "Add on the tens rod."
+        ),
+        LessonDefinition(
+            id = "j-11-three-numbers",
+            track = Track.JUNIOR,
+            title = "Three numbers",
+            rods = 2,
+            problems = listOf(
+            LessonProblem(ProblemType.ADD, listOf(3, 2, 2), null),
+            LessonProblem(ProblemType.ADD, listOf(2, 3, 3), null),
+            LessonProblem(ProblemType.ADD, listOf(6, 2, 3), null),
+            LessonProblem(ProblemType.ADD, listOf(2, 4, 1), null),
+            LessonProblem(ProblemType.ADD, listOf(6, 4, 1), null),
+            LessonProblem(ProblemType.ADD, listOf(4, 2, 2), null),
+            LessonProblem(ProblemType.ADD, listOf(1, 3, 4), null),
+            LessonProblem(ProblemType.ADD, listOf(3, 1, 3), null),
+            LessonProblem(ProblemType.ADD, listOf(4, 1, 3), null),
+            LessonProblem(ProblemType.ADD, listOf(3, 1, 4), null),
+            LessonProblem(ProblemType.ADD, listOf(3, 3, 4), null),
+            LessonProblem(ProblemType.ADD, listOf(1, 2, 2), null),
+            LessonProblem(ProblemType.ADD, listOf(2, 3, 2), null),
+            LessonProblem(ProblemType.ADD, listOf(6, 3, 3), null),
+            LessonProblem(ProblemType.ADD, listOf(1, 1, 1), null),
+            LessonProblem(ProblemType.ADD, listOf(4, 2, 1), null)
+            ),
+            mastery = LessonMastery(8, 10, null),
+            unlocks = "j-12-add-and-take-away",
+            introVoice = "Add one number at a time."
+        ),
+        LessonDefinition(
+            id = "j-12-add-and-take-away",
+            track = Track.JUNIOR,
+            title = "Add and take away",
+            rods = 2,
+            problems = listOf(
+            LessonProblem(ProblemType.ADD, listOf(13, 3), null),
+            LessonProblem(ProblemType.ADD, listOf(74, 3), null),
+            LessonProblem(ProblemType.ADD, listOf(36, 3), null),
+            LessonProblem(ProblemType.ADD, listOf(71, 8), null),
+            LessonProblem(ProblemType.ADD, listOf(44, 4), null),
+            LessonProblem(ProblemType.ADD, listOf(21, 2), null),
+            LessonProblem(ProblemType.ADD, listOf(11, 8), null),
+            LessonProblem(ProblemType.ADD, listOf(26, 2), null),
+            LessonProblem(ProblemType.SUB, listOf(75, 3), null),
+            LessonProblem(ProblemType.SUB, listOf(28, 3), null),
+            LessonProblem(ProblemType.SUB, listOf(98, 6), null),
+            LessonProblem(ProblemType.SUB, listOf(13, 2), null),
+            LessonProblem(ProblemType.SUB, listOf(28, 8), null),
+            LessonProblem(ProblemType.SUB, listOf(97, 3), null),
+            LessonProblem(ProblemType.SUB, listOf(39, 5), null),
+            LessonProblem(ProblemType.SUB, listOf(39, 7), null)
+            ),
+            mastery = LessonMastery(8, 10, null),
+            unlocks = null,
+            introVoice = "Look at the sign. Add beads or take them away!"
+        ),
+        LessonDefinition(
+            id = "s-09-add-three-numbers",
+            track = Track.SENIOR,
+            title = "Adding three numbers",
+            rods = 3,
+            problems = listOf(
+            LessonProblem(ProblemType.ADD, listOf(54, 13, 22), null),
+            LessonProblem(ProblemType.ADD, listOf(29, 81, 14), null),
+            LessonProblem(ProblemType.ADD, listOf(76, 22, 85), null),
+            LessonProblem(ProblemType.ADD, listOf(75, 80, 37), null),
+            LessonProblem(ProblemType.ADD, listOf(65, 20, 62), null),
+            LessonProblem(ProblemType.ADD, listOf(36, 23, 86), null),
+            LessonProblem(ProblemType.ADD, listOf(30, 34, 89), null),
+            LessonProblem(ProblemType.ADD, listOf(17, 18, 46), null),
+            LessonProblem(ProblemType.ADD, listOf(83, 89, 31), null),
+            LessonProblem(ProblemType.ADD, listOf(46, 85, 16), null),
+            LessonProblem(ProblemType.ADD, listOf(27, 63, 42), null),
+            LessonProblem(ProblemType.ADD, listOf(32, 76, 17), null),
+            LessonProblem(ProblemType.ADD, listOf(58, 78, 87), null),
+            LessonProblem(ProblemType.ADD, listOf(84, 23, 56), null),
+            LessonProblem(ProblemType.ADD, listOf(26, 86, 58), null),
+            LessonProblem(ProblemType.ADD, listOf(69, 38, 63), null)
+            ),
+            mastery = LessonMastery(8, 10, 40.0),
+            unlocks = "s-10-times-tables",
+            introVoice = "Add each number, one after another."
+        ),
+        LessonDefinition(
+            id = "s-10-times-tables",
+            track = Track.SENIOR,
+            title = "Times tables 6 to 9",
+            rods = 2,
+            problems = listOf(
+            LessonProblem(ProblemType.MUL, listOf(7, 6), null),
+            LessonProblem(ProblemType.MUL, listOf(9, 8), null),
+            LessonProblem(ProblemType.MUL, listOf(8, 4), null),
+            LessonProblem(ProblemType.MUL, listOf(8, 9), null),
+            LessonProblem(ProblemType.MUL, listOf(6, 2), null),
+            LessonProblem(ProblemType.MUL, listOf(9, 9), null),
+            LessonProblem(ProblemType.MUL, listOf(9, 3), null),
+            LessonProblem(ProblemType.MUL, listOf(8, 5), null),
+            LessonProblem(ProblemType.MUL, listOf(7, 4), null),
+            LessonProblem(ProblemType.MUL, listOf(9, 5), null),
+            LessonProblem(ProblemType.MUL, listOf(7, 7), null),
+            LessonProblem(ProblemType.MUL, listOf(6, 5), null),
+            LessonProblem(ProblemType.MUL, listOf(6, 8), null),
+            LessonProblem(ProblemType.MUL, listOf(6, 9), null),
+            LessonProblem(ProblemType.MUL, listOf(7, 8), null),
+            LessonProblem(ProblemType.MUL, listOf(7, 2), null)
+            ),
+            mastery = LessonMastery(8, 10, 20.0),
+            unlocks = "s-11-bigger-multiplication",
+            introVoice = "Multiply, then show the answer."
+        ),
+        LessonDefinition(
+            id = "s-11-bigger-multiplication",
+            track = Track.SENIOR,
+            title = "Bigger multiplication",
+            rods = 3,
+            problems = listOf(
+            LessonProblem(ProblemType.MUL, listOf(32, 8), null),
+            LessonProblem(ProblemType.MUL, listOf(17, 7), null),
+            LessonProblem(ProblemType.MUL, listOf(31, 7), null),
+            LessonProblem(ProblemType.MUL, listOf(30, 3), null),
+            LessonProblem(ProblemType.MUL, listOf(18, 6), null),
+            LessonProblem(ProblemType.MUL, listOf(45, 2), null),
+            LessonProblem(ProblemType.MUL, listOf(15, 6), null),
+            LessonProblem(ProblemType.MUL, listOf(13, 7), null),
+            LessonProblem(ProblemType.MUL, listOf(36, 5), null),
+            LessonProblem(ProblemType.MUL, listOf(47, 8), null),
+            LessonProblem(ProblemType.MUL, listOf(39, 5), null),
+            LessonProblem(ProblemType.MUL, listOf(43, 8), null),
+            LessonProblem(ProblemType.MUL, listOf(34, 3), null),
+            LessonProblem(ProblemType.MUL, listOf(27, 9), null),
+            LessonProblem(ProblemType.MUL, listOf(48, 3), null),
+            LessonProblem(ProblemType.MUL, listOf(16, 3), null)
+            ),
+            mastery = LessonMastery(8, 10, 40.0),
+            unlocks = "s-12-bigger-division",
+            introVoice = "Multiply the tens, then the ones."
+        ),
+        LessonDefinition(
+            id = "s-12-bigger-division",
+            track = Track.SENIOR,
+            title = "Bigger division",
+            rods = 3,
+            problems = listOf(
+            LessonProblem(ProblemType.DIV, listOf(144, 6), null),
+            LessonProblem(ProblemType.DIV, listOf(217, 7), null),
+            LessonProblem(ProblemType.DIV, listOf(90, 5), null),
+            LessonProblem(ProblemType.DIV, listOf(28, 2), null),
+            LessonProblem(ProblemType.DIV, listOf(184, 8), null),
+            LessonProblem(ProblemType.DIV, listOf(108, 4), null),
+            LessonProblem(ProblemType.DIV, listOf(198, 9), null),
+            LessonProblem(ProblemType.DIV, listOf(252, 9), null),
+            LessonProblem(ProblemType.DIV, listOf(176, 8), null),
+            LessonProblem(ProblemType.DIV, listOf(75, 5), null),
+            LessonProblem(ProblemType.DIV, listOf(128, 4), null),
+            LessonProblem(ProblemType.DIV, listOf(80, 4), null),
+            LessonProblem(ProblemType.DIV, listOf(80, 5), null),
+            LessonProblem(ProblemType.DIV, listOf(76, 4), null),
+            LessonProblem(ProblemType.DIV, listOf(99, 9), null),
+            LessonProblem(ProblemType.DIV, listOf(72, 6), null)
+            ),
+            mastery = LessonMastery(8, 10, 40.0),
+            unlocks = null,
+            introVoice = "Share the big number into equal groups."
         )
     )
 

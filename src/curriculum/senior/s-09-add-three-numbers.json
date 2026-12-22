@@ -1,0 +1,27 @@
+{
+  "id": "s-09-add-three-numbers",
+  "track": "senior",
+  "title": "Adding three numbers",
+  "rods": 3,
+  "intro": { "voice": "Add each number, one after another." },
+  "problems": [
+    {"type": "add", "operands": [54, 13, 22]},
+    {"type": "add", "operands": [29, 81, 14]},
+    {"type": "add", "operands": [76, 22, 85]},
+    {"type": "add", "operands": [75, 80, 37]},
+    {"type": "add", "operands": [65, 20, 62]},
+    {"type": "add", "operands": [36, 23, 86]},
+    {"type": "add", "operands": [30, 34, 89]},
+    {"type": "add", "operands": [17, 18, 46]},
+    {"type": "add", "operands": [83, 89, 31]},
+    {"type": "add", "operands": [46, 85, 16]},
+    {"type": "add", "operands": [27, 63, 42]},
+    {"type": "add", "operands": [32, 76, 17]},
+    {"type": "add", "operands": [58, 78, 87]},
+    {"type": "add", "operands": [84, 23, 56]},
+    {"type": "add", "operands": [26, 86, 58]},
+    {"type": "add", "operands": [69, 38, 63]}
+  ],
+  "mastery": {"correct": 8, "of": 10, "maxSecondsEach": 40},
+  "unlocks": "s-10-times-tables"
+}

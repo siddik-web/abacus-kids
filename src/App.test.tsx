@@ -47,7 +47,7 @@ describe('home', () => {
   it('shows the Adventure Island welcome, progress summary and a working start action', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /Ahoy, Explorer/ })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Learning progress' })).toHaveTextContent('0/8');
+    expect(screen.getByRole('region', { name: 'Learning progress' })).toHaveTextContent('0/12');
     fireEvent.click(screen.getByRole('button', { name: /Start your adventure/ }));
     expect(screen.getByRole('heading', { name: 'Numbers 1 to 4' })).toBeInTheDocument();
   });
@@ -66,14 +66,14 @@ describe('home', () => {
     const juniorIds = allLessons.filter((lesson) => lesson.track === 'junior').map((lesson) => lesson.id);
     patchActive((p) => ({ ...p, completed: juniorIds }));
     render(<App />);
-    expect(screen.getByRole('region', { name: 'Learning progress' })).toHaveTextContent('8/8');
+    expect(screen.getByRole('region', { name: 'Learning progress' })).toHaveTextContent('12/12');
     expect(screen.getByRole('button', { name: /Journey complete/ })).toBeDisabled();
   });
 
   it('shows the next unlocked destination and keeps later stops locked', () => {
     render(<App />);
     const map = screen.getByRole('region', { name: 'Adventure learning map' });
-    expect(within(map).getByText('0 of 8 stops explored')).toBeInTheDocument();
+    expect(within(map).getByText('0 of 12 stops explored')).toBeInTheDocument();
     expect(within(map).getByRole('progressbar', { name: 'Learning map progress' })).toHaveAttribute('aria-valuenow', '0');
     expect(within(map).getByText(/Next stop:/)).toHaveTextContent('Numbers 1 to 4');
     expect(within(map).getByRole('button', { name: /Numbers 1 to 4/ })).toBeEnabled();
@@ -85,8 +85,8 @@ describe('home', () => {
     act(() => patchActive((p) => applyLesson(p, firstLessonId, { stars: 2, mastered: true, correct: 8, total: 10 }, TODAY())));
     render(<App />);
     const map = screen.getByRole('region', { name: 'Adventure learning map' });
-    expect(within(map).getByText('1 of 8 stops explored')).toBeInTheDocument();
-    expect(within(map).getByRole('progressbar', { name: 'Learning map progress' })).toHaveAttribute('aria-valuenow', '13');
+    expect(within(map).getByText('1 of 12 stops explored')).toBeInTheDocument();
+    expect(within(map).getByRole('progressbar', { name: 'Learning map progress' })).toHaveAttribute('aria-valuenow', '8');
     expect(within(map).getByText('Island explored')).toBeInTheDocument();
     expect(within(map).getByText(/Next stop:/)).toHaveTextContent('The heaven bead');
   });
@@ -249,7 +249,7 @@ describe('parent area', () => {
     fireEvent.click(screen.getByLabelText('Unlock Adding 1 to 4'));
     expect(active().unlockedOverride).toEqual(['j-03-add-1-to-4']);
     fireEvent.click(screen.getByRole('button', { name: 'Unlock all' }));
-    expect(active().unlockedOverride).toHaveLength(8);
+    expect(active().unlockedOverride).toHaveLength(12);
   });
 
   it('adds a child and switches to them', () => {

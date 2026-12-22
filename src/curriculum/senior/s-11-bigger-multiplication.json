@@ -1,0 +1,27 @@
+{
+  "id": "s-11-bigger-multiplication",
+  "track": "senior",
+  "title": "Bigger multiplication",
+  "rods": 3,
+  "intro": { "voice": "Multiply the tens, then the ones." },
+  "problems": [
+    {"type": "mul", "operands": [32, 8]},
+    {"type": "mul", "operands": [17, 7]},
+    {"type": "mul", "operands": [31, 7]},
+    {"type": "mul", "operands": [30, 3]},
+    {"type": "mul", "operands": [18, 6]},
+    {"type": "mul", "operands": [45, 2]},
+    {"type": "mul", "operands": [15, 6]},
+    {"type": "mul", "operands": [13, 7]},
+    {"type": "mul", "operands": [36, 5]},
+    {"type": "mul", "operands": [47, 8]},
+    {"type": "mul", "operands": [39, 5]},
+    {"type": "mul", "operands": [43, 8]},
+    {"type": "mul", "operands": [34, 3]},
+    {"type": "mul", "operands": [27, 9]},
+    {"type": "mul", "operands": [48, 3]},
+    {"type": "mul", "operands": [16, 3]}
+  ],
+  "mastery": {"correct": 8, "of": 10, "maxSecondsEach": 40},
+  "unlocks": "s-12-bigger-division"
+}

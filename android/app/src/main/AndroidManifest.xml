@@ -3,6 +3,7 @@
     <application
         android:name=".AbacusKidsApplication"
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
         android:label="Abacus Kids"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">

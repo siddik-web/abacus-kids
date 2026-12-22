@@ -39,7 +39,7 @@ All lesson content lives in `src/curriculum/junior/*.json` and `src/curriculum/s
 
 ## Seed curriculum (generic, standard progression)
 
-Junior: numbers 1-4, heaven bead, add 1-4, friends of 5 (add, subtract), friends of 10 (add, subtract), review.
-Senior: two-digit numbers, add without/with carry, subtract without/with borrow, three digits, multiplication intro, division intro.
+Junior: numbers 1-4, heaven bead, add 1-4, friends of 5 (add, subtract), friends of 10 (add, subtract), review, numbers to 99, adding tens, three numbers, add and take away.
+Senior: two-digit numbers, add without/with carry, subtract without/with borrow, three digits, multiplication intro, division intro, three numbers, times tables 6 to 9, bigger multiplication, bigger division.
 
 This is a generic abacus progression written for this app. To follow a specific workbook, replace the seed files with lessons that mirror its topic order, using your own problems.

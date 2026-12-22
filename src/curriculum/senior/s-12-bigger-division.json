@@ -1,0 +1,27 @@
+{
+  "id": "s-12-bigger-division",
+  "track": "senior",
+  "title": "Bigger division",
+  "rods": 3,
+  "intro": { "voice": "Share the big number into equal groups." },
+  "problems": [
+    {"type": "div", "operands": [144, 6]},
+    {"type": "div", "operands": [217, 7]},
+    {"type": "div", "operands": [90, 5]},
+    {"type": "div", "operands": [28, 2]},
+    {"type": "div", "operands": [184, 8]},
+    {"type": "div", "operands": [108, 4]},
+    {"type": "div", "operands": [198, 9]},
+    {"type": "div", "operands": [252, 9]},
+    {"type": "div", "operands": [176, 8]},
+    {"type": "div", "operands": [75, 5]},
+    {"type": "div", "operands": [128, 4]},
+    {"type": "div", "operands": [80, 4]},
+    {"type": "div", "operands": [80, 5]},
+    {"type": "div", "operands": [76, 4]},
+    {"type": "div", "operands": [99, 9]},
+    {"type": "div", "operands": [72, 6]}
+  ],
+  "mastery": {"correct": 8, "of": 10, "maxSecondsEach": 40},
+  "unlocks": null
+}

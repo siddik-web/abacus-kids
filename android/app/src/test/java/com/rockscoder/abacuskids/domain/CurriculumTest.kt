@@ -5,17 +5,17 @@ import org.junit.Test
 
 class CurriculumTest {
     @Test fun includesAllSixteenSourceLessons() {
-        assertEquals(16, Curriculum.all.size)
-        assertEquals(8, Curriculum.forTrack(Track.JUNIOR).size)
-        assertEquals(8, Curriculum.forTrack(Track.SENIOR).size)
-        assertEquals(16, Curriculum.all.map { it.id }.toSet().size)
+        assertEquals(24, Curriculum.all.size)
+        assertEquals(12, Curriculum.forTrack(Track.JUNIOR).size)
+        assertEquals(12, Curriculum.forTrack(Track.SENIOR).size)
+        assertEquals(24, Curriculum.all.map { it.id }.toSet().size)
     }
 
     @Test fun lessonsPreserveIdsOrderAndUnlockChain() {
         assertEquals("j-01-numbers-1-to-4", Curriculum.forTrack(Track.JUNIOR).first().id)
-        assertEquals("j-08-review", Curriculum.forTrack(Track.JUNIOR).last().id)
+        assertEquals("j-12-add-and-take-away", Curriculum.forTrack(Track.JUNIOR).last().id)
         assertEquals("s-01-two-digit-numbers", Curriculum.forTrack(Track.SENIOR).first().id)
-        assertEquals("s-08-division-intro", Curriculum.forTrack(Track.SENIOR).last().id)
+        assertEquals("s-12-bigger-division", Curriculum.forTrack(Track.SENIOR).last().id)
         val junior = Curriculum.forTrack(Track.JUNIOR)
         assertEquals(junior[1].id, junior[0].unlocks)
         assertNull(junior.last().unlocks)

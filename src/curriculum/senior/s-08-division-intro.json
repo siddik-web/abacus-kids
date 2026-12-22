@@ -126,5 +126,5 @@
     "of": 10,
     "maxSecondsEach": 20
   },
-  "unlocks": null
+  "unlocks": "s-09-add-three-numbers"
 }
