@@ -1,5 +1,7 @@
 package com.rockscoder.abacuskids.domain
 
+import kotlin.math.roundToInt
+
 enum class DrillKind { FLASH, RHYTHM, LISTENING }
 data class DrillItem(val terms: List<Int>) {
     init { require(terms.isNotEmpty()) { "a drill item must contain at least one term" } }
@@ -132,5 +134,4 @@ class SeededRandom(seed: Int) {
     }
 }
 
-private fun Double.roundToInt(): Int = kotlin.math.roundToInt(this)
 private fun floor(value: Double): Double = kotlin.math.floor(value)
