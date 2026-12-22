@@ -42,6 +42,7 @@ fun PracticeWorldScreen(
     var total by remember { mutableIntStateOf(0) }
     var entry by remember { mutableStateOf("") }
     var feedback by remember { mutableStateOf<String?>(null) }
+    var flashVisible by remember { mutableStateOf(true) }
     var remaining by remember { mutableIntStateOf(180) }
     var running by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
@@ -90,13 +91,40 @@ fun PracticeWorldScreen(
         }
     }
 
-    LaunchedEffect(isMental, itemIndex, running) {
-        if (isMental && running && MentalEngine.isVisualizationTurn(itemIndex)) {
+    LaunchedEffect(isMental, itemIndex, running, feedback) {
+        if (isMental && running && feedback == null && MentalEngine.isVisualizationTurn(itemIndex)) {
             looking = true
             revealed = true
             delay(MentalEngine.LOOK_MS)
             looking = false
             revealed = false
+        }
+    }
+
+    LaunchedEffect(kind, itemIndex, running, feedback) {
+        if (kind == DrillKind.FLASH && running && feedback == null) {
+            flashVisible = true
+            delay(1_200)
+            flashVisible = false
+        }
+    }
+
+    LaunchedEffect(feedback) {
+        if (feedback != null) {
+            delay(MentalEngine.FEEDBACK_MS)
+            itemIndex += 1
+            feedback = null
+        }
+    }
+
+    LaunchedEffect(kind, itemIndex, running, feedback) {
+        if (kind == DrillKind.LISTENING && running && feedback == null) {
+            val item = currentItem ?: return@LaunchedEffect
+            item.terms.forEachIndexed { index, _ ->
+                if (!running || feedback != null) return@LaunchedEffect
+                tts?.speak(DrillEngine.termSpeech(item, index), TextToSpeech.QUEUE_ADD, null, "auto-term-$index")
+                delay(if (index == 0) 900 else 1_700)
+            }
         }
     }
 
@@ -113,6 +141,7 @@ fun PracticeWorldScreen(
         remaining = 180
         sessionStarted = System.currentTimeMillis()
         finished = false
+        flashVisible = true
         running = true
     }
 
@@ -140,7 +169,6 @@ fun PracticeWorldScreen(
         }
         feedback = if (right) "Excellent! That's right." else "Good try! The answer was ${DrillEngine.answer(item)}."
         entry = ""
-        itemIndex += 1
     }
 
     Column(
@@ -196,7 +224,7 @@ fun PracticeWorldScreen(
             } else when (kind) {
                 DrillKind.FLASH -> {
                     Text("Look at this number", color = Color(0xFF688092))
-                    Text(currentItem?.let { DrillEngine.answer(it).toString() } ?: "—", color = PracticeOcean, fontSize = 54.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.CenterHorizontally))
+                    Text(if (flashVisible) currentItem?.let { DrillEngine.answer(it).toString() } ?: "—" else "Your turn!", color = PracticeOcean, fontSize = if (flashVisible) 54.sp else 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.CenterHorizontally))
                 }
                 DrillKind.RHYTHM -> {
                     Text("Follow the rhythm · ${DrillEngine.rhythmTiming(level).bpm} BPM", color = PracticeTeal, fontWeight = FontWeight.Bold)
@@ -218,7 +246,13 @@ fun PracticeWorldScreen(
             )
             Button(onClick = { submitAnswer() }, enabled = running && !looking && entry.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Check answer  ✓") }
             feedback?.let { Text(it, color = PracticeTeal, fontWeight = FontWeight.SemiBold) }
-            OutlinedButton(onClick = { running = false; finished = true }, modifier = Modifier.fillMaxWidth()) { Text("Finish session") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = { running = false }, enabled = running, modifier = Modifier.weight(1f)) { Text("Pause") }
+                OutlinedButton(onClick = { running = false; finished = true }, modifier = Modifier.weight(1f)) { Text("Finish") }
+            }
+            if (!running && !finished && feedback == null) {
+                Button(onClick = { running = true }, modifier = Modifier.fillMaxWidth()) { Text("Resume practice") }
+            }
         }
     }
 }
