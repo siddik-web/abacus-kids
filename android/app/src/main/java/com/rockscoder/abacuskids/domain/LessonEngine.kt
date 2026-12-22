@@ -32,7 +32,9 @@ data class LessonDefinition(
     val rods: Int,
     val problems: List<LessonProblem>,
     val mastery: LessonMastery,
-    val unlocks: String? = null
+    val unlocks: String? = null,
+    val introVoice: String = "",
+    val introAnimation: String? = null
 ) {
     init {
         require(id.isNotBlank())
