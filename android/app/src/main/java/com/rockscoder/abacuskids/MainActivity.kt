@@ -125,7 +125,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel) {
             0 -> HomeDashboard(state, Modifier.padding(padding), { profileDialog = true }, { createDialog = true }, {
                 tab = 1
                 activeLesson = state.nextLesson
-            })
+            }, { tab = 4 })
             1 -> {
                 if (activeLesson != null) {
                     LessonPlayerScreen(
@@ -144,12 +144,13 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel) {
                 }
             }
             2 -> Destination("Your rewards", "You have earned ${state.activeProfile?.starsEarned ?: 0} stars. Keep learning to discover more rewards.", Modifier.padding(padding)) { tab = 0 }
+            4 -> SorobanExplorerScreen(onBack = { tab = 0 }, modifier = Modifier.padding(padding))
         }
     }
 }
 
 @Composable
-private fun HomeDashboard(state: AdventureHomeState, modifier: Modifier, onProfile: () -> Unit, onAdd: () -> Unit, onContinue: () -> Unit) {
+private fun HomeDashboard(state: AdventureHomeState, modifier: Modifier, onProfile: () -> Unit, onAdd: () -> Unit, onContinue: () -> Unit, onSoroban: () -> Unit) {
     Column(
         modifier.fillMaxSize().background(Sand).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -195,7 +196,7 @@ private fun HomeDashboard(state: AdventureHomeState, modifier: Modifier, onProfi
             }
         }
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable(onClick = onSoroban).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("🧮", fontSize = 27.sp); Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Soroban explorer", fontWeight = FontWeight.Bold, color = Ocean)

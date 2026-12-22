@@ -21,10 +21,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,8 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,6 +45,8 @@ import com.rockscoder.abacuskids.domain.LessonAttempt
 import com.rockscoder.abacuskids.domain.LessonDefinition
 import com.rockscoder.abacuskids.domain.LessonEngine
 import com.rockscoder.abacuskids.domain.LessonSessionResult
+import com.rockscoder.abacuskids.domain.HintEngine
+import com.rockscoder.abacuskids.domain.HintResult
 import com.rockscoder.abacuskids.domain.Track
 
 private val MapOcean = Color(0xFF153C59)
@@ -156,22 +157,24 @@ fun LessonPlayerScreen(
     val attempts = remember(lesson.id) { mutableStateListOf<LessonAttempt>() }
     var phase by remember(lesson.id) { mutableStateOf("intro") }
     var index by remember(lesson.id) { mutableStateOf(0) }
-    var answer by remember(lesson.id) { mutableStateOf("") }
+    var value by remember(lesson.id) { mutableLongStateOf(0L) }
+    var showHint by remember(lesson.id) { mutableStateOf(false) }
     var startedAt by remember(lesson.id) { mutableStateOf(0L) }
     var result by remember(lesson.id) { mutableStateOf<LessonSessionResult?>(null) }
     val problem = problems.getOrNull(index)
+    val hint = remember(problem, lesson.rods) { problem?.let { HintEngine.buildHint(it, lesson.rods) } }
 
     fun begin() {
         attempts.clear()
         index = 0
-        answer = problems.firstOrNull()?.let { LessonEngine.startValue(it).takeIf { value -> value != 0 }?.toString() ?: "" } ?: ""
+        value = problems.firstOrNull()?.let { LessonEngine.startValue(it).toLong() } ?: 0L
+        showHint = false
         startedAt = System.currentTimeMillis()
         phase = "problem"
     }
 
     fun checkAnswer() {
         val current = problem ?: return
-        val value = answer.toLongOrNull() ?: return
         attempts.add(LessonAttempt(LessonEngine.isCorrect(current, value), ((System.currentTimeMillis() - startedAt).coerceAtLeast(0L)) / 1000.0))
         phase = "feedback"
     }
@@ -180,7 +183,8 @@ fun LessonPlayerScreen(
         if (index + 1 < problems.size) {
             index += 1
             val nextProblem = problems[index]
-            answer = LessonEngine.startValue(nextProblem).takeIf { it != 0 }?.toString() ?: ""
+            value = LessonEngine.startValue(nextProblem).toLong()
+            showHint = false
             startedAt = System.currentTimeMillis()
             phase = "problem"
         } else {
@@ -225,19 +229,41 @@ fun LessonPlayerScreen(
                 Text("QUESTION ${index + 1} OF ${problems.size}", color = MapTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                 Text(problem?.let { LessonEngine.problemText(it) + if (it.type.name == "SET") "" else " = ?" } ?: "", color = MapOcean, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                 Text(
-                    if (problem?.type?.name == "SET") "Enter the number you would show on your abacus." else "Work it out, then enter your answer.",
+                    if (problem?.type?.name == "SET") "Move the beads to show this number." else "Use the beads to work it out.",
                     color = MapMuted,
                     textAlign = TextAlign.Center
                 )
-                OutlinedTextField(
-                    value = answer,
-                    onValueChange = { if (phase == "problem" && it.length <= 6 && (it.isEmpty() || it.all(Char::isDigit))) answer = it },
-                    label = { Text("Your answer") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Answer for question ${index + 1}" }
-                )
+                if (showHint) {
+                    if (hint != null) {
+                        HintGuideScreen(hint = hint, rods = lesson.rods, onClose = { showHint = false })
+                    } else {
+                        Text(
+                            when (problem?.hint) {
+                                "use-heaven-bead" -> "Not enough bottom beads? Use the top bead, then take some bottom beads away."
+                                "give-back-heaven" -> "Push the top bead away, then add the friend beads at the bottom."
+                                "carry-to-tens" -> "Add one bead on the tens rod, then take the friend away on the ones rod."
+                                "borrow-from-tens" -> "Take one bead from the tens rod, then add the friend on the ones rod."
+                                else -> "Look at the beads carefully and try one move at a time."
+                            },
+                            color = MapOcean
+                        )
+                    }
+                } else {
+                    SorobanBoard(
+                        rods = lesson.rods,
+                        value = value,
+                        onValueChange = { if (phase == "problem") value = it },
+                        enabled = phase == "problem",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 if (phase == "problem") {
-                    Button(onClick = ::checkAnswer, enabled = answer.toLongOrNull() != null, modifier = Modifier.fillMaxWidth()) { Text("Check answer  ✓") }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (hint != null || problem?.hint != null) {
+                            TextButton(onClick = { showHint = !showHint }) { Text(if (showHint) "Hide hint" else "💡 Hint") }
+                        }
+                        Button(onClick = ::checkAnswer, modifier = Modifier.weight(1f)) { Text("Check answer  ✓") }
+                    }
                 } else {
                     val last = attempts.lastOrNull()
                     val correctAnswer = problem?.let { LessonEngine.expectedAnswer(it).toLong().toString() } ?: ""
@@ -263,6 +289,51 @@ fun LessonPlayerScreen(
                 )
                 Button(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text("Return to learning map") }
             }
+        }
+    }
+}
+
+@Composable
+private fun HintGuideScreen(
+    hint: HintResult,
+    rods: Int,
+    onClose: () -> Unit
+) {
+    var stepIndex by remember(hint) { mutableIntStateOf(-1) }
+    val currentStep = hint.steps.getOrNull(stepIndex)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("FINGER TECHNIQUE", color = MapTeal, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+        SorobanBoard(
+            rods = rods,
+            value = currentStep?.after ?: hint.start,
+            onValueChange = {},
+            enabled = false
+        )
+        Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEFCF))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(if (currentStep == null) "Start with ${hint.start}" else "Step ${stepIndex + 1} of ${hint.steps.size}", color = MapOcean, fontWeight = FontWeight.Bold)
+                Text(currentStep?.let { HintEngine.stepText(it, rods) } ?: "Watch how the beads move towards or away from the beam.", color = MapOcean)
+                currentStep?.note?.let { note ->
+                    Text(
+                        when (note.name) {
+                            "FRIEND_5" -> "Friend of 5"
+                            "CARRY" -> "Carry to the next rod"
+                            else -> "Borrow from the next rod"
+                        },
+                        color = MapTeal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
+                }
+                Text("Number: ${currentStep?.after ?: hint.start}", color = MapMuted, fontSize = 12.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { stepIndex = (stepIndex - 1).coerceAtLeast(-1) }, enabled = stepIndex >= 0) { Text("Previous") }
+            Button(
+                onClick = { if (stepIndex + 1 < hint.steps.size) stepIndex += 1 else onClose() },
+                modifier = Modifier.weight(1f)
+            ) { Text(if (stepIndex + 1 < hint.steps.size) "Next move  →" else "Back to practice") }
         }
     }
 }

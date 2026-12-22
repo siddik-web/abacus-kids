@@ -1,0 +1,57 @@
+package com.rockscoder.abacuskids
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.rockscoder.abacuskids.domain.ChildProfile
+import com.rockscoder.abacuskids.domain.Curriculum
+import com.rockscoder.abacuskids.domain.LessonDefinition
+import com.rockscoder.abacuskids.domain.Track
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class LearningMapAndLessonTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun mapShowsTrackAndOpensFirstLesson() {
+        val profile = ChildProfile(id = "test-child", name = "Ari", avatar = "🦊")
+        val selected = mutableStateOf<LessonDefinition?>(null)
+        val firstLesson = Curriculum.forTrack(Track.JUNIOR).first()
+
+        composeRule.setContent {
+            MaterialTheme {
+                LearningMapScreen(
+                    profile = profile,
+                    onTrackChange = {},
+                    onLessonSelected = { selected.value = it }
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("🌱 Junior").assertIsDisplayed()
+        composeRule.onNodeWithText(firstLesson.title).performClick()
+        composeRule.runOnIdle { assertEquals(firstLesson.id, selected.value?.id) }
+    }
+
+    @Test
+    fun lessonStartsWithInteractiveSorobanInsteadOfNumericField() {
+        val lesson = Curriculum.forTrack(Track.JUNIOR).first()
+        composeRule.setContent {
+            MaterialTheme {
+                LessonPlayerScreen(lesson = lesson, onResult = {}, onExit = {})
+            }
+        }
+
+        composeRule.onNodeWithText(lesson.title).assertIsDisplayed()
+        composeRule.onNodeWithText("Start lesson  →").performClick()
+        composeRule.onNodeWithText("CURRENT NUMBER").assertExists()
+        composeRule.onNodeWithText("Check answer  ✓").assertExists()
+    }
+}
