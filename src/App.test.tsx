@@ -62,7 +62,7 @@ describe('home', () => {
   });
 
   it('updates map progress and marks completed lessons as explored', () => {
-    patchActive((p) => applyLesson(p, 'j-01', { stars: 2, mastered: true, correct: 8, total: 10 }, TODAY()));
+    act(() => patchActive((p) => applyLesson(p, 'j-01', { stars: 2, mastered: true, correct: 8, total: 10 }, TODAY())));
     render(<App />);
     const map = screen.getByRole('region', { name: 'Adventure learning map' });
     expect(within(map).getByText('1 of 8 stops explored')).toBeInTheDocument();
@@ -73,7 +73,7 @@ describe('home', () => {
 
   it('shows the lessons with the Rewards tab, and the rewards for a new child', () => {
     render(<App />);
-    expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByText('Numbers 1 to 4')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
     expect(screen.getByText('⭐ 0')).toBeInTheDocument();
     expect(screen.getByText(/Practice today to start a new streak/)).toBeInTheDocument();
@@ -109,7 +109,7 @@ describe('home', () => {
     patchActive((p) => addTime({ ...p, dailyLimitMin: 15 }, TODAY(), 600));
     render(<App />);
     expect(screen.queryByRole('region', { name: 'Time to rest' })).toBeNull();
-    expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByText('Numbers 1 to 4')).toBeInTheDocument();
   });
 
   it('lets children pick who is playing when there is more than one', () => {
@@ -144,7 +144,7 @@ describe('parent gate', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Parents' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByText('Numbers 1 to 4')).toBeInTheDocument();
   });
 });
 
@@ -249,7 +249,7 @@ describe('parent area', () => {
     render(<App />);
     openParentArea();
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByText('Numbers 1 to 4')).toBeInTheDocument();
   });
 });
 
