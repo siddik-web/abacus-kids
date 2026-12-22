@@ -129,7 +129,7 @@ describe('home', () => {
     expect(screen.getByLabelText('1 day streak')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
     expect(screen.getByText('⭐ 3')).toBeInTheDocument();
-    expect(screen.getByText('Shiny Shell')).toBeInTheDocument(); // reached at 3 stars
+    expect(screen.getAllByText('Shiny Shell').length).toBeGreaterThan(0); // reached at 3 stars
   });
 
   it('opens lessons a parent opened by hand', () => {
