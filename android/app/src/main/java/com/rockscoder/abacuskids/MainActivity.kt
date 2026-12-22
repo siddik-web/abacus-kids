@@ -69,8 +69,10 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
     var createDialog by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     LaunchedEffect(state.activeProfile?.id, state.dailyLimitReached) {
-        if (state.dailyLimitReached && tab != 4) tab = 6
-        else if (!state.dailyLimitReached && tab == 6) tab = 0
+        if (state.dailyLimitReached && tab != 4) {
+            activeLesson = null
+            tab = 6
+        } else if (!state.dailyLimitReached && tab == 6) tab = 0
     }
     val context = androidx.compose.ui.platform.LocalContext.current
 
