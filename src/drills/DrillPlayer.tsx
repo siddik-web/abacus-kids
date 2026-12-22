@@ -196,7 +196,7 @@ export function DrillPlayer({ kind, track, startLevel, duration = DEFAULT_DURATI
   const shownTerm = kind === 'listening' && heard > 0 ? item.terms[heard - 1] : null;
 
   return (
-    <section className="card">
+    <section className="card activity-card">
       <div className="drill-bar">
         <span className="chip">
           Level {level}
@@ -237,7 +237,7 @@ export function DrillPlayer({ kind, track, startLevel, duration = DEFAULT_DURATI
       <Soroban rods={spec.rods} value={value} onChange={setValue} readOnly={phase === 'feedback'} />
 
       {phase === 'play' && (
-        <div className="row">
+        <div className="row activity-actions">
           <button className="btn ghost" onClick={finish}>
             Finish
           </button>
