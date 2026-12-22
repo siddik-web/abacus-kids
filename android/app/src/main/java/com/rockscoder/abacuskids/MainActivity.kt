@@ -1,5 +1,6 @@
 package com.rockscoder.abacuskids
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -41,6 +42,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -86,6 +88,7 @@ private fun AbacusKidsTheme(content: @Composable () -> Unit) {
 
 @Composable
 private fun AdventureHome() {
+    val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
     Scaffold(
         containerColor = Sand,
@@ -104,7 +107,10 @@ private fun AdventureHome() {
                 tabs.forEach { (label, icon, index) ->
                     NavigationBarItem(
                         selected = selectedTab == index,
-                        onClick = { selectedTab = index },
+                        onClick = {
+                            if (index == 3) context.startActivity(Intent(context, BackupActivity::class.java))
+                            else selectedTab = index
+                        },
                         icon = { Icon(icon, contentDescription = label) },
                         label = { Text(label, fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Medium) }
                     )
