@@ -77,7 +77,7 @@ export default function App() {
 
   if (screen === 'parent') {
     return (
-      <main className="app">
+      <main className="app adventure-app">
         <ParentArea onClose={() => setScreen('home')} />
       </main>
     );
@@ -86,7 +86,7 @@ export default function App() {
   const resting = !playing && limitReached(child, today);
 
   return (
-    <main className="app">
+    <main className="app adventure-app">
       <header className="top adventure-header">
         <h1><span className="brand-mark" aria-hidden="true">🧮</span><span>Abacus <em>Island</em></span></h1>
         <div className="top-actions">
@@ -212,6 +212,7 @@ export default function App() {
           </div>
 
           {view === 'lessons' && (
+            <>
             <div className="section-heading lesson-heading"><div><span className="eyebrow">EXPLORE & LEARN</span><h2>Your learning trail</h2></div><span className="heading-deco" aria-hidden="true">🗺️</span></div>
             <ol className="lessons adventure-lessons">
               {lessons.map((l, i) => {
@@ -231,9 +232,11 @@ export default function App() {
                 );
               })}
             </ol>
+            </>
           )}
 
           {view === 'practice' && (
+            <>
             <div className="section-heading lesson-heading"><div><span className="eyebrow">PLAY & PRACTISE</span><h2>Choose a mini game</h2></div><span className="heading-deco" aria-hidden="true">🎮</span></div>
             <ul className="lessons adventure-lessons">
               {KINDS.map((k) => {
@@ -275,6 +278,7 @@ export default function App() {
                 );
               })()}
             </ul>
+            </>
           )}
 
           {view === 'rewards' && <RewardMap profile={child} today={today} />}
