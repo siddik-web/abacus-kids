@@ -507,3 +507,57 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .reward-badge,.adventure-celebrate { scroll-behavior:auto; }
 }
+
+
+/* M6 — Parent dashboard */
+.adventure-parent { display:grid; gap:15px; padding-bottom:28px; }
+.parent-header { align-items:flex-start; gap:14px; padding:4px 2px 2px; }
+.parent-header .page-title { margin:4px 0 5px; color:#304d68; font-size:1.5rem; }
+.parent-eyebrow { display:block; color:#7892a6; font-size:.65rem; font-weight:900; letter-spacing:.13em; }
+.parent-subtitle { max-width:540px; margin:0; color:#7c8fa0; font-size:.8rem; line-height:1.5; }
+.parent-overview { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:center; padding:20px; border:1px solid #d8e9e9; border-radius:23px; background:linear-gradient(120deg,#eaf8f5 0%,#eef7ff 62%,#fff5df 100%); }
+.parent-overview-copy h2 { margin:6px 0 4px; color:#2f4d67; font-size:1.2rem; }
+.parent-overview-copy p { margin:0; color:#71879a; font-size:.76rem; line-height:1.45; }
+.parent-overview-progress { display:grid; place-content:center; width:82px; height:82px; border:6px solid #c6e4d8; border-right-color:#e7bf68; border-radius:50%; background:rgba(255,255,255,.78); text-align:center; }
+.parent-overview-progress strong { color:#31546b; font-size:1.2rem; line-height:1.1; }
+.parent-overview-progress span { color:#8192a0; font-size:.58rem; }
+.parent-overview-stats { display:grid; grid-column:1 / -1; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding-top:12px; border-top:1px solid rgba(102,143,157,.18); }
+.parent-overview-stats > span { display:grid; gap:3px; color:#3d5a72; text-align:center; }
+.parent-overview-stats strong { font-size:.95rem; }
+.parent-overview-stats small { color:#8293a2; font-size:.65rem; }
+.parent-card { display:grid; gap:13px; border:1px solid #e3edf2; border-radius:20px; box-shadow:0 4px 14px rgba(54,88,115,.045); }
+.parent-section-heading { display:flex; align-items:center; gap:11px; padding-bottom:10px; border-bottom:1px solid #edf1f4; }
+.parent-section-heading > span { display:grid; place-items:center; flex:0 0 40px; width:40px; height:40px; border-radius:14px; background:#edf6fb; font-size:1.25rem; }
+.parent-section-heading h2 { margin:0; color:#36536c; font-size:1rem; }
+.parent-section-heading p { margin:3px 0 0; color:#8494a2; font-size:.7rem; line-height:1.4; }
+.parent-track-heading { margin:0; color:#4a6379; font-size:.86rem; }
+.adventure-parent .stats { gap:9px; }
+.adventure-parent .stats > div { padding:10px; border-radius:13px; background:#f6f9fb; }
+.adventure-parent .stats dt { color:#8192a0; font-size:.67rem; }
+.adventure-parent .stats dd { color:#35536d; font-size:.95rem; }
+.adventure-parent .bars { padding:10px 8px 4px; border-radius:15px; background:#f7fafc; }
+.adventure-parent .spots { gap:7px; }
+.adventure-parent .spots li { border-radius:12px; }
+.adventure-parent .field-row { gap:10px; }
+.adventure-parent input:not([type="checkbox"]),.adventure-parent select { min-height:42px; border-radius:12px; }
+.adventure-parent .switch { min-height:42px; padding:8px 10px; border-radius:12px; background:#f7fafc; }
+.adventure-parent .btn { min-height:42px; }
+.adventure-parent button:focus-visible,.adventure-parent input:focus-visible,.adventure-parent select:focus-visible { outline:3px solid #4a93c7; outline-offset:3px; }
+@media (min-width:720px) {
+  .adventure-parent { gap:17px; }
+  .parent-overview { grid-template-columns:minmax(0,1fr) auto; padding:23px 25px; }
+  .parent-overview-stats { grid-column:1 / -1; }
+  .adventure-parent .parent-progress { grid-column:span 2; }
+}
+@media (max-width:420px) {
+  .parent-header .page-title { font-size:1.22rem; }
+  .parent-header { align-items:center; }
+  .parent-overview { gap:10px; padding:15px; }
+  .parent-overview-progress { width:70px; height:70px; border-width:5px; }
+  .parent-overview-copy h2 { font-size:1.05rem; }
+  .parent-overview-stats strong { font-size:.83rem; }
+  .parent-overview-stats small { font-size:.59rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure-parent * { scroll-behavior:auto; }
+}
