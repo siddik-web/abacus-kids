@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -51,7 +53,7 @@ fun RewardMapScreen(profile: ChildProfile, modifier: UiModifier = UiModifier) {
     val streak = ProfileRules.visibleStreak(profile.streak, LocalDate.now().toString())
 
     Column(
-        modifier.fillMaxSize().background(Color(0xFFFFF8EC)).padding(horizontal = 20.dp, vertical = 18.dp),
+        modifier.fillMaxSize().background(Color(0xFFFFF8EC)).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("YOUR TREASURE JOURNEY", color = Color(0xFF2B9C91), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
