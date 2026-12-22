@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -154,8 +153,7 @@ private fun AdventureHome() {
                             Spacer(Modifier.weight(1f))
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFFFFD68A))
                         }
-                        Text("The Island of
-Bright Numbers", color = Color.White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("The Island of\nBright Numbers", color = Color.White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
                         Text("Your next little adventure is waiting.", color = Color(0xFFD5E8EE), fontSize = 13.sp)
                         Button(
                             onClick = { selectedTab = 1 },
