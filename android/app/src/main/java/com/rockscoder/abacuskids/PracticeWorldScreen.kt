@@ -46,6 +46,8 @@ fun PracticeWorldScreen(
     var feedback by remember { mutableStateOf<String?>(null) }
     var flashVisible by remember { mutableStateOf(true) }
     var rhythmBeat by remember { mutableIntStateOf(0) }
+    var boardValue by remember { mutableLongStateOf(0L) }
+    var listeningDone by remember { mutableStateOf(false) }
     val metronome = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
     var remaining by remember { mutableIntStateOf(180) }
     var running by remember { mutableStateOf(false) }
@@ -128,12 +130,24 @@ fun PracticeWorldScreen(
     LaunchedEffect(kind, itemIndex, running, feedback) {
         if (kind == DrillKind.LISTENING && running && feedback == null) {
             val item = currentItem ?: return@LaunchedEffect
+            listeningDone = false
             item.terms.forEachIndexed { index, _ ->
-                if (!running || feedback != null) return@LaunchedEffect
                 tts?.speak(DrillEngine.termSpeech(item, index), TextToSpeech.QUEUE_ADD, null, "auto-term-$index")
                 delay(if (index == 0) 900 else 1_700)
             }
+            listeningDone = true
         }
+    }
+
+    LaunchedEffect(kind, isMental, itemIndex, level, stage) {
+        val item = currentItem ?: return@LaunchedEffect
+        boardValue = when {
+            isMental && MentalEngine.isVisualizationTurn(itemIndex) -> DrillEngine.answer(item).toLong()
+            isMental -> DrillEngine.startValue(DrillKind.RHYTHM, item).toLong()
+            kind != null -> DrillEngine.startValue(kind, item).toLong()
+            else -> 0L
+        }
+        listeningDone = kind != DrillKind.LISTENING
     }
 
     fun begin(mode: DrillKind?, mentalMode: Boolean) {
@@ -156,8 +170,10 @@ fun PracticeWorldScreen(
 
     fun submitAnswer(timedOut: Boolean = false) {
         val item = currentItem ?: return
-        if (!running || looking || (!timedOut && entry.isBlank())) return
-        val value = if (timedOut) Int.MIN_VALUE else entry.toIntOrNull() ?: return
+        val needsPad = isMental && plan?.input == MentalInput.PAD
+        if (!running || looking || (!timedOut && needsPad && entry.isBlank()) ||
+            (!timedOut && kind == DrillKind.LISTENING && !listeningDone)) return
+        val value = if (timedOut) Int.MIN_VALUE else if (needsPad) entry.toIntOrNull() ?: return else boardValue.toInt()
         val right = value == DrillEngine.answer(item)
         total += 1
         if (right) correct += 1
@@ -264,12 +280,28 @@ fun PracticeWorldScreen(
                 }
                 null -> Unit
             }
-            OutlinedTextField(
-                value = entry, onValueChange = { value -> entry = value.filter(Char::isDigit).take(5) },
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Your answer" },
-                label = { Text("Your answer") }, singleLine = true
-            )
-            Button(onClick = { submitAnswer() }, enabled = running && !looking && entry.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Check answer  ✓") }
+            if (!isMental || plan?.showAbacus == true) {
+                SorobanBoard(
+                    rods = if (isMental) DrillEngine.levelSpec(profile.track, MentalEngine.difficultyFor(stage)).rods else DrillEngine.levelSpec(profile.track, level).rods,
+                    value = boardValue,
+                    onValueChange = { boardValue = it },
+                    enabled = running && !looking && feedback == null && (!isMental || plan?.input == MentalInput.ABACUS),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            val needsPad = isMental && plan?.input == MentalInput.PAD
+            if (needsPad && !looking) {
+                OutlinedTextField(
+                    value = entry, onValueChange = { value -> entry = value.filter(Char::isDigit).take(5) },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Your answer" },
+                    label = { Text("Your answer") }, singleLine = true
+                )
+            }
+            Button(
+                onClick = { submitAnswer() },
+                enabled = running && !looking && if (needsPad) entry.isNotBlank() else (kind != DrillKind.LISTENING || listeningDone),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Check answer  ✓") }
             feedback?.let { Text(it, color = PracticeTeal, fontWeight = FontWeight.SemiBold) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = { running = false }, enabled = running, modifier = Modifier.weight(1f)) { Text("Pause") }
