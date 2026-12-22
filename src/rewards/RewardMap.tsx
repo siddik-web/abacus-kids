@@ -83,18 +83,6 @@ export function RewardMap({ profile, today }: Props) {
         ))}
       </ol>
 
-      <div className="reward-map-legacy">
-        <h3>Follow your island path</h3>
-        <ol className="path" aria-label="Abacus Island map">
-          {map.stops.map((s) => (
-            <li key={s.id} className={s.reached ? 'stop reached' : 'stop'}>
-              <span className="stop-icon" aria-hidden="true">{s.reached ? s.icon : '❔'}</span>
-              <span className="stop-name">{s.reached ? s.name : 'Keep going!'}</span>
-              <span className="stop-stars">{s.reached ? '✓' : `${s.stars} ⭐`}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
     </section>
   );
 }
