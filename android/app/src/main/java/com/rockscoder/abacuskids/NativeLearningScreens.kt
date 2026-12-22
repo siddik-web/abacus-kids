@@ -176,12 +176,12 @@ fun LessonPlayerScreen(
     var sessionElapsedSeconds by remember(lesson.id) { mutableIntStateOf(0) }
     var recordedSeconds by remember(lesson.id) { mutableIntStateOf(0) }
     var sessionLimitSeconds by remember(lesson.id) { mutableIntStateOf(Int.MAX_VALUE) }
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var foreground by remember(lesson.id) { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     var limitHandled by remember(lesson.id) { mutableStateOf(false) }
     var result by remember(lesson.id) { mutableStateOf<LessonSessionResult?>(null) }
     var replayIntro by remember(lesson.id) { mutableIntStateOf(0) }
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lesson.id, phase, replayIntro, lifecycleOwner) {
         val resource = lessonVoiceResource(lesson.id)
