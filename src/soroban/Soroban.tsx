@@ -194,7 +194,7 @@ export function Soroban({
         );
       })}
     </svg>
-      <div className="soroban-access-controls" aria-label="Keyboard bead controls">
+      <div className="soroban-access-controls" role="group" aria-label="Keyboard bead controls">
         {beads.map((rod, r) => (
           <div key={r}>
             <button
@@ -203,12 +203,6 @@ export function Soroban({
               disabled={!interactive}
               aria-pressed={rod.heaven}
               aria-label={`Heaven bead, worth 5, rod ${safeRods - r}, ${rod.heaven ? 'active' : 'inactive'}`}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  commit(r, tapHeaven(rod));
-                }
-              }}
               onClick={() => commit(r, tapHeaven(rod))}
             />
             {[1, 2, 3, 4].map((i) => (
@@ -219,12 +213,6 @@ export function Soroban({
                 disabled={!interactive}
                 aria-pressed={i <= rod.earth}
                 aria-label={`Earth bead ${i}, worth 1, rod ${safeRods - r}, ${i <= rod.earth ? 'active' : 'inactive'}`}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    commit(r, tapEarth(rod, i));
-                  }
-                }}
                 onClick={() => commit(r, tapEarth(rod, i))}
               />
             ))}
