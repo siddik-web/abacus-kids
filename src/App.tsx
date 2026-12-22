@@ -69,7 +69,7 @@ export default function App() {
 
   if (screen === 'gate') {
     return (
-      <main className="app">
+      <main className="app adventure-app">
         <ParentGate onPass={() => setScreen('parent')} onCancel={() => setScreen('home')} />
       </main>
     );
@@ -87,8 +87,8 @@ export default function App() {
 
   return (
     <main className="app">
-      <header className="top">
-        <h1>🧮 Abacus Kids</h1>
+      <header className="top adventure-header">
+        <h1><span className="brand-mark" aria-hidden="true">🧮</span><span>Abacus <em>Island</em></span></h1>
         <div className="top-actions">
           {streak > 0 && (
             <span className="chip" role="img" aria-label={`${streak} day streak`}>
@@ -96,8 +96,8 @@ export default function App() {
             </span>
           )}
           {!playing && (
-            <button className="btn ghost" onClick={() => setScreen('gate')} aria-label="Parents">
-              🔒
+            <button className="btn ghost parent-shortcut" onClick={() => setScreen('gate')} aria-label="Parents">
+              <span aria-hidden="true">🔒</span><span className="parent-shortcut-label">Parents</span>
             </button>
           )}
           <button className="btn ghost" onClick={() => setSound(!sound)} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>
@@ -105,6 +105,34 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {!playing && !resting && (
+        <section className="adventure-hero" aria-labelledby="welcome-title">
+          <div className="hero-copy">
+            <span className="eyebrow">YOUR LITTLE LEARNING WORLD</span>
+            <h2 id="welcome-title">Ahoy, {child.name}! <span aria-hidden="true">👋</span></h2>
+            <p>Your next big adventure starts with one little number.</p>
+            <button className="hero-cta" onClick={() => setActiveLesson(lessons.find((l) => open.has(l.id)) ?? lessons[0])}>
+              {child.completed.length > 0 ? 'Continue adventure' : 'Start your adventure'} <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div className="hero-art" aria-hidden="true">
+            <span className="hero-sun">☀️</span><span className="hero-island">🏝️</span>
+            <span className="hero-character">{child.avatar}</span>
+            <span className="hero-cloud cloud-one">☁️</span><span className="hero-cloud cloud-two">☁️</span>
+            <span className="hero-sparkle sparkle-one">✦</span><span className="hero-sparkle sparkle-two">✧</span>
+          </div>
+          <div className="hero-wave" aria-hidden="true" />
+        </section>
+      )}
+
+      {!playing && !resting && (
+        <section className="journey-summary" aria-label="Learning progress">
+          <div className="journey-stat"><span className="journey-icon lessons-icon" aria-hidden="true">📚</span><span><strong>{child.completed.length}/{lessons.length}</strong><small>Lessons done</small></span></div>
+          <div className="journey-stat"><span className="journey-icon stars-icon" aria-hidden="true">⭐</span><span><strong>{child.starsEarned}</strong><small>Stars earned</small></span></div>
+          <div className="journey-stat"><span className="journey-icon streak-icon" aria-hidden="true">🔥</span><span><strong>{streak}</strong><small>Day streak</small></span></div>
+        </section>
+      )}
 
       {active && (
         <LessonPlayer
@@ -164,6 +192,8 @@ export default function App() {
             </div>
           )}
 
+          <section className="track-picker" aria-label="Choose your learning journey">
+            <div className="section-heading"><div><span className="eyebrow">PICK YOUR PATH</span><h2>Choose your journey</h2></div><span className="heading-deco" aria-hidden="true">🌈</span></div>
           <div className="tabs" role="tablist" aria-label="Choose your level">
             {(['junior', 'senior'] as Track[]).map((t) => (
               <button key={t} role="tab" aria-selected={track === t} className={track === t ? 'tab on' : 'tab'} onClick={() => setTrack(t)}>
@@ -171,7 +201,9 @@ export default function App() {
               </button>
             ))}
           </div>
-          <div className="tabs small" role="tablist" aria-label="Lessons, practice or rewards">
+          </section>
+          <div className="adventure-nav-wrap">
+          <div className="tabs small adventure-nav" role="tablist" aria-label="Lessons, practice or rewards">
             {(['lessons', 'practice', 'rewards'] as View[]).map((v) => (
               <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'tab on' : 'tab'} onClick={() => setView(v)}>
                 {v === 'lessons' ? '📘 Lessons' : v === 'practice' ? '🎯 Practice' : '🗺️ Rewards'}
@@ -180,7 +212,8 @@ export default function App() {
           </div>
 
           {view === 'lessons' && (
-            <ol className="lessons">
+            <div className="section-heading lesson-heading"><div><span className="eyebrow">EXPLORE & LEARN</span><h2>Your learning trail</h2></div><span className="heading-deco" aria-hidden="true">🗺️</span></div>
+            <ol className="lessons adventure-lessons">
               {lessons.map((l, i) => {
                 const isOpen = open.has(l.id);
                 const s = child.stars[l.id] ?? 0;
@@ -201,7 +234,8 @@ export default function App() {
           )}
 
           {view === 'practice' && (
-            <ul className="lessons">
+            <div className="section-heading lesson-heading"><div><span className="eyebrow">PLAY & PRACTISE</span><h2>Choose a mini game</h2></div><span className="heading-deco" aria-hidden="true">🎮</span></div>
+            <ul className="lessons adventure-lessons">
               {KINDS.map((k) => {
                 const rec = getDrill(child, track, k);
                 return (
@@ -244,6 +278,7 @@ export default function App() {
           )}
 
           {view === 'rewards' && <RewardMap profile={child} today={today} />}
+          </div>
         </>
       )}
     </main>
