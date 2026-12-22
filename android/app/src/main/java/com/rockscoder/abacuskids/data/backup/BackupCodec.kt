@@ -1,10 +1,10 @@
 package com.rockscoder.abacuskids.data.backup
 
-import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.rockscoder.abacuskids.data.DomainGson
 import com.rockscoder.abacuskids.domain.ChildProfile
 import com.rockscoder.abacuskids.domain.DayTime
 import com.rockscoder.abacuskids.domain.DrillRecord
@@ -23,7 +23,7 @@ sealed interface BackupResult {
 object BackupCodec {
     const val APP = "abacus-kids"
     const val VERSION = 2
-    private val gson = GsonBuilder().setPrettyPrinting().create()
+    private val gson = DomainGson.pretty()
 
     fun export(profiles: List<ChildProfile>, activeId: String, exportedAt: String = java.time.Instant.now().toString()): String {
         require(profiles.isNotEmpty() && profiles.size <= ProfileRules.MAX_CHILDREN)
