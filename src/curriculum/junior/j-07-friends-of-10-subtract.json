@@ -11,88 +11,182 @@
     {
       "type": "sub",
       "operands": [
-        11,
-        2
-      ],
-      "hint": "borrow-from-tens"
+        10,
+        6
+      ]
     },
     {
       "type": "sub",
       "operands": [
         11,
-        3
-      ],
-      "hint": "borrow-from-tens"
+        8
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        10,
+        8
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        16,
+        9
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        18,
+        9
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        5
+      ]
     },
     {
       "type": "sub",
       "operands": [
         12,
+        5
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        10,
         7
-      ],
-      "hint": "borrow-from-tens"
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        16,
+        7
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        13,
+        5
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        15,
+        6
+      ]
     },
     {
       "type": "sub",
       "operands": [
         11,
-        2
-      ],
-      "hint": "borrow-from-tens"
+        9
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        14,
+        5
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        17,
+        9
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        15,
+        7
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        12,
+        9
+      ]
     },
     {
       "type": "sub",
       "operands": [
         11,
-        2
-      ],
-      "hint": "borrow-from-tens"
+        7
+      ]
     },
     {
       "type": "sub",
       "operands": [
-        11,
-        2
-      ],
-      "hint": "borrow-from-tens"
+        17,
+        8
+      ]
     },
     {
       "type": "sub",
       "operands": [
-        11,
-        2
-      ],
-      "hint": "borrow-from-tens"
+        15,
+        9
+      ]
     },
     {
       "type": "sub",
       "operands": [
-        11,
-        2
-      ],
-      "hint": "borrow-from-tens"
+        13,
+        9
+      ]
     },
     {
       "type": "sub",
       "operands": [
-        11,
-        2
-      ],
-      "hint": "borrow-from-tens"
+        12,
+        8
+      ]
     },
     {
       "type": "sub",
       "operands": [
-        11,
-        2
-      ],
-      "hint": "borrow-from-tens"
+        15,
+        8
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        10,
+        9
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        10,
+        5
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        16,
+        8
+      ]
     }
   ],
   "mastery": {
     "correct": 8,
-    "of": 10,
-    "maxSecondsEach": 12
+    "of": 10
   },
   "unlocks": "j-08-review"
 }

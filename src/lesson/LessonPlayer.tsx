@@ -9,6 +9,7 @@ import {
   isCorrect,
   problemText,
   sessionProblems,
+  spokenText,
   startValue
 } from './engine';
 import type { Attempt, Lesson } from './types';
@@ -30,7 +31,8 @@ interface Props {
 type Phase = 'intro' | 'problem' | 'feedback' | 'result';
 
 export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
-  const problems = useMemo(() => sessionProblems(lesson), [lesson]);
+  const [problems] = useState(() => sessionProblems(lesson));
+  const [confirmStop, setConfirmStop] = useState(false);
   const [phase, setPhase] = useState<Phase>('intro');
   const [index, setIndex] = useState(0);
   const [value, setValue] = useState(0);
@@ -53,11 +55,12 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
   };
 
   const nextProblem = (i: number) => {
+    setConfirmStop(false);
     setValue(startValue(problems[i]));
     setShowHint(false);
     startedAt.current = Date.now();
     setPhase('problem');
-    speak(problemText(problems[i]));
+    speak(spokenText(problemText(problems[i])));
   };
 
   const check = () => {
@@ -90,6 +93,9 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
         <button className="btn big-btn" onClick={begin}>
           Start ▶
         </button>
+        <button className="btn ghost" onClick={() => speak(lesson.intro.voice)}>
+          🔊 Hear again
+        </button>
         <button className="btn ghost" onClick={onExit}>
           Back
         </button>
@@ -112,7 +118,13 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
         <p className="big">
           {r.correctCount} of {r.total} correct
         </p>
-        <p>{r.mastered ? 'The next lesson is open!' : 'Practice again to open the next lesson.'}</p>
+        <p>
+          {r.mastered
+            ? 'The next lesson is open!'
+            : r.correctCount >= lesson.mastery.correct
+              ? 'So many right answers! Try again a little faster to open the next lesson.'
+              : 'Practice again to open the next lesson.'}
+        </p>
         <button className="btn big-btn" onClick={onExit}>
           Continue
         </button>
@@ -132,6 +144,18 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
         aria-valuetext={`Question ${index + 1} of ${problems.length}`}
       >
         <div className="progress-bar" style={{ width: `${(index / problems.length) * 100}%` }} />
+      </div>
+      <div className="row between">
+        <button className="btn ghost" onClick={() => (confirmStop ? onExit() : setConfirmStop(true))}>
+          {confirmStop ? 'Tap again to stop' : '✕ Stop'}
+        </button>
+        <button
+          className="btn ghost"
+          aria-label="Hear the question again"
+          onClick={() => speak(spokenText(problemText(problem)))}
+        >
+          🔊
+        </button>
       </div>
       <p className="problem" aria-live="polite">
         {problemText(problem)}

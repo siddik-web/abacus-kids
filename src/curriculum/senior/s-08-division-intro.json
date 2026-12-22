@@ -25,6 +25,20 @@
     {
       "type": "div",
       "operands": [
+        8,
+        4
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        10,
+        5
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
         6,
         2
       ]
@@ -32,50 +46,78 @@
     {
       "type": "div",
       "operands": [
-        4,
+        9,
+        3
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        12,
+        4
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        15,
+        5
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        8,
         2
       ]
     },
     {
       "type": "div",
       "operands": [
-        4,
+        12,
+        3
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        16,
+        4
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        20,
+        5
+      ]
+    },
+    {
+      "type": "div",
+      "operands": [
+        10,
         2
       ]
     },
     {
       "type": "div",
       "operands": [
-        4,
-        2
+        15,
+        3
       ]
     },
     {
       "type": "div",
       "operands": [
-        4,
-        2
+        20,
+        4
       ]
     },
     {
       "type": "div",
       "operands": [
-        4,
-        2
-      ]
-    },
-    {
-      "type": "div",
-      "operands": [
-        4,
-        2
-      ]
-    },
-    {
-      "type": "div",
-      "operands": [
-        4,
-        2
+        25,
+        5
       ]
     }
   ],

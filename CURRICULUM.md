@@ -27,13 +27,13 @@ All lesson content lives in `src/curriculum/junior/*.json` and `src/curriculum/s
 | `problems[].type` | `set`, `add`, `sub`, `mul`, `div` |
 | `problems[].operands` | `set`: `[n]`. `add`/`sub`: `[a, b, ...]` and `a` is pre-set on the abacus. `mul`/`div`: `[a, b]`; the child shows the result. |
 | `problems[].hint` | Optional hint id. Known ids: `use-heaven-bead`, `give-back-heaven`, `carry-to-tens`, `borrow-from-tens`. |
-| `mastery` | Master the lesson by getting `correct` of the first `of` problems right (and under `maxSecondsEach` seconds, if set). |
+| `mastery` | Master the lesson by getting `correct` of `of` questions right (drawn at random from `problems`) (and under `maxSecondsEach` seconds, if set). |
 | `unlocks` | Id of the next lesson, or `null` for the last one. The first lesson of a track is always open. |
 
 ## Adding or replacing lessons
 
 1. Add a JSON file in the right track folder (or edit an existing one).
-2. Provide at least `mastery.of` problems. Every answer must be a whole number, not negative, and fit on `rods` rods.
+2. Provide at least 4 different problems (more gives more variety; duplicates are rejected). Every answer must be a whole number, not negative, and fit on `rods` rods.
 3. Link the chain with `unlocks`.
 4. Run `npm run validate:curriculum`.
 

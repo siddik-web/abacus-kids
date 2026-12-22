@@ -11,88 +11,182 @@
     {
       "type": "add",
       "operands": [
-        2,
+        8,
         8
-      ],
-      "hint": "carry-to-tens"
+      ]
     },
     {
       "type": "add",
       "operands": [
         3,
-        7
-      ],
-      "hint": "carry-to-tens"
+        9
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        5,
+        5
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        6,
+        9
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        9,
+        9
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        8,
+        9
+      ]
     },
     {
       "type": "add",
       "operands": [
         2,
         9
-      ],
-      "hint": "carry-to-tens"
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        9,
+        7
+      ]
     },
     {
       "type": "add",
       "operands": [
         2,
         8
-      ],
-      "hint": "carry-to-tens"
+      ]
     },
     {
       "type": "add",
       "operands": [
-        2,
-        8
-      ],
-      "hint": "carry-to-tens"
+        7,
+        5
+      ]
     },
     {
       "type": "add",
       "operands": [
-        2,
-        8
-      ],
-      "hint": "carry-to-tens"
+        7,
+        9
+      ]
     },
     {
       "type": "add",
       "operands": [
-        2,
-        8
-      ],
-      "hint": "carry-to-tens"
+        4,
+        7
+      ]
     },
     {
       "type": "add",
       "operands": [
-        2,
-        8
-      ],
-      "hint": "carry-to-tens"
+        8,
+        5
+      ]
     },
     {
       "type": "add",
       "operands": [
-        2,
-        8
-      ],
-      "hint": "carry-to-tens"
+        4,
+        6
+      ]
     },
     {
       "type": "add",
       "operands": [
-        2,
+        9,
+        6
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        9,
         8
-      ],
-      "hint": "carry-to-tens"
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        7,
+        8
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        8,
+        7
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        4,
+        9
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        6,
+        5
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        9
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        4,
+        8
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        9,
+        5
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        3,
+        8
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        3,
+        7
+      ]
     }
   ],
   "mastery": {
     "correct": 8,
-    "of": 10,
-    "maxSecondsEach": 12
+    "of": 10
   },
   "unlocks": "j-07-friends-of-10-subtract"
 }

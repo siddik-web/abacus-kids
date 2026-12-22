@@ -11,3 +11,6 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>
 );
+
+// ask the browser not to evict a child's progress when storage runs low
+void navigator.storage?.persist?.().catch(() => false);

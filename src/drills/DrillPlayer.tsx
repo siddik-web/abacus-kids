@@ -45,6 +45,8 @@ export function DrillPlayer({ kind, track, startLevel, duration = DEFAULT_DURATI
   const answersRef = useRef<boolean[]>([]);
   const levelRef = useRef(startLevel);
   const finished = useRef(false);
+  const nextTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(nextTimer.current), []);
 
   const spec = levelSpec(track, level);
   const timing = rhythmTiming(level);
@@ -109,7 +111,7 @@ export function DrillPlayer({ kind, track, startLevel, duration = DEFAULT_DURATI
       if (ok) playSuccess();
       else playTryAgain();
       setPhase('feedback');
-      setTimeout(() => {
+      nextTimer.current = setTimeout(() => {
         if (!finished.current) startItem(lvl);
       }, FEEDBACK_MS);
     },
@@ -222,6 +224,14 @@ export function DrillPlayer({ kind, track, startLevel, duration = DEFAULT_DURATI
         <p className="problem" aria-live="polite">
           {heard === 0 ? '👂 Get ready…' : listeningDone ? 'What is the total?' : shownTerm !== null && heard > 1 ? (shownTerm < 0 ? `− ${-shownTerm}` : `+ ${shownTerm}`) : shownTerm}
         </p>
+      )}
+
+      {kind !== 'rhythm' && phase === 'play' && (kind === 'flash' || listeningDone) && (
+        <div className="row">
+          <button className="btn ghost" onClick={() => (kind === 'flash' ? speak(String(item.terms[0])) : setHeard(0))}>
+            🔊 Hear again
+          </button>
+        </div>
       )}
 
       <Soroban rods={spec.rods} value={value} onChange={setValue} readOnly={phase === 'feedback'} />
