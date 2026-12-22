@@ -261,7 +261,7 @@ object Curriculum {
             LessonProblem(ProblemType.SET, listOf(18), null),
             LessonProblem(ProblemType.SET, listOf(71), null)
             ),
-            mastery = LessonMastery(8, 10, 20),
+            mastery = LessonMastery(8, 10, 20.0),
             unlocks = "s-02-add-no-carry",
             introVoice = "Tens on the left, ones on the right. Show the number!",
             introAnimation = "two-digit"
@@ -303,7 +303,7 @@ object Curriculum {
             LessonProblem(ProblemType.ADD, listOf(16, 40), null),
             LessonProblem(ProblemType.ADD, listOf(59, 30), null)
             ),
-            mastery = LessonMastery(8, 10, 20),
+            mastery = LessonMastery(8, 10, 20.0),
             unlocks = "s-03-add-with-carry",
             introVoice = "Add the tens and the ones. No carrying yet!",
             introAnimation = "add-2d"
@@ -345,7 +345,7 @@ object Curriculum {
             LessonProblem(ProblemType.ADD, listOf(18, 63), null),
             LessonProblem(ProblemType.ADD, listOf(66, 27), null)
             ),
-            mastery = LessonMastery(8, 10, 20),
+            mastery = LessonMastery(8, 10, 20.0),
             unlocks = "s-04-subtract-no-borrow",
             introVoice = "When the ones are full, carry to the tens.",
             introAnimation = "add-carry"
@@ -387,7 +387,7 @@ object Curriculum {
             LessonProblem(ProblemType.SUB, listOf(39, 26), null),
             LessonProblem(ProblemType.SUB, listOf(86, 80), null)
             ),
-            mastery = LessonMastery(8, 10, 20),
+            mastery = LessonMastery(8, 10, 20.0),
             unlocks = "s-05-subtract-with-borrow",
             introVoice = "Take away the tens and the ones.",
             introAnimation = "sub-2d"
@@ -429,7 +429,7 @@ object Curriculum {
             LessonProblem(ProblemType.SUB, listOf(43, 17), null),
             LessonProblem(ProblemType.SUB, listOf(78, 19), null)
             ),
-            mastery = LessonMastery(8, 10, 20),
+            mastery = LessonMastery(8, 10, 20.0),
             unlocks = "s-06-three-digits",
             introVoice = "When the ones are too small, borrow from the tens.",
             introAnimation = "sub-borrow"
@@ -471,7 +471,7 @@ object Curriculum {
             LessonProblem(ProblemType.SUB, listOf(481, 460), null),
             LessonProblem(ProblemType.SUB, listOf(907, 415), null)
             ),
-            mastery = LessonMastery(8, 10, 20),
+            mastery = LessonMastery(8, 10, 20.0),
             unlocks = "s-07-multiplication-intro",
             introVoice = "Hundreds, tens and ones! Add and subtract bigger numbers.",
             introAnimation = "three-digit"
@@ -499,7 +499,7 @@ object Curriculum {
             LessonProblem(ProblemType.MUL, listOf(5, 4), null),
             LessonProblem(ProblemType.MUL, listOf(5, 5), null)
             ),
-            mastery = LessonMastery(8, 10, 20),
+            mastery = LessonMastery(8, 10, 20.0),
             unlocks = "s-08-division-intro",
             introVoice = "Multiply and show the answer on the abacus.",
             introAnimation = "mul-intro"
@@ -527,7 +527,7 @@ object Curriculum {
             LessonProblem(ProblemType.DIV, listOf(20, 4), null),
             LessonProblem(ProblemType.DIV, listOf(25, 5), null)
             ),
-            mastery = LessonMastery(8, 10, 20),
+            mastery = LessonMastery(8, 10, 20.0),
             unlocks = null,
             introVoice = "Share equally! Show how many in each group.",
             introAnimation = "div-intro"
