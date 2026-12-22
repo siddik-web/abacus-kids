@@ -1,0 +1,46 @@
+name: Record voice clips
+
+# Records any missing Gemini TTS clips and commits them to the branch it runs on.
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: Gemini voice name
+        default: Kore
+  push:
+    branches: [gemini-voice-all]
+    paths: ['.github/workflows/voice.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-${{ github.ref }}
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: npm run voice -- "--voice=$VOICE"
+        env:
+          VOICE: ${{ inputs.voice || 'Kore' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+      - name: Commit new clips
+        if: always()
+        run: |
+          rm -f public/voice/*/*.tmp.*
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/voice
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Gemini voice clips"
+          git pull --rebase
+          git push
