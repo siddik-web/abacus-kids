@@ -402,6 +402,6 @@ body {
 .soroban-stage .soroban { display:block; max-width:100%; overflow:visible; }
 .soroban-stage .soroban [role='button']:focus { outline:none; filter:drop-shadow(0 0 4px #1769aa); }
 .soroban-stage .soroban [role='button']:focus-visible { outline:none; filter:drop-shadow(0 0 5px #1769aa); }
-.soroban-access-controls { position:absolute; width:1px; height:1px; overflow:hidden; }
+.soroban-access-controls { position:absolute; }
 .soroban-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .soroban-sr-only:focus { position:static; width:auto; height:auto; margin:2px; padding:8px 12px; overflow:visible; clip:auto; border:2px solid #1769aa; border-radius:10px; background:#fff; color:#243653; }
