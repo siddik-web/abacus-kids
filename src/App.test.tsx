@@ -82,6 +82,26 @@ describe('home', () => {
     expect(screen.getByText(/3 more stars to reach/)).toBeInTheDocument();
   });
 
+  it('presents all four practice activities as clear adventure challenges', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /Practice/ }));
+    const world = screen.getByRole('region', { name: 'Practice game world' });
+    expect(within(world).getByRole('button', { name: /Flash\. Spot the number/ })).toBeInTheDocument();
+    expect(within(world).getByRole('button', { name: /Rhythm\. Solve each sum/ })).toBeInTheDocument();
+    expect(within(world).getByRole('button', { name: /Listening\. Listen carefully/ })).toBeInTheDocument();
+    expect(within(world).getByRole('button', { name: /Mental\. Picture the beads/ })).toBeInTheDocument();
+    expect(world).toHaveTextContent('Ready for your first round');
+  });
+
+  it('opens the existing Flash drill flow from its adventure challenge card', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /Practice/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Flash\. Spot the number/ }));
+    expect(screen.getByRole('heading', { name: /Flash/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start ▶' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+  });
+
   it('shows the streak chip once the child has practised', () => {
     patchActive((p) => applyLesson(p, 'j-01', { stars: 3, mastered: true, correct: 10, total: 10 }, TODAY()));
     render(<App />);
