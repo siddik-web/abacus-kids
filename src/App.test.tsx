@@ -51,6 +51,26 @@ describe('home', () => {
     expect(screen.getByRole('heading', { name: 'Numbers 1 to 4' })).toBeInTheDocument();
   });
 
+  it('shows the next unlocked destination and keeps later stops locked', () => {
+    render(<App />);
+    const map = screen.getByRole('region', { name: 'Adventure learning map' });
+    expect(within(map).getByText('0 of 8 stops explored')).toBeInTheDocument();
+    expect(within(map).getByRole('progressbar', { name: 'Learning map progress' })).toHaveAttribute('aria-valuenow', '0');
+    expect(within(map).getByText(/Next stop:/)).toHaveTextContent('Numbers 1 to 4');
+    expect(within(map).getByRole('button', { name: /Numbers 1 to 4/ })).toBeEnabled();
+    expect(within(map).getByRole('button', { name: /Friends of 5: adding/ })).toBeDisabled();
+  });
+
+  it('updates map progress and marks completed lessons as explored', () => {
+    patchActive((p) => applyLesson(p, 'j-01', { stars: 2, mastered: true, correct: 8, total: 10 }, TODAY()));
+    render(<App />);
+    const map = screen.getByRole('region', { name: 'Adventure learning map' });
+    expect(within(map).getByText('1 of 8 stops explored')).toBeInTheDocument();
+    expect(within(map).getByRole('progressbar', { name: 'Learning map progress' })).toHaveAttribute('aria-valuenow', '13');
+    expect(within(map).getByText('Island explored')).toBeInTheDocument();
+    expect(within(map).getByText(/Next stop:/)).toHaveTextContent('Adding 1 to 4');
+  });
+
   it('shows the lessons with the Rewards tab, and the rewards for a new child', () => {
     render(<App />);
     expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
