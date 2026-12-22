@@ -169,3 +169,6 @@ For each milestone, report: **implemented**, **tests added**, **commands/checks 
 
 - **2026-12-22 — P2 Mental arithmetic domain port added.** Added all four fade stages (full/faint/ghost/hidden), stage-specific input modes and voice prompts, three-second look-then-recall turns every third question, difficulty mapping, five-correct/three-wrong stage adaptation, and number-pad entry helpers. Added unit tests for stage transitions, visualization visibility, fade/input parity, and keypad behavior. Commits: `8b25edbe1cdeab45f1dfbadf76f84ff22b849f9a`, `66a9c64d5f2ee8a0a48e5720fa6139abf1e474cf`.
 
+
+- **2026-12-22 — Full offline curriculum bundled.** Imported all 16 lesson definitions directly from the PWA JSON source (8 Junior, 8 Senior), preserving lesson IDs, order, titles, rods, intro voice/animation metadata, every problem and operand, mastery thresholds/time limits, and unlock links. Added curriculum lookup/track helpers and parity tests for count, ordering, unlocks, metadata, advanced operations and answer bounds. Commits: `71723c48fb31313e76d56dc7ad2c06f77215d29a`, `afc2364cf9f0e1f9d415760cacbefd2c8a24f21e`, `7a64e7362e50b2769ac90f384511890013ad9eda`.
+
