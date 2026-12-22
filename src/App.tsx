@@ -20,7 +20,6 @@ import { usePlayTimer } from './usePlayTimer';
 
 type View = 'lessons' | 'practice' | 'rewards';
 type Screen = 'home' | 'gate' | 'parent';
-const KINDS: DrillKind[] = ['flash', 'rhythm', 'listening'];
 type PracticeActivity = DrillKind | 'mental';
 const PRACTICE_ACTIVITIES: PracticeActivity[] = ['flash', 'rhythm', 'listening', 'mental'];
 const PRACTICE_DETAILS: Record<PracticeActivity, { icon: string; title: string; blurb: string; tag: string }> = {
