@@ -91,6 +91,13 @@ object ProfileRules {
         (limit * 60 - (profile.time[date]?.seconds ?: 0)).coerceAtLeast(0)
     }
 
+    fun weeklyActivity(profile: ChildProfile, ending: java.time.LocalDate): List<DailyActivity> =
+        (6L downTo 0L).map { offset ->
+            val date = ending.minusDays(offset).toString()
+            val time = profile.time[date] ?: DayTime()
+            DailyActivity(date, time.seconds, time.sessions)
+        }
+
     fun weakSpots(profile: ChildProfile): List<WeakSpot> {
         val result = mutableListOf<WeakSpot>()
         profile.lessonStats.forEach { (id, stat) ->
@@ -111,3 +118,4 @@ object ProfileRules {
 data class LessonResultData(val stars: Int, val mastered: Boolean, val correct: Int, val total: Int)
 data class DrillSummaryData(val kind: String, val correct: Int, val total: Int, val stars: Int, val level: Int)
 data class WeakSpot(val kind: String, val id: String, val accuracy: Double, val answered: Int)
+data class DailyActivity(val date: String, val seconds: Int, val sessions: Int)

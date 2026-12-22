@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -93,6 +96,9 @@ fun ParentDashboardScreen(
     val completed = lessons.count { it.id in child?.completed.orEmpty() }
     val progress = if (lessons.isEmpty()) 0f else completed.toFloat() / lessons.size
     val removeId = confirmAction?.takeIf { it.startsWith("remove:") }?.removePrefix("remove:")
+    val week = child?.let { ProfileRules.weeklyActivity(it, java.time.LocalDate.now()) }.orEmpty()
+    val maxWeekSeconds = week.maxOfOrNull { it.seconds }?.coerceAtLeast(1) ?: 1
+    val weakSpots = child?.let(ProfileRules::weakSpots).orEmpty()
 
     if (showAdd) AlertDialog(
         onDismissRequest = { showAdd = false },
@@ -133,6 +139,39 @@ fun ParentDashboardScreen(
                 Text("⭐ ${child?.starsEarned ?: 0}")
                 Text("🔥 $streak day streak")
                 Text("⏱ ${todaySeconds / 60} min today")
+            }
+        }
+        ParentCard("Last 7 days") {
+            Text("Daily learning time", color = ParentNavy, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth().height(124.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.Bottom) {
+                week.forEach { day ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                        Text(if (day.seconds == 0) "–" else "${day.seconds / 60}m", fontSize = 10.sp, color = ParentNavy)
+                        Box(Modifier.fillMaxWidth().height(88.dp).background(Color(0xFFF0F4F2), RoundedCornerShape(8.dp)), contentAlignment = Alignment.BottomCenter) {
+                            Box(Modifier.fillMaxWidth(0.72f).height((day.seconds.toFloat() / maxWeekSeconds * 82f).coerceAtLeast(if (day.seconds > 0) 5f else 0f).dp).background(ParentTeal, RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)))
+                        }
+                        Text(java.time.LocalDate.parse(day.date).dayOfWeek.name.take(1), fontSize = 10.sp, color = ParentNavy)
+                    }
+                }
+            }
+            Text("${week.sumOf { it.sessions }} sessions this week", fontSize = 12.sp, color = ParentNavy)
+        }
+        ParentCard("Areas to practise") {
+            if (weakSpots.isEmpty()) {
+                Text("No weak areas yet. Keep practising — we’ll highlight topics after at least five answers.", color = ParentNavy)
+            } else {
+                weakSpots.take(5).forEach { spot ->
+                    val lessonTitle = lessons.firstOrNull { it.id == spot.id }?.title
+                    val title = lessonTitle ?: if (spot.kind == "practice") spot.id.substringAfter(":").lowercase().replaceFirstChar { it.uppercase() } else spot.id
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(title, modifier = Modifier.weight(1f), color = ParentNavy, fontWeight = FontWeight.SemiBold)
+                            Text("${(spot.accuracy * 100).toInt()}%", color = ParentTeal, fontWeight = FontWeight.Bold)
+                        }
+                        LinearProgressIndicator(progress = { spot.accuracy.toFloat() }, modifier = Modifier.fillMaxWidth(), color = ParentTeal)
+                        Text("${spot.answered} answers · ${spot.kind}", fontSize = 11.sp, color = ParentNavy)
+                    }
+                }
             }
         }
         ParentCard("Children & profiles") {

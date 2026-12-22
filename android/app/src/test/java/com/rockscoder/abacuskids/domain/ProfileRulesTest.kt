@@ -48,6 +48,19 @@ class ProfileRulesTest {
         assertEquals(8, drill.drills["junior:flash"]!!.totalCorrect)
     }
 
+    @Test fun weeklyActivityReturnsSevenOrderedDaysIncludingEmptyDays() {
+        val profile = ProfileRules.newProfile("kid-1", "A")
+            .let { ProfileRules.addTime(it, "2026-12-20", 90) }
+            .let { ProfileRules.addTime(it, "2026-12-23", 120) }
+        val week = ProfileRules.weeklyActivity(profile, java.time.LocalDate.parse("2026-12-23"))
+        assertEquals(7, week.size)
+        assertEquals("2026-12-17", week.first().date)
+        assertEquals("2026-12-23", week.last().date)
+        assertEquals(90, week[3].seconds)
+        assertEquals(0, week[0].seconds)
+        assertEquals(1, week[3].sessions)
+    }
+
     @Test fun timeLimitAndWeakSpotRulesMatchPwa() {
         val initial = ProfileRules.newProfile("kid-1", "A").copy(dailyLimitMin = 10)
         val logged = ProfileRules.addTime(initial, "2026-12-22", 600)
