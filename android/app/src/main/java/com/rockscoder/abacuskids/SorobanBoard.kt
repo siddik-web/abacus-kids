@@ -40,6 +40,8 @@ fun SorobanBoard(
     value: Long,
     onValueChange: (Long) -> Unit,
     enabled: Boolean = true,
+    beadOpacity: Float = 1f,
+    hideBeads: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val safeRods = rods.coerceIn(1, Soroban.MAX_RODS)
@@ -67,6 +69,8 @@ fun SorobanBoard(
                         BeadControl(
                             active = rod.heaven,
                             color = HeavenRed,
+                            beadOpacity = beadOpacity,
+                            hideBeads = hideBeads,
                             label = "Heaven bead worth 5, ${placeName(place)} place, ${if (rod.heaven) "active" else "inactive"}",
                             enabled = enabled
                         ) {
@@ -79,6 +83,8 @@ fun SorobanBoard(
                             BeadControl(
                                 active = bead <= rod.earth,
                                 color = EarthTeal,
+                                beadOpacity = beadOpacity,
+                                hideBeads = hideBeads,
                                 label = "Earth bead $bead worth 1, ${placeName(place)} place, ${if (bead <= rod.earth) "active" else "inactive"}",
                                 enabled = enabled
                             ) {
@@ -101,13 +107,15 @@ private fun BeadControl(
     color: Color,
     label: String,
     enabled: Boolean,
+    beadOpacity: Float,
+    hideBeads: Boolean,
     onClick: () -> Unit
 ) {
     Surface(
         onClick = onClick,
         enabled = enabled,
-        color = if (active) color else InactiveBead,
-        contentColor = if (active) Color.White else BoardInk,
+        color = (if (active) color else InactiveBead).copy(alpha = if (hideBeads) 0.12f else beadOpacity.coerceIn(0f, 1f)),
+        contentColor = (if (active) Color.White else BoardInk).copy(alpha = if (hideBeads) 0.18f else 1f),
         shape = CircleShape,
         modifier = Modifier.size(width = 43.dp, height = 27.dp).semantics(mergeDescendants = true) {
             contentDescription = label
