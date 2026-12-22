@@ -359,3 +359,35 @@ body {
   .hero-character { animation:none; }
   .hero-cta,.adventure-app .lesson,.adventure-app .tabs .tab { transition:none; }
 }
+
+
+/* Adventure map — visible progress, next destination and clear stop states. */
+.learning-map { padding:16px; border:1px solid #e3edf6; border-radius:24px; background:linear-gradient(160deg,#f9fcff,#eef8ff); box-shadow:var(--shadow-soft); }
+.map-overview { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.map-overview strong,.map-kicker { display:block; }
+.map-kicker { margin-bottom:4px; color:#7290a6; font-size:.65rem; font-weight:900; letter-spacing:1.1px; }
+.map-overview strong { color:#2d4562; font-size:.98rem; }
+.map-percent { color:#258f83; font-size:1.35rem; font-weight:900; }
+.map-progress { height:11px; margin:12px 0 10px; overflow:hidden; border-radius:99px; background:#dceaf3; }
+.map-progress span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#44bea1,#8bd9ad); transition:width .25s ease; }
+.map-next { display:flex; align-items:center; gap:6px; margin:0 0 14px; padding:9px 11px; border-radius:13px; background:#fff4d7; color:#6b5a35; font-size:.83rem; }
+.map-next strong { color:#60450f; }
+.map-stops { position:relative; gap:13px; }
+.map-stop { position:relative; z-index:0; }
+.map-stop:not(:last-child)::after { position:absolute; z-index:-1; top:68px; left:39px; width:4px; height:24px; border-radius:4px; background:repeating-linear-gradient(to bottom,#b9d9e4 0 6px,transparent 6px 11px); content:""; }
+.map-stop.completed .lesson { border-color:#cceee0; background:#f3fff9; }
+.map-stop.completed .lesson .num { background:#d8f5e8; color:#16795e; }
+.map-stop.current .lesson { border:2px solid #f3c85e; background:#fffdf5; box-shadow:0 4px 0 rgba(226,177,65,.18); }
+.map-stop.current .lesson .num { background:#ffda7c; color:#674a12; }
+.map-stop.locked .lesson { background:#f2f6fa; }
+.map-stop .map-status { display:block; margin-top:3px; color:#8293a5; font-size:.72rem; font-weight:700; }
+.map-stop.current .map-status { color:#a07823; }
+.map-stop.completed .map-status { color:#32876e; }
+@media (max-width:600px) {
+  .learning-map { padding:12px; border-radius:21px; }
+  .map-stop:not(:last-child)::after { left:35px; }
+  .map-overview strong { font-size:.88rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-progress span { transition:none; }
+}
