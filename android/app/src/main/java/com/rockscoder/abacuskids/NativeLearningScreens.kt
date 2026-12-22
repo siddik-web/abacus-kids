@@ -194,7 +194,16 @@ fun LessonPlayerScreen(
                     player?.pause()
                     foreground = false
                     timeTracker.pause(SystemClock.elapsedRealtime())
-                    checkpointTime()
+                    val elapsed = (timeTracker.elapsedMillis(SystemClock.elapsedRealtime()) / 1_000L)
+                        .toInt().let { value ->
+                            if (sessionLimitSeconds == Int.MAX_VALUE) value else value.coerceAtMost(sessionLimitSeconds)
+                        }
+                    val unrecorded = (elapsed - recordedSeconds).coerceAtLeast(0)
+                    if (unrecorded > 0) {
+                        onTimeSpent(unrecorded)
+                        recordedSeconds = elapsed
+                    }
+                    sessionElapsedSeconds = elapsed
                 }
                 Lifecycle.Event.ON_START -> {
                     foreground = true
