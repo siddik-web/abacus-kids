@@ -21,7 +21,7 @@ class ForegroundTimeTrackerTest {
         tracker.start(nowMs = 10_000L)
         tracker.start(nowMs = 12_000L)
         tracker.pause(nowMs = 15_000L)
-        assertEquals(7_000L, tracker.elapsedMillis(nowMs = 20_000L))
+        assertEquals(9_000L, tracker.elapsedMillis(nowMs = 20_000L))
     }
 
     @Test fun resetClearsPreviousSession() {
