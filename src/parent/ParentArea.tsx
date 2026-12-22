@@ -233,7 +233,7 @@ export function ParentArea({ onClose }: Props) {
         {profiles.length >= MAX_CHILDREN && <p className="soft-note">You can have up to {MAX_CHILDREN} children.</p>}
       </div>
 
-      <div className="card">
+      <div className="card parent-card parent-progress">
         <h2>
           {child.avatar} {child.name}'s progress
         </h2>
