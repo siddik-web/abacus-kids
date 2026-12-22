@@ -15,6 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +60,7 @@ fun PracticeWorldScreen(
     var looking by remember { mutableStateOf(false) }
     var recent by remember { mutableStateOf(emptyList<Boolean>()) }
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var voicePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 
@@ -69,6 +73,22 @@ fun PracticeWorldScreen(
                 if (voicePlayer === player) voicePlayer = null
             }
             start()
+        }
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) running = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(running) {
+        if (!running) {
+            tts?.stop()
+            voicePlayer?.pause()
+            metronome.stopTone()
         }
     }
 
@@ -120,7 +140,7 @@ fun PracticeWorldScreen(
         }
     }
 
-    LaunchedEffect(isMental, stage) {
+    LaunchedEffect(isMental, stage, running) {
         if (isMental && running) {
             val clip = when (stage) {
                 1 -> R.raw.mental_stage_1
@@ -164,7 +184,7 @@ fun PracticeWorldScreen(
             val item = currentItem ?: return@LaunchedEffect
             listeningDone = false
             item.terms.forEachIndexed { index, _ ->
-                tts?.speak(DrillEngine.termSpeech(item, index), TextToSpeech.QUEUE_ADD, null, "auto-term-$index")
+                tts?.speak(DrillEngine.termSpeech(item, index), if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "auto-term-$index")
                 delay(if (index == 0) 900 else 1_700)
             }
             listeningDone = true
@@ -309,7 +329,7 @@ fun PracticeWorldScreen(
                 DrillKind.LISTENING -> {
                     Text("Listen to the number sequence", color = Color(0xFF688092))
                     Button(onClick = {
-                        currentItem?.let { item -> item.terms.forEachIndexed { index, _ -> tts?.speak(DrillEngine.termSpeech(item, index), TextToSpeech.QUEUE_ADD, null, "term-$index") } }
+                        currentItem?.let { item -> item.terms.forEachIndexed { index, _ -> tts?.speak(DrillEngine.termSpeech(item, index), if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "term-$index") } }
                     }, modifier = Modifier.fillMaxWidth()) { Text("▶ Play spoken sequence") }
                     Text("Use replay as often as you need.", color = Color(0xFF688092), fontSize = 12.sp)
                 }
