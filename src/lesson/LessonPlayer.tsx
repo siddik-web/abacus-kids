@@ -133,7 +133,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
   }
 
   return (
-    <section className="card">
+    <section className="card activity-card">
       <div
         className="progress"
         role="progressbar"
@@ -169,7 +169,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
       )}
 
       {phase === 'problem' && !(showHint && hint) && (
-        <div className="row">
+        <div className="row activity-actions">
           {(hint || problem.hint) && (
             <button className="btn ghost" onClick={() => setShowHint(true)}>
               💡 Hint
