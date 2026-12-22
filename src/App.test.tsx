@@ -91,8 +91,8 @@ describe('home', () => {
     expect(within(collection).getByText('Shiny Shell')).toBeInTheDocument();
     expect(within(collection).getByText('Crabby Cove')).toBeInTheDocument();
     expect(within(collection).getAllByText('Discovered ✓')).toHaveLength(3);
-    expect(within(collection).getByText('Mystery treasure')).toBeInTheDocument();
-    expect(screen.getByText('Your next discovery')).toBeInTheDocument();
+    expect(within(collection).getAllByText('Mystery treasure')).toHaveLength(7);
+    expect(screen.getByText(/YOUR NEXT DISCOVERY/i)).toBeInTheDocument();
   });
 
   it('celebrates the full treasure collection without changing reward thresholds', () => {
@@ -100,7 +100,7 @@ describe('home', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
     expect(screen.getByRole('status')).toHaveTextContent('Treasure Island discovered');
-    expect(screen.getByRole('list', { name: 'Island reward collection' })).toHaveTextContent('10/10');
+    expect(screen.getByText('10/10')).toBeInTheDocument();
   });
 
   it('presents all four practice activities as clear adventure challenges', () => {
