@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { PointerEvent } from 'react';
 import {
   MAX_RODS,
   beadsToNumber,
@@ -77,24 +77,6 @@ export function Soroban({
     onChange?.(beadsToNumber(setRod(beads, rodIndex, next)));
   };
 
-  const onKeyDown = (kind: 'heaven' | 'earth', rod: number, index: number) => (e: KeyboardEvent<SVGGElement>) => {
-    if (!interactive || (e.key !== 'Enter' && e.key !== ' ')) return;
-    e.preventDefault();
-    const current = beads[rod];
-    commit(rod, kind === 'heaven' ? tapHeaven(current) : tapEarth(current, index));
-  };
-
-  const beadAccessibility = (kind: 'heaven' | 'earth', rod: number, index: number, active: boolean) => ({
-    role: 'button' as const,
-    tabIndex: interactive ? 0 : -1,
-    'aria-disabled': !interactive,
-    'aria-pressed': active,
-    'aria-label': kind === 'heaven'
-      ? `Heaven bead, worth 5, rod ${safeRods - rod}, ${active ? 'active' : 'inactive'}`
-      : `Earth bead ${index}, worth 1, rod ${safeRods - rod}, ${active ? 'active' : 'inactive'}`,
-    onKeyDown: onKeyDown(kind, rod, index)
-  });
-
   const onDown = (kind: 'heaven' | 'earth', rod: number, index: number) => (e: PointerEvent) => {
     if (!interactive) return;
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
@@ -137,8 +119,8 @@ export function Soroban({
     <svg
       className="soroban"
       viewBox={`0 0 ${width} ${height}`}
-      role="group"
-      aria-label={hideBeads ? 'Hidden abacus' : `Abacus showing ${safeValue}. Use Tab to focus beads and Enter or Space to move them.`}
+      role="img"
+      aria-label={hideBeads ? 'Hidden abacus' : `Abacus showing ${safeValue}`}
       style={{ width: '100%', maxWidth: width * 1.4, touchAction: 'none', userSelect: 'none' }}
     >
       <rect x={4} y={4} width={width - 8} height={HEIGHT - 10} rx={18} fill="#f4d9a8" stroke="#8d5a2b" strokeWidth={6} />
@@ -182,7 +164,6 @@ export function Soroban({
             <g
               className="bead"
               data-testid={`heaven-${r}`}
-              {...beadAccessibility('heaven', r, 0, rod.heaven)}
               style={{ transform: `translate(${cx}px, ${heavenY(rod.heaven)}px)`, cursor: interactive ? 'pointer' : 'default' }}
               onPointerDown={onDown('heaven', r, 0)}
               onPointerMove={onMove}
@@ -198,7 +179,6 @@ export function Soroban({
                 key={i}
                 className="bead"
                 data-testid={`earth-${r}-${i}`}
-                {...beadAccessibility('earth', r, i, i <= rod.earth)}
                 style={{ transform: `translate(${cx}px, ${earthY(i, rod.earth)}px)`, cursor: interactive ? 'pointer' : 'default' }}
                 onPointerDown={onDown('earth', r, i)}
                 onPointerMove={onMove}
@@ -214,6 +194,31 @@ export function Soroban({
         );
       })}
     </svg>
+      <div className="soroban-access-controls" aria-label="Keyboard bead controls">
+        {beads.map((rod, r) => (
+          <div key={r}>
+            <button
+              type="button"
+              className="soroban-sr-only"
+              disabled={!interactive}
+              aria-pressed={rod.heaven}
+              aria-label={`Heaven bead, worth 5, rod ${safeRods - r}, ${rod.heaven ? 'active' : 'inactive'}`}
+              onClick={() => commit(r, tapHeaven(rod))}
+            />
+            {[1, 2, 3, 4].map((i) => (
+              <button
+                key={i}
+                type="button"
+                className="soroban-sr-only"
+                disabled={!interactive}
+                aria-pressed={i <= rod.earth}
+                aria-label={`Earth bead ${i}, worth 1, rod ${safeRods - r}, ${i <= rod.earth ? 'active' : 'inactive'}`}
+                onClick={() => commit(r, tapEarth(rod, i))}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
