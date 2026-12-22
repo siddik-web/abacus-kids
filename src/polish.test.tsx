@@ -112,6 +112,7 @@ describe('voice', () => {
 
   it('speaks when sound and voice are on', () => {
     const speakFn = stubSpeech();
+    vi.stubGlobal('Audio', undefined); // no clips: browser voice
     speak('hello');
     expect(speakFn).toHaveBeenCalledTimes(1);
   });
@@ -152,7 +153,7 @@ describe('voice', () => {
     setVoiceName('Puck');
     speak('Great job!');
     expect(instances).toHaveLength(1);
-    expect(instances[0].src).toBe('/voice/Puck/great-job.wav');
+    expect(instances[0].src).toBe('/voice/Puck/great-job.mp3');
     expect(instances[0].play).toHaveBeenCalledTimes(1);
     expect(speakFn).not.toHaveBeenCalled();
 

@@ -36,6 +36,18 @@ See `ARCHITECTURE.md` for how it is put together and `CURRICULUM.md` for adding 
 
 Do not use any third-party brand names, logos or proprietary workbook content in the app.
 
+## Voice clips
+
+The voice is pre-recorded with Gemini TTS; anything not yet recorded uses the browser's voice. Record the missing clips (needs ffmpeg and a Gemini API key), then commit them:
+
+```bash
+GEMINI_API_KEY=your-key npm run voice              # PowerShell: $env:GEMINI_API_KEY="your-key"; npm run voice
+npm run voice -- --dry-run                         # list what is missing
+npm run voice -- --voice=Puck                      # another voice; then add it to SHIPPED_VOICES
+```
+
+It skips clips that exist, so run it again if a rate limit stops it. Run it after adding lessons too.
+
 ## Deploy (Vercel)
 
 The app is a static Vite build, so it deploys with no server.

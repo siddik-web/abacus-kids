@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Soroban } from '../soroban/Soroban';
-import { playSuccess, playTick, playTryAgain, speak } from '../audio';
+import { playSuccess, playTick, playTryAgain, afterSpeech, speak } from '../audio';
 import type { Track } from '../lesson/types';
 import { drillAnswer, drillStartValue, drillText, nextLevel, rhythmTiming, starsFor, streakSinceChange, termSpeech } from './engine';
 import { levelSpec, makeItem, mulberry32 } from './generate';
@@ -137,14 +137,13 @@ export function DrillPlayer({ kind, track, startLevel, duration = DEFAULT_DURATI
   // spoken sequence for listening questions
   useEffect(() => {
     if (kind !== 'listening' || phase !== 'play' || heard >= item.terms.length) return;
-    const id = setTimeout(
+    return afterSpeech(
       () => {
         speak(termSpeech(item, heard));
         setHeard((h) => h + 1);
       },
       heard === 0 ? 700 : 1900
     );
-    return () => clearTimeout(id);
   }, [kind, phase, item, heard]);
 
   const info = DRILL_INFO[kind];

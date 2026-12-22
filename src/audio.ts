@@ -1,11 +1,12 @@
-import voicePhrases from './voice-phrases.json';
+import { PHRASE_TO_ID } from './voice/catalog';
+import { clipIds } from './voice/clips';
 import { DEFAULT_VOICE } from './store/settings';
 import type { VoiceName } from './store/settings';
 
 /**
- * Tiny sound + voice helpers. Fixed phrases use pre-generated Google AI Studio
- * (Gemini TTS) clips under /voice/<voice>/<id>.wav when present, falling back
- * to Web Speech synthesis for dynamic math/numbers or missing clips.
+ * Tiny sound + voice helpers. Speech uses pre-generated Gemini TTS clips under
+ * /voice/<voice>/<id>.mp3 (see scripts/generate-voice.mjs), falling back to
+ * Web Speech synthesis when a clip is missing.
  */
 let ctx: AudioContext | null = null;
 let soundOn = true;
@@ -14,9 +15,6 @@ let activeVoice: VoiceName = DEFAULT_VOICE;
 let currentAudio: HTMLAudioElement | null = null;
 let speakSeq = 0;
 
-const PHRASE_TO_ID = new Map<string, string>(
-  Object.entries(voicePhrases).map(([id, text]) => [text, id])
-);
 const clipCache = new Map<string, HTMLAudioElement>();
 const missingClips = new Set<string>();
 
@@ -122,38 +120,67 @@ export function speak(text: string) {
   if (!soundOn || !voiceOn) return;
   stopVoice();
   const seq = speakSeq;
-  const phraseId = PHRASE_TO_ID.get(text);
-  if (phraseId && typeof Audio !== 'undefined') {
-    const url = `${import.meta.env.BASE_URL}voice/${activeVoice}/${phraseId}.wav`;
-    if (!missingClips.has(url)) {
-      try {
-        let audio = clipCache.get(url);
-        if (!audio) {
-          audio = new Audio(url);
-          audio.preload = 'auto';
-          clipCache.set(url, audio);
-        } else {
-          audio.currentTime = 0;
-        }
-        currentAudio = audio;
-        const onFail = () => {
-          missingClips.add(url);
-          clipCache.delete(url);
-          if (currentAudio === audio) currentAudio = null;
-          if (seq === speakSeq) speakFallback(text);
-        };
-        audio.onerror = onFail;
-        const p = audio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(onFail);
-        }
-        return;
-      } catch {
-        missingClips.add(url);
+  if (typeof Audio === 'undefined') return speakFallback(text);
+  const urls = clipIds(text, PHRASE_TO_ID).map((id) => `${import.meta.env.BASE_URL}voice/${activeVoice}/${id}.mp3`);
+  if (urls.some((url) => missingClips.has(url))) return speakFallback(text);
+
+  const play = (i: number) => {
+    const url = urls[i];
+    let failed = false;
+    const onFail = () => {
+      if (failed) return;
+      failed = true;
+      missingClips.add(url);
+      clipCache.delete(url);
+      if (seq !== speakSeq) return;
+      currentAudio = null;
+      speakFallback(text);
+    };
+    try {
+      let audio = clipCache.get(url);
+      if (!audio) {
+        audio = new Audio(url);
+        audio.preload = 'auto';
+        clipCache.set(url, audio);
+      } else {
+        audio.currentTime = 0;
       }
+      currentAudio = audio;
+      audio.onerror = onFail;
+      audio.onended = () => {
+        if (seq !== speakSeq) return;
+        if (i + 1 < urls.length) play(i + 1);
+        else currentAudio = null;
+      };
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (seq === speakSeq) onFail();
+        });
+      }
+    } catch {
+      onFail();
     }
-  }
-  speakFallback(text);
+  };
+  play(0);
+}
+
+/** True while something is being said, so timed screens can wait for it to finish. */
+export function isSpeaking(): boolean {
+  if (currentAudio && currentAudio.paused === false && !currentAudio.ended) return true;
+  return typeof window !== 'undefined' && window.speechSynthesis?.speaking === true;
+}
+
+/** Runs `next` after `ms`, or later if the voice is still talking. Returns a cancel function. */
+export function afterSpeech(next: () => void, ms: number): () => void {
+  let waited = 0;
+  let id = setTimeout(function tick() {
+    if (isSpeaking() && waited < 6000) {
+      waited += 200;
+      id = setTimeout(tick, 200);
+    } else next();
+  }, ms);
+  return () => clearTimeout(id);
 }
 
 /** Test helper to clear cached clip state between runs. */

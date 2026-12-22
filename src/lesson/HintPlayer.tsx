@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Soroban } from '../soroban/Soroban';
 import { useReducedMotion } from '../useReducedMotion';
-import { speak } from '../audio';
+import { afterSpeech, speak } from '../audio';
 import { FINGER_ICON, NOTE_TEXT, buildHint, stepText } from './hint';
 import type { Problem } from './types';
 
@@ -30,8 +30,7 @@ export function HintPlayer({ problem, rods, onDone }: Props) {
 
   useEffect(() => {
     if (!hint || !auto || index >= last) return;
-    const id = setTimeout(() => setIndex((i) => i + 1), index < 0 ? START_MS : STEP_MS);
-    return () => clearTimeout(id);
+    return afterSpeech(() => setIndex((i) => i + 1), index < 0 ? START_MS : STEP_MS);
   }, [hint, auto, index, last]);
 
   useEffect(() => {
