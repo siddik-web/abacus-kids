@@ -42,15 +42,18 @@ fun SorobanBoard(
     enabled: Boolean = true,
     beadOpacity: Float = 1f,
     hideBeads: Boolean = false,
+    showValue: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val safeRods = rods.coerceIn(1, Soroban.MAX_RODS)
     val safeValue = value.coerceIn(0L, Soroban.maxValue(safeRods))
     val state = Soroban.numberToBeads(safeValue, safeRods)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text("CURRENT NUMBER", color = BoardWood, fontSize = 10.sp, letterSpacing = 1.4.sp)
-            Text(safeValue.toString(), color = BoardInk, fontSize = 30.sp, style = MaterialTheme.typography.headlineMedium)
+        if (showValue) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text("CURRENT NUMBER", color = BoardWood, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                Text(safeValue.toString(), color = BoardInk, fontSize = 30.sp, style = MaterialTheme.typography.headlineMedium)
+            }
         }
         Surface(color = BoardFrame, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
             Row(
