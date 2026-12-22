@@ -39,6 +39,8 @@ fun PracticeWorldScreen(
     var mental by remember { mutableStateOf(false) }
     var level by remember(profile.id, profile.track) { mutableIntStateOf(1) }
     var stage by remember(profile.id) { mutableIntStateOf(1) }
+    var pendingLevel by remember { mutableIntStateOf(1) }
+    var pendingStage by remember { mutableIntStateOf(1) }
     var itemIndex by remember { mutableIntStateOf(0) }
     var correct by remember { mutableIntStateOf(0) }
     var total by remember { mutableIntStateOf(0) }
@@ -122,6 +124,7 @@ fun PracticeWorldScreen(
     LaunchedEffect(feedback) {
         if (feedback != null) {
             delay(MentalEngine.FEEDBACK_MS)
+            if (isMental) stage = pendingStage else level = pendingLevel
             itemIndex += 1
             feedback = null
         }
@@ -154,6 +157,8 @@ fun PracticeWorldScreen(
         selected = mode
         mental = mentalMode
         level = if (mentalMode) stage else 1
+        pendingLevel = level
+        pendingStage = stage
         itemIndex = 0
         correct = 0
         total = 0
@@ -171,7 +176,7 @@ fun PracticeWorldScreen(
     fun submitAnswer(timedOut: Boolean = false) {
         val item = currentItem ?: return
         val needsPad = isMental && plan?.input == MentalInput.PAD
-        if (!running || looking || (!timedOut && needsPad && entry.isBlank()) ||
+        if (!running || feedback != null || looking || (!timedOut && needsPad && entry.isBlank()) ||
             (!timedOut && kind == DrillKind.LISTENING && !listeningDone)) return
         val value = if (timedOut) Int.MIN_VALUE else if (needsPad) entry.toIntOrNull() ?: return else boardValue.toInt()
         val right = value == DrillEngine.answer(item)
@@ -180,17 +185,11 @@ fun PracticeWorldScreen(
         val updated = recent + right
         recent = updated.takeLast(5)
         if (isMental) {
-            val nextStage = MentalEngine.stageStep(stage, recent)
-            if (nextStage != stage) {
-                stage = nextStage
-                recent = emptyList()
-            }
+            pendingStage = MentalEngine.stageStep(stage, updated)
+            if (pendingStage != stage) recent = emptyList()
         } else {
-            val nextLevel = DrillEngine.nextLevel(level, recent)
-            if (nextLevel != level) {
-                level = nextLevel
-                recent = emptyList()
-            }
+            pendingLevel = DrillEngine.nextLevel(level, updated)
+            if (pendingLevel != level) recent = emptyList()
         }
         feedback = if (right) "Excellent! That's right." else "Good try! The answer was ${DrillEngine.answer(item)}."
         entry = ""
@@ -299,7 +298,7 @@ fun PracticeWorldScreen(
             }
             Button(
                 onClick = { submitAnswer() },
-                enabled = running && !looking && if (needsPad) entry.isNotBlank() else (kind != DrillKind.LISTENING || listeningDone),
+                enabled = running && feedback == null && !looking && if (needsPad) entry.isNotBlank() else (kind != DrillKind.LISTENING || listeningDone),
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Check answer  ✓") }
             feedback?.let { Text(it, color = PracticeTeal, fontWeight = FontWeight.SemiBold) }
