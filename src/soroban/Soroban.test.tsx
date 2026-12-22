@@ -19,6 +19,18 @@ describe('<Soroban />', () => {
     expect(screen.getByRole('img')).toHaveAttribute('aria-label', 'Abacus showing 42');
   });
 
+  it('moves beads with Enter and Space for keyboard users', () => {
+    const onChange = vi.fn();
+    render(<Soroban rods={1} value={0} onChange={onChange} />);
+    const earth = screen.getByRole('button', { name: 'Earth bead 2, worth 1, rod 1, inactive' });
+    earth.focus();
+    fireEvent.keyDown(earth, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith(2);
+    const heaven = screen.getByRole('button', { name: 'Heaven bead, worth 5, rod 1, inactive' });
+    fireEvent.keyDown(heaven, { key: ' ' });
+    expect(onChange).toHaveBeenLastCalledWith(5);
+  });
+
   it('tapping an earth bead sets the value', () => {
     const onChange = vi.fn();
     render(<Soroban rods={1} value={0} onChange={onChange} />);
