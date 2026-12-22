@@ -5,7 +5,10 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { SETTINGS_KEY, useSettings } from './store/settings';
 import { useProgress } from './store/progress';
 import { useInstallPrompt } from './useInstallPrompt';
-import { setSoundEnabled, setVoiceEnabled, speak } from './audio';
+import { resetVoiceCache, setSoundEnabled, setVoiceEnabled, setVoiceName, speak } from './audio';
+import { allLessons } from './curriculum';
+import { STAGES } from './mental/engine';
+import voicePhrases from './voice-phrases.json';
 
 const typeOnPad = (n: number) => {
   for (const ch of String(n)) fireEvent.click(screen.getByRole('button', { name: ch }));
@@ -21,7 +24,9 @@ const openParentArea = () => {
 beforeEach(() => {
   localStorage.clear();
   useProgress.getState().resetAll();
-  useSettings.setState({ sound: true, voice: true, reduceMotion: false });
+  useSettings.setState({ sound: true, voice: true, voiceName: 'Kore', reduceMotion: false });
+  resetVoiceCache();
+  setVoiceName('Kore');
   delete document.documentElement.dataset.reduceMotion;
 });
 
@@ -62,9 +67,10 @@ describe('error boundary', () => {
 describe('settings', () => {
   it('are remembered on the device', () => {
     useSettings.getState().setVoice(false);
+    useSettings.getState().setVoiceName('Puck');
     useSettings.getState().setReduceMotion(true);
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)!);
-    expect(saved.state).toEqual({ sound: true, voice: false, reduceMotion: true });
+    expect(saved.state).toEqual({ sound: true, voice: false, voiceName: 'Puck', reduceMotion: true });
   });
 
   it('the header button turns sound off and on', () => {
@@ -86,6 +92,8 @@ describe('settings', () => {
   it('parents can change them in the parent area', () => {
     render(<App />);
     openParentArea();
+    fireEvent.change(screen.getByLabelText('Voice'), { target: { value: 'Puck' } });
+    expect(useSettings.getState().voiceName).toBe('Puck');
     fireEvent.click(screen.getByLabelText('Spoken instructions'));
     expect(useSettings.getState().voice).toBe(false);
     fireEvent.click(screen.getByLabelText('Sounds'));
@@ -121,6 +129,47 @@ describe('voice', () => {
     setSoundEnabled(false);
     speak('hello');
     expect(speakFn).not.toHaveBeenCalled();
+  });
+
+  it('plays pre-generated clip for fixed phrases and falls back on error', async () => {
+    const speakFn = stubSpeech();
+    const instances: { src: string; play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn>; currentTime: number; onerror?: () => void }[] = [];
+    vi.stubGlobal(
+      'Audio',
+      class {
+        src: string;
+        preload = '';
+        currentTime = 0;
+        onerror?: () => void;
+        play = vi.fn(() => Promise.resolve());
+        pause = vi.fn();
+        constructor(src: string) {
+          this.src = src;
+          instances.push(this);
+        }
+      }
+    );
+
+    setVoiceName('Puck');
+    speak('Great job!');
+    expect(instances).toHaveLength(1);
+    expect(instances[0].src).toBe('/voice/Puck/great-job.wav');
+    expect(instances[0].play).toHaveBeenCalledTimes(1);
+    expect(speakFn).not.toHaveBeenCalled();
+
+    // Simulate missing clip -> falls back to Web Speech
+    instances[0].onerror?.();
+    expect(speakFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('includes all lesson intros and mental stages in voice-phrases.json', () => {
+    const phraseValues = new Set(Object.values(voicePhrases));
+    for (const lesson of allLessons) {
+      expect(phraseValues.has(lesson.intro.voice)).toBe(true);
+    }
+    for (const stage of STAGES) {
+      expect(phraseValues.has(stage.voice)).toBe(true);
+    }
   });
 });
 

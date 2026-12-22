@@ -1,14 +1,48 @@
+import voicePhrases from './voice-phrases.json';
+import { DEFAULT_VOICE } from './store/settings';
+import type { VoiceName } from './store/settings';
+
 /**
- * Tiny sound + voice helpers. Everything is optional and fails silently
- * (no audio device, autoplay rules, unsupported browsers).
+ * Tiny sound + voice helpers. Fixed phrases use pre-generated Google AI Studio
+ * (Gemini TTS) clips under /voice/<voice>/<id>.wav when present, falling back
+ * to Web Speech synthesis for dynamic math/numbers or missing clips.
  */
 let ctx: AudioContext | null = null;
 let soundOn = true;
 let voiceOn = true;
+let activeVoice: VoiceName = DEFAULT_VOICE;
+let currentAudio: HTMLAudioElement | null = null;
+let speakSeq = 0;
+
+const PHRASE_TO_ID = new Map<string, string>(
+  Object.entries(voicePhrases).map(([id, text]) => [text, id])
+);
+const clipCache = new Map<string, HTMLAudioElement>();
+const missingClips = new Set<string>();
+
+function cancelSpeechSynthesis() {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function stopVoice() {
+  speakSeq += 1;
+  if (currentAudio) {
+    try {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    } catch {
+      /* ignore */
+    }
+    currentAudio = null;
+  }
+  cancelSpeechSynthesis();
+}
 
 export function setSoundEnabled(on: boolean) {
   soundOn = on;
-  if (!on && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (!on) stopVoice();
 }
 
 export function isSoundEnabled() {
@@ -18,7 +52,11 @@ export function isSoundEnabled() {
 /** Spoken instructions can be switched off on their own; muting sound also silences them. */
 export function setVoiceEnabled(on: boolean) {
   voiceOn = on;
-  if (!on && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (!on) stopVoice();
+}
+
+export function setVoiceName(name: VoiceName) {
+  activeVoice = name;
 }
 
 function tone(freq: number, duration: number, type: OscillatorType = 'sine', gain = 0.08, delay = 0) {
@@ -67,10 +105,10 @@ export function playTryAgain() {
   tone(294, 0.25, 'sine', 0.07, 0.15);
 }
 
-export function speak(text: string) {
-  if (!soundOn || !voiceOn || !('speechSynthesis' in window)) return;
+function speakFallback(text: string) {
+  if (!soundOn || !voiceOn || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
-    window.speechSynthesis.cancel();
+    cancelSpeechSynthesis();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.9;
     u.pitch = 1.15;
@@ -78,4 +116,49 @@ export function speak(text: string) {
   } catch {
     /* ignore */
   }
+}
+
+export function speak(text: string) {
+  if (!soundOn || !voiceOn) return;
+  stopVoice();
+  const seq = speakSeq;
+  const phraseId = PHRASE_TO_ID.get(text);
+  if (phraseId && typeof Audio !== 'undefined') {
+    const url = `/voice/${activeVoice}/${phraseId}.wav`;
+    if (!missingClips.has(url)) {
+      try {
+        let audio = clipCache.get(url);
+        if (!audio) {
+          audio = new Audio(url);
+          audio.preload = 'auto';
+          clipCache.set(url, audio);
+        } else {
+          audio.currentTime = 0;
+        }
+        currentAudio = audio;
+        const onFail = () => {
+          missingClips.add(url);
+          clipCache.delete(url);
+          if (currentAudio === audio) currentAudio = null;
+          if (seq === speakSeq) speakFallback(text);
+        };
+        audio.onerror = onFail;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(onFail);
+        }
+        return;
+      } catch {
+        missingClips.add(url);
+      }
+    }
+  }
+  speakFallback(text);
+}
+
+/** Test helper to clear cached clip state between runs. */
+export function resetVoiceCache() {
+  stopVoice();
+  clipCache.clear();
+  missingClips.clear();
 }

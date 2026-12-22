@@ -5,7 +5,7 @@ import { orderLessons } from './lesson/engine';
 import type { Lesson, Track } from './lesson/types';
 import { getDrill, useActive, useProgress } from './store/progress';
 import { limitReached, localDate, openLessons, visibleStreak } from './store/profile';
-import { setSoundEnabled, setVoiceEnabled } from './audio';
+import { setSoundEnabled, setVoiceEnabled, setVoiceName } from './audio';
 import { useSettings } from './store/settings';
 import { DRILL_INFO, DrillPlayer } from './drills/DrillPlayer';
 import type { DrillKind } from './drills/types';
@@ -37,7 +37,7 @@ export default function App() {
   const [mental, setMental] = useState(false);
   const [view, setView] = useState<View>('lessons');
   const [screen, setScreen] = useState<Screen>('home');
-  const { sound, voice, reduceMotion, setSound } = useSettings();
+  const { sound, voice, voiceName, reduceMotion, setSound } = useSettings();
   const [won, setWon] = useState<Stop[]>([]);
 
   const track = child.track;
@@ -53,7 +53,8 @@ export default function App() {
   useEffect(() => {
     setSoundEnabled(sound);
     setVoiceEnabled(voice);
-  }, [sound, voice]);
+    setVoiceName(voiceName);
+  }, [sound, voice, voiceName]);
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = reduceMotion ? 'on' : 'off';
   }, [reduceMotion]);

@@ -6,7 +6,8 @@ import type { Track } from '../lesson/types';
 import { DRILL_INFO } from '../drills/DrillPlayer';
 import type { DrillKind } from '../drills/types';
 import { MAX_CHILDREN, useProgress } from '../store/progress';
-import { useSettings } from '../store/settings';
+import { VOICE_OPTIONS, useSettings } from '../store/settings';
+import type { VoiceName } from '../store/settings';
 import { useInstallPrompt } from '../useInstallPrompt';
 import {
   AVATARS,
@@ -322,6 +323,21 @@ export function ParentArea({ onClose }: Props) {
         <label className="switch">
           <input type="checkbox" checked={settings.voice} onChange={(e) => settings.setVoice(e.target.checked)} />
           <span>Spoken instructions</span>
+        </label>
+        <label className="switch">
+          <span>Voice</span>
+          <select
+            aria-label="Voice"
+            value={settings.voiceName}
+            onChange={(e) => settings.setVoiceName(e.target.value as VoiceName)}
+            disabled={!settings.voice || !settings.sound}
+          >
+            {VOICE_OPTIONS.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="switch">
           <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => settings.setReduceMotion(e.target.checked)} />
