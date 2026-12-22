@@ -19,7 +19,7 @@ class SorobanTest {
     @Test
     fun convertsMultiRodValuesAndPreservesLeadingZeroes() {
         assertEquals(
-            listOf(RodState(), RodState(heaven = true, earth = 2), RodState(earth = 3)),
+            listOf(RodState(), RodState(heaven = true), RodState(earth = 3)),
             Soroban.numberToBeads(53, 3)
         )
         assertEquals(53L, Soroban.beadsToNumber(Soroban.numberToBeads(53, 3)))
