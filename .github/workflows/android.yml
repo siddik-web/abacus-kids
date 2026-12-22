@@ -58,7 +58,8 @@ jobs:
           gradle -p android \
             :app:lintDebug \
             :app:testDebugUnitTest \
-            :app:assembleDebug
+            :app:assembleDebug \
+            :app:assembleDebugAndroidTest
 
       # GitHub-hosted runners may not expose the hardware CPU accelerator required by the emulator.
       # Keep instrumentation tests opt-in until a reliable KVM-capable runner is configured.
