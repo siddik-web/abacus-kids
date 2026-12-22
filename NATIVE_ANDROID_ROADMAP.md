@@ -97,3 +97,58 @@ The Android release is not feature-complete until every item below is implemente
 - [ ] Run the Android build and test suite on CI. Keep the existing PWA build and tests green; do not modify PWA behavior as a shortcut.
 
 If a PWA capability is discovered that is not listed here, add it to this checklist and roadmap before declaring parity. Any proposed omission or behavior change must be explicitly reviewed rather than silently dropped.
+## End-to-end delivery plan
+
+The order below is intentional. Domain parity and data safety come before screen-by-screen polish, so the native UI is built on verified behavior rather than guessed rules. Work is delivered as small, reviewable commits on this branch.
+
+| Phase | Milestone | Implementation work | Exit gate |
+|---|---|---|---|
+| P0 | Product and source audit | Inventory every PWA route, screen, state transition, domain function, persisted field, audio/voice asset, accessibility behavior and test. Record source-to-Android traceability. Capture representative golden fixtures from the TypeScript engines. | No unknown feature areas; every PWA capability has an owner, planned Android destination and verification method. |
+| P1 | Android foundation | Add Gradle wrapper and pinned plugin/dependency versions, Android CI build/test workflow, app entry/navigation, theme tokens, reusable components, app icon/splash, error/loading/empty states, dependency and privacy review. | Debug and release variants compile on CI; unit and Compose UI test tasks run; PWA CI remains green. |
+| P2 | Domain and curriculum parity | Port curriculum models and all 16 lesson JSON files; track/lesson ordering, prerequisites, unlock overrides, lesson mastery, answer validation, seeded drill generation, adaptive levels, mental stages, hint generation, stars/streak/time and reward map rules. Keep business logic pure Kotlin. | Golden parity tests match the PWA for curriculum, arithmetic, hints, unlocks, drill generation/scoring, mental progression, rewards and profile calculations. |
+| P3 | Local data and profile foundation | Implement versioned Room persistence for child profiles/progress and DataStore for device settings; support up to six profiles; migrations; active profile switching; robust repository/ViewModel state; safe backup import/export compatible with PWA backup v2. | Restart/process-death tests, multi-profile isolation, migration tests and backup round-trip/invalid-file tests pass. No network required. |
+| P4 | Native app shell and dashboard | Finish Adventure Island visual system, responsive home, child switcher, continue-learning, progress summaries, play-time/rest state and working bottom navigation. Add onboarding/first profile flow. | Dashboard actions are connected to persisted state and routes; empty/new and returning profile states work. |
+| P5 | Learning map and lesson player | Implement Junior/Senior map, completed/current/locked states, lesson introduction, question flow, feedback, mastery/result, resume/continue and parent overrides. | All 16 lessons load from bundled content, sequence and unlock behavior match PWA, full lesson flows pass UI tests offline. |
+| P6 | Soroban and hint experience | Port bead math and controlled value model; implement touch-first native bead board, accessible number entry/keyboard alternative, place-value labels, finger technique and step-by-step hint demo. | Exhaustive and randomized bead/hint parity tests pass; interaction, TalkBack and small-screen UI tests pass. |
+| P7 | Practice world | Implement Flash, Rhythm, Listening and Mental sessions; timer lifecycle; seeded question generation; metronome/audio playback; spoken prompts; replay; adaptive difficulty/stage progression; session result and saved levels. Bundle existing Kore audio clips and make all required media available offline. | Each mode has end-to-end session tests, timer/background/audio interruption tests and saved-progress parity. All modes work in airplane mode. |
+| P8 | Rewards and parent area | Implement star totals, reward stops/badges/celebrations, streaks, parent multiplication gate, child management, progress/weak spots, 7-day play-time view, daily limits/rest screen, lesson unlock controls, sound/voice/reduced-motion settings, backup/restore and reset confirmations. | Parent gate and destructive actions are tested; settings and limits persist; reward thresholds and per-child statistics match PWA. |
+| P9 | Hardening and release candidate | Full accessibility review, font scaling, TalkBack traversal, contrast/touch target audit, reduced motion, compact phones/tablets/landscape, performance/battery/audio focus, database migration and backup recovery, crash/error handling, privacy/data-safety review, signed AAB and Play listing assets. | Release checklist passes on physical Android devices; no critical/high defects; all automated suites and PWA regression checks pass. |
+| P10 | Release and maintenance | Internal Play testing, staged rollout, crash/ANR review using platform-provided diagnostics without adding third-party tracking, release notes, support/backup guidance and a documented rollback plan. | Internal test sign-off, production release approval and a repeatable versioned release process. |
+
+## Work packages and dependency rules
+
+1. **Audit before porting:** inspect the real PWA implementation and tests, not just this roadmap. Record exact inputs/outputs and edge cases for each domain module.
+2. **Domain before UI:** port and test calculations, curriculum, hints, scoring, unlocks and rewards as pure Kotlin. Compose screens must call these shared domain rules rather than reimplement them.
+3. **Persistence before broad feature rollout:** define stable profile/progress/settings models and schema migrations before connecting every screen. Avoid temporary in-memory progress.
+4. **Vertical slices:** after the foundation, each feature should include domain logic, repository persistence, ViewModel state, Compose UI, accessibility semantics and tests before moving on.
+5. **Parity fixtures:** keep fixtures generated from the existing PWA behavior and compare Kotlin outputs. Where exact random sequences differ, inject deterministic seeds and compare the same generated inputs.
+6. **PWA backup compatibility:** Android cannot silently read the PWA browser's localStorage. Provide explicit export from PWA and import into Android using the existing abacus-kids JSON backup format, with validation and a non-destructive preview/confirmation.
+7. **No feature shortcuts:** do not replace listening with text-only prompts, rhythm with a static quiz, mental mode with ordinary sums, parent tools with placeholders, or the Soroban with a decorative image.
+8. **No premature completion labels:** a milestone is done only after code, tests, CI build and its exit gate are all complete. UI screenshots or a successful Kotlin compile alone are insufficient.
+
+## Technical decisions to validate in P0/P1
+
+- Kotlin + Jetpack Compose + Material 3; native navigation and screen-level ViewModels.
+- Pure Kotlin domain module/package with no Android or Compose dependencies.
+- Room for structured child/progress/session data; DataStore for device preferences. Confirm schema from the PWA data model before freezing entities.
+- Repository interfaces so UI state does not depend directly on database implementation.
+- Bundled JSON curriculum and audio assets; no runtime network dependency for learning.
+- Android-native audio player with lifecycle-safe release, audio focus and replay controls.
+- Gradle wrapper, dependency locking/version catalog and CI tasks for unit tests, lint, debug build and release build.
+- Minimum Android API 26; target SDK updated to the current supported Play requirement at release time.
+
+## Definition of project completion
+
+The project is complete only when:
+- Every item in the feature-parity checklist is implemented and traceable to a PWA source feature.
+- All 16 current lessons and all four practice modes work end-to-end.
+- Profiles, progress, settings, rewards and parent controls persist correctly.
+- PWA v2 backup can be safely imported into Android and Android data can be exported/restored.
+- Core app functionality works offline from a clean install after bundled content is installed; no sign-in or server is required.
+- Domain parity, persistence, Compose UI, accessibility and offline tests pass in CI.
+- A release AAB installs and runs on representative physical devices, with manual accessibility and offline checks recorded.
+- The existing PWA source, behavior and deployment pipeline remain unchanged and green.
+
+## Progress reporting format
+
+For each milestone, report: **implemented**, **tests added**, **commands/checks run**, **results**, **known limitations**, **remaining work**, and the exact commit/branch. Do not describe unexecuted checks as passed. The first deliverable is P0's traceability audit and P1's buildable Android foundation—not another static dashboard mockup.
