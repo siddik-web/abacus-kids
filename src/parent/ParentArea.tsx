@@ -131,19 +131,42 @@ export function ParentArea({ onClose }: Props) {
   };
 
   const spotLabel = (s: WeakSpot) => (s.kind === 'lesson' ? lessonTitle.get(s.id) ?? s.id : practiceName(s.id));
-  const done = (t: Track) => {
+  const trackCounts = (t: Track) => {
     const ids = allLessons.filter((l) => l.track === t).map((l) => l.id);
-    return `${ids.filter((id) => child.completed.includes(id)).length}/${ids.length}`;
+    return { completed: ids.filter((id) => child.completed.includes(id)).length, total: ids.length };
   };
+  const junior = trackCounts('junior');
+  const senior = trackCounts('senior');
+  const totalLessons = junior.total + senior.total;
+  const completedLessons = junior.completed + senior.completed;
+  const overallProgress = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const nextLesson = trackLessons.find((lesson) => open.has(lesson.id) && !child.completed.includes(lesson.id));
 
   return (
-    <section className="parent" aria-label="Parent area">
-      <div className="row between">
-        <h1 className="page-title">👨‍👩‍👧 Parent area</h1>
-        <button className="btn ghost" onClick={onClose}>
-          Done
-        </button>
+    <section className="parent adventure-parent" aria-label="Parent area">
+      <div className="parent-header row between">
+        <div>
+          <span className="parent-eyebrow">FAMILY CONTROL CENTRE</span>
+          <h1 className="page-title">👨‍👩‍👧 Parent dashboard</h1>
+          <p className="parent-subtitle">A calm place to follow progress and manage your child’s learning island.</p>
+        </div>
+        <button className="btn ghost" onClick={onClose}>Done</button>
       </div>
+      <section className="parent-overview" aria-label="Learning overview">
+        <div className="parent-overview-copy">
+          <span className="parent-eyebrow">LEARNING AT A GLANCE</span>
+          <h2>{child.avatar} {child.name}'s journey</h2>
+          <p>{nextLesson ? `Next up: ${nextLesson.title}` : 'Every available lesson has been explored.'}</p>
+        </div>
+        <div className="parent-overview-progress" role="img" aria-label={`${overallProgress}% of lessons completed`}>
+          <strong>{overallProgress}%</strong><span>completed</span>
+        </div>
+        <div className="parent-overview-stats">
+          <span><strong>{child.starsEarned}</strong><small>⭐ Stars</small></span>
+          <span><strong>{visibleStreak(child.streak, today)}</strong><small>🔥 Day streak</small></span>
+          <span><strong>{minutesText(todaySeconds(child, today))}</strong><small>Today’s play</small></span>
+        </div>
+      </section>
 
       {message && (
         <p className="soft-note" role="status">
@@ -217,11 +240,11 @@ export function ParentArea({ onClose }: Props) {
         <dl className="stats">
           <div>
             <dt>Junior lessons</dt>
-            <dd>{done('junior')}</dd>
+            <dd>{junior.completed}/{junior.total}</dd>
           </div>
           <div>
             <dt>Senior lessons</dt>
-            <dd>{done('senior')}</dd>
+            <dd>{senior.completed}/{senior.total}</dd>
           </div>
           <div>
             <dt>Stars earned</dt>
