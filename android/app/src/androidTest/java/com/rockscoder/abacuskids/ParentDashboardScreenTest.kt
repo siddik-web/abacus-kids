@@ -26,7 +26,7 @@ class ParentDashboardScreenTest {
         // A wrong answer must keep the dashboard locked and issue a fresh question.
         val firstQuestion = composeRule.onNode(hasText("What is", substring = true))
             .fetchSemanticsNode().config[SemanticsProperties.Text].first().text
-        val firstNumbers = Regex("""What is (\\d+) × (\\d+)\\?""").find(firstQuestion)!!.destructured
+        val firstNumbers = Regex("""What is (\d+) × (\d+)\?""").find(firstQuestion)!!.destructured
         val wrongAnswer = firstNumbers.component1().toInt() * firstNumbers.component2().toInt() + 1
         composeRule.onNodeWithText("Your answer").performTextInput(wrongAnswer.toString())
         composeRule.onNodeWithText("Continue").performClick()
@@ -37,7 +37,7 @@ class ParentDashboardScreenTest {
         composeRule.onNodeWithText("Your answer").performTextInput("")
         val nextQuestion = composeRule.onNode(hasText("What is", substring = true))
             .fetchSemanticsNode().config[SemanticsProperties.Text].first().text
-        val nextNumbers = Regex("""What is (\\d+) × (\\d+)\\?""").find(nextQuestion)!!.destructured
+        val nextNumbers = Regex("""What is (\d+) × (\d+)\?""").find(nextQuestion)!!.destructured
         val correctAnswer = nextNumbers.component1().toInt() * nextNumbers.component2().toInt()
         composeRule.onNodeWithText("Your answer").performTextInput(correctAnswer.toString())
         composeRule.onNodeWithText("Continue").performClick()
