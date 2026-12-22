@@ -82,6 +82,27 @@ describe('home', () => {
     expect(screen.getByText(/3 more stars to reach/)).toBeInTheDocument();
   });
 
+  it('shows the adventure treasure collection and marks earned rewards', () => {
+    patchActive((p) => ({ ...p, starsEarned: 8 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
+    const collection = screen.getByRole('list', { name: 'Island reward collection' });
+    expect(within(collection).getByText('Sandy Beach')).toBeInTheDocument();
+    expect(within(collection).getByText('Shiny Shell')).toBeInTheDocument();
+    expect(within(collection).getByText('Crabby Cove')).toBeInTheDocument();
+    expect(within(collection).getAllByText('Discovered ✓')).toHaveLength(3);
+    expect(within(collection).getByText('Mystery treasure')).toBeInTheDocument();
+    expect(screen.getByText('Your next discovery')).toBeInTheDocument();
+  });
+
+  it('celebrates the full treasure collection without changing reward thresholds', () => {
+    patchActive((p) => ({ ...p, starsEarned: 150 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /Rewards/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('Treasure Island discovered');
+    expect(screen.getByRole('list', { name: 'Island reward collection' })).toHaveTextContent('10/10');
+  });
+
   it('presents all four practice activities as clear adventure challenges', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('tab', { name: /Practice/ }));
