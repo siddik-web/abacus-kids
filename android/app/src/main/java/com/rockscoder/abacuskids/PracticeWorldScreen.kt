@@ -56,7 +56,6 @@ fun PracticeWorldScreen(
     var finished by remember { mutableStateOf(false) }
     var looking by remember { mutableStateOf(false) }
     var recent by remember { mutableStateOf(emptyList<Boolean>()) }
-    var sessionStarted by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var voicePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -78,7 +77,6 @@ fun PracticeWorldScreen(
             metronome.release()
             voicePlayer?.setOnCompletionListener(null)
             voicePlayer?.release()
-            voicePlayer = null
         }
     }
 
@@ -197,7 +195,6 @@ fun PracticeWorldScreen(
         feedback = null
         recent = emptyList()
         remaining = 180
-        sessionStarted = System.currentTimeMillis()
         finished = false
         flashVisible = true
         rhythmBeat = 0
@@ -267,7 +264,7 @@ fun PracticeWorldScreen(
             Text("$correct correct answers out of $total", color = PracticeOcean)
             Text(if (isMental) "You reached mental stage $stage." else "You finished at level $level.", color = Color(0xFF688092))
             Button(onClick = {
-                val elapsed = ((System.currentTimeMillis() - sessionStarted) / 1000L).toInt().coerceAtLeast(0)
+                val elapsed = (180 - remaining).coerceAtLeast(0)
                 onFinish(DrillSummaryData(if (isMental) "MENTAL" else kind!!.name, correct, total, stars, if (isMental) stage else level), elapsed)
                 selected = null; mental = false; finished = false
             }, modifier = Modifier.fillMaxWidth()) { Text("Save result & continue") }
@@ -363,15 +360,4 @@ private fun ModeCard(title: String, subtitle: String, onClick: () -> Unit) {
             Text(subtitle, color = Color(0xFF688092), fontSize = 13.sp)
         }
     }
-}
-
-@Composable
-private fun NumberSequence(item: DrillItem?, faded: Boolean = false) {
-    Text(
-        item?.let { DrillEngine.text(it) } ?: "—",
-        color = if (faded) Color(0xFFB5C1C5) else PracticeOcean,
-        fontSize = 32.sp, fontWeight = FontWeight.ExtraBold,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-    )
 }
