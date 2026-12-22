@@ -199,7 +199,7 @@ export function MentalPlayer({ track, startStage, duration = DEFAULT_DURATION, o
   const maxDigits = spec.rods;
 
   return (
-    <section className="card">
+    <section className="card activity-card">
       <div className="drill-bar">
         <span className="chip">{cfg.name}</span>
         <span className="chip" role="timer" aria-label="time left">
@@ -228,7 +228,7 @@ export function MentalPlayer({ track, startStage, duration = DEFAULT_DURATION, o
       )}
 
       {phase === 'ask' && usesAbacus && (
-        <div className="row">
+        <div className="row activity-actions">
           <button className="btn big-btn" onClick={check}>
             Check ✓
           </button>

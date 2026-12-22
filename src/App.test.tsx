@@ -52,6 +52,16 @@ describe('home', () => {
     expect(screen.getByRole('heading', { name: 'Numbers 1 to 4' })).toBeInTheDocument();
   });
 
+  it('keeps lesson answer controls in a compact activity layout', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Start your adventure/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start ▶' }));
+    const activity = document.querySelector('.activity-card');
+    expect(activity).toBeInTheDocument();
+    expect(within(activity as HTMLElement).getByRole('button', { name: /Check/ })).toBeInTheDocument();
+    expect(activity?.querySelector('.activity-actions')).toBeInTheDocument();
+  });
+
   it('shows a track-scoped lesson count and does not restart a completed journey', () => {
     const juniorIds = allLessons.filter((lesson) => lesson.track === 'junior').map((lesson) => lesson.id);
     patchActive((p) => ({ ...p, completed: juniorIds }));

@@ -599,3 +599,82 @@ body {
   .map-stop.current .lesson, .map-stop.completed .lesson { border: 2px solid CanvasText; }
   :focus-visible { outline: 3px solid Highlight; }
 }
+
+
+/* Compact activity screens: keep the question, abacus and answer action together. */
+.activity-card {
+  display: grid;
+  gap: clamp(7px, 1.4vh, 12px);
+  padding: clamp(12px, 2.5vw, 18px);
+}
+.activity-card .progress { height: 8px; }
+.activity-card .problem {
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.35rem);
+  line-height: 1.12;
+}
+.activity-card .row { gap: 8px; margin-top: 0; }
+.activity-card .row .btn {
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 17px;
+  border-radius: 15px;
+  font-size: 1rem;
+}
+.activity-card .row.activity-actions {
+  position: sticky;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 5;
+  margin: 3px -4px calc(-4px - env(safe-area-inset-bottom));
+  padding: 9px;
+  border: 1px solid #e3edf5;
+  border-radius: 17px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 -5px 18px rgba(44,77,117,.10);
+  backdrop-filter: blur(10px);
+}
+.activity-card .activity-actions .btn.big-btn {
+  flex: 1 1 150px;
+  min-height: 52px;
+}
+.activity-card .soroban-stage { gap: 5px; }
+.activity-card .soroban-toolbar {
+  grid-template-columns: 1fr auto;
+  gap: 2px 9px;
+  padding: 7px 11px;
+  border-radius: 13px;
+}
+.activity-card .soroban-value { font-size: 1.4rem; }
+.activity-card .soroban-instruction { font-size: .7rem; }
+.activity-card .soroban-stage > .soroban {
+  width: 100%;
+  height: auto;
+  max-height: min(34svh, 280px);
+}
+.activity-card .pad { gap: 7px; margin-top: 2px; }
+.activity-card .pad-display {
+  min-width: 120px;
+  padding: 2px 12px;
+  font-size: 1.9rem;
+}
+.activity-card .pad-keys {
+  grid-template-columns: repeat(3, minmax(0, 64px));
+  gap: 7px;
+}
+.activity-card .pad-key {
+  min-height: clamp(44px, 6.5svh, 54px);
+  border-radius: 14px;
+  font-size: 1.3rem;
+}
+@media (max-width: 600px) {
+  .activity-card { border-radius: 19px; }
+  .activity-card .soroban-stage > .soroban { max-height: 32svh; }
+  .activity-card .row.activity-actions { margin-top: 2px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .activity-card { gap: 6px; padding: 10px; }
+  .activity-card .soroban-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
+  .activity-card .soroban-toolbar { align-self: center; }
+  .activity-card .soroban-stage > .soroban { max-height: 42svh; }
+  .activity-card .row.activity-actions .btn { min-height: 44px; }
+}
