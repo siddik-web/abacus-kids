@@ -92,6 +92,26 @@ class PracticeWorldTest {
     }
 
     @Test
+    fun finishingPracticeSavesOneResultAndReturnsToModeSelection() {
+        var finishCount = 0
+        composeRule.setContent {
+            MaterialTheme {
+                PracticeWorldScreen(
+                    profile = profile,
+                    onBack = {},
+                    onFinish = { _, _ -> finishCount += 1 }
+                )
+            }
+        }
+        composeRule.onNodeWithText("⚡ Flash numbers").performClick()
+        composeRule.onNodeWithText("Finish").performClick()
+        composeRule.onNodeWithText("Save result & continue").performClick()
+
+        composeRule.runOnIdle { org.junit.Assert.assertEquals(1, finishCount) }
+        composeRule.onNodeWithText("Choose your challenge").assertExists()
+    }
+
+    @Test
     fun listeningModeProvidesReplayAndAnswerControl() {
         composeRule.setContent {
             MaterialTheme {

@@ -103,11 +103,7 @@ fun PracticeWorldScreen(
     }
 
     DisposableEffect(metronome) {
-        onDispose {
-            metronome.release()
-            voicePlayer?.setOnCompletionListener(null)
-            voicePlayer?.release()
-        }
+        onDispose { metronome.release() }
     }
 
     DisposableEffect(Unit) {
