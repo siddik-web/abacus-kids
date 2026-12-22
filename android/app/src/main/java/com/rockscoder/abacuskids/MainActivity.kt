@@ -42,6 +42,10 @@ class MainActivity : ComponentActivity() {
         ViewModelProvider(this, AdventureHomeViewModel.Factory((application as AbacusKidsApplication).container))
             .get(AdventureHomeViewModel::class.java)
     }
+    private val practiceViewModel by lazy {
+        ViewModelProvider(this, PracticeViewModelFactory((application as AbacusKidsApplication).container))
+            .get(PracticeViewModel::class.java)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -112,7 +116,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel) {
         containerColor = Sand,
         bottomBar = {
             if (activeLesson == null) NavigationBar(containerColor = Color.White, windowInsets = WindowInsets.navigationBars) {
-                val tabs = listOf(Triple("Home", Icons.Rounded.Home, 0), Triple("Explore", Icons.Rounded.Explore, 1), Triple("Rewards", Icons.Rounded.Stars, 2), Triple("Parents", Icons.Rounded.FamilyRestroom, 3))
+                val tabs = listOf(Triple("Home", Icons.Rounded.Home, 0), Triple("Explore", Icons.Rounded.Explore, 1), Triple("Practice", Icons.Rounded.PlayArrow, 2), Triple("Parents", Icons.Rounded.FamilyRestroom, 3))
                 tabs.forEach { (label, icon, index) ->
                     NavigationBarItem(selected = tab == index, onClick = {
                         if (index == 3) context.startActivity(Intent(context, BackupActivity::class.java)) else tab = index
@@ -143,7 +147,14 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel) {
                     )
                 }
             }
-            2 -> Destination("Your rewards", "You have earned ${state.activeProfile?.starsEarned ?: 0} stars. Keep learning to discover more rewards.", Modifier.padding(padding)) { tab = 0 }
+            2 -> state.activeProfile?.let { profile ->
+                PracticeWorldScreen(
+                    profile = profile,
+                    onBack = { tab = 0 },
+                    onFinish = { summary, elapsed -> practiceViewModel.record(summary, elapsed) },
+                    modifier = Modifier.padding(padding)
+                )
+            }
             4 -> SorobanExplorerScreen(onBack = { tab = 0 }, modifier = Modifier.padding(padding))
         }
     }
