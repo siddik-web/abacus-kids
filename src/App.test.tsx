@@ -52,6 +52,14 @@ describe('home', () => {
     expect(screen.getByRole('heading', { name: 'Numbers 1 to 4' })).toBeInTheDocument();
   });
 
+  it('shows a track-scoped lesson count and does not restart a completed journey', () => {
+    const juniorIds = allLessons.filter((lesson) => lesson.track === 'junior').map((lesson) => lesson.id);
+    patchActive((p) => ({ ...p, completed: juniorIds }));
+    render(<App />);
+    expect(screen.getByRole('region', { name: 'Learning progress' })).toHaveTextContent('8/8');
+    expect(screen.getByRole('button', { name: /Journey complete/ })).toBeDisabled();
+  });
+
   it('shows the next unlocked destination and keeps later stops locked', () => {
     render(<App />);
     const map = screen.getByRole('region', { name: 'Adventure learning map' });
