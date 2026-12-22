@@ -50,14 +50,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = Teal, secondary = Coral, background = Sand, surface = Color.White)) {
-                AdventureHome(homeViewModel)
+                AdventureHome(homeViewModel, practiceViewModel)
             }
         }
     }
 }
 
 @Composable
-private fun AdventureHome(viewModel: AdventureHomeViewModel) {
+private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: PracticeViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var tab by remember { mutableIntStateOf(0) }
     var activeLesson by remember { mutableStateOf<com.rockscoder.abacuskids.domain.LessonDefinition?>(null) }
