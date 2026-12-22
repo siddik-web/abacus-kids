@@ -1,5 +1,12 @@
 package com.rockscoder.abacuskids
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,61 +60,44 @@ fun RewardMapScreen(profile: ChildProfile, modifier: UiModifier = UiModifier) {
     val streak = ProfileRules.visibleStreak(profile.streak, LocalDate.now().toString())
 
     Column(
-        modifier.fillMaxSize().background(Color(0xFFFFF8EC)).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier.fillMaxSize().background(Color(0xFFFFF8EC)).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("YOUR TREASURE JOURNEY", color = Color(0xFF2B9C91), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-        Text("Every star tells a story!", color = Color(0xFF153C59), fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text("Keep learning and practising to discover new places around the island.", color = Color(0xFF688092))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RewardStat("⭐ $earned", "Stars collected", UiModifier.weight(1f))
-            RewardStat("🔥 $streak", "Day streak", UiModifier.weight(1f))
-            RewardStat("🏆 ${profile.streak.best}", "Best streak", UiModifier.weight(1f))
+            Chip("\u2B50 $earned", "$earned stars collected")
+            Chip("\uD83D\uDD25 $streak", "$streak day streak")
+            Chip("\uD83C\uDFC6 ${profile.streak.best}", "Best streak ${profile.streak.best}")
         }
-        if (next != null) {
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF153C59))) {
-                Column(UiModifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("YOUR NEXT DISCOVERY", color = Color(0xFFFFD68A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("${next.icon} ${next.name}", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("${next.stars - earned} more ${if (next.stars - earned == 1) "star" else "stars"} to reach this stop", color = Color(0xFFD5E8EE))
-                    LinearProgressIndicator(progress = { progress }, modifier = UiModifier.fillMaxWidth(), color = Color(0xFFFFD68A), trackColor = Color(0xFF41647A))
-                    Text("$reached of ${islandStops.size} treasures discovered", color = Color(0xFFD5E8EE), fontSize = 12.sp)
-                }
-            }
-        } else {
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F4EF))) {
-                Text("👑 Treasure Island discovered! You found every island reward.", modifier = UiModifier.padding(18.dp), color = Color(0xFF153C59), fontWeight = FontWeight.Bold)
+        val goal = next ?: islandStops.last()
+        Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF153C59))) {
+            Column(
+                UiModifier.fillMaxWidth().padding(18.dp).semantics(mergeDescendants = true) {
+                    contentDescription = if (next == null) "Treasure Island discovered! You found every island reward."
+                    else "Next: ${next.name}, ${next.stars - earned} more ${if (next.stars - earned == 1) "star" else "stars"}"
+                },
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(goal.icon, fontSize = 72.sp)
+                Text(if (next == null) "\uD83C\uDF89" else "\u2B50 ${next.stars - earned}", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                LinearProgressIndicator(progress = { progress }, modifier = UiModifier.fillMaxWidth().height(12.dp), color = Color(0xFFFFD68A), trackColor = Color(0xFF41647A))
             }
         }
-        Text("Island treasure collection", color = Color(0xFF153C59), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            islandStops.forEach { stop ->
-                val unlocked = earned >= stop.stars
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (unlocked) Color.White else Color(0xFFF0EEE9))
-                ) {
-                    Row(UiModifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (unlocked) stop.icon else "🔒", fontSize = 25.sp)
-                        Spacer(UiModifier.width(8.dp))
-                        Column(UiModifier.weight(1f)) {
-                            Text(if (unlocked) stop.name else "Mystery treasure", color = Color(0xFF153C59), fontWeight = FontWeight.Bold)
-                            Text(if (unlocked) "Discovered ✓" else "${stop.stars} ⭐ needed", color = Color(0xFF688092), fontSize = 12.sp)
-                        }
-                        if (unlocked) Text("✓", color = Color(0xFF2B9C91), fontWeight = FontWeight.ExtraBold)
+        islandStops.chunked(3).forEach { row ->
+            Row(UiModifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { stop ->
+                    val unlocked = earned >= stop.stars
+                    Column(
+                        UiModifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (unlocked) Color.White else Color(0xFFEDEAE2)).padding(vertical = 12.dp)
+                            .semantics(mergeDescendants = true) { contentDescription = if (unlocked) "${stop.name}, discovered" else "Locked treasure, ${stop.stars} stars" },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(if (unlocked) stop.icon else "\uD83D\uDD12", fontSize = 36.sp)
+                        Text(if (unlocked) "\u2713" else "\u2B50 ${stop.stars}", color = Color(0xFF2B9C91), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
+                repeat(3 - row.size) { Spacer(UiModifier.weight(1f)) }
             }
-        }
-    }
-}
-
-@Composable
-private fun RewardStat(value: String, label: String, modifier: UiModifier = UiModifier) {
-    Card(modifier, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-        Column(UiModifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(value, color = Color(0xFF153C59), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-            Text(label, color = Color(0xFF688092), fontSize = 10.sp)
         }
     }
 }

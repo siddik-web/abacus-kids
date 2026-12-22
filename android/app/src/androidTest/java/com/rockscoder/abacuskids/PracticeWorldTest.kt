@@ -1,7 +1,7 @@
 package com.rockscoder.abacuskids
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -24,10 +24,10 @@ class PracticeWorldTest {
                 PracticeWorldScreen(profile = profile, onBack = {}, onFinish = { _, _ -> })
             }
         }
-        composeRule.onNodeWithText("⚡ Flash numbers").assertIsDisplayed()
-        composeRule.onNodeWithText("🥁 Rhythm challenge").assertIsDisplayed()
-        composeRule.onNodeWithText("🎧 Listening challenge").assertIsDisplayed()
-        composeRule.onNodeWithText("🧠 Mental arithmetic").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Flash numbers").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Rhythm challenge").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Listening challenge").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Mental arithmetic").assertIsDisplayed()
     }
 
     @Test
@@ -37,11 +37,11 @@ class PracticeWorldTest {
                 PracticeWorldScreen(profile = profile, onBack = {}, onFinish = { _, _ -> })
             }
         }
-        composeRule.onNodeWithText("⚡ Flash numbers").performClick()
-        composeRule.onNodeWithText("Flash").assertExists()
-        composeRule.onNodeWithText("Check answer  ✓").assertExists()
-        composeRule.onNodeWithText("Pause").assertExists()
-        composeRule.onNodeWithText("Finish").assertExists()
+        composeRule.onNodeWithContentDescription("Flash numbers").performClick()
+        composeRule.onNodeWithContentDescription("Flash").assertExists()
+        composeRule.onNodeWithContentDescription("Check answer").assertExists()
+        composeRule.onNodeWithContentDescription("Pause").assertExists()
+        composeRule.onNodeWithContentDescription("Finish").assertExists()
     }
 
     @Test
@@ -51,11 +51,11 @@ class PracticeWorldTest {
                 PracticeWorldScreen(profile = profile, onBack = {}, onFinish = { _, _ -> })
             }
         }
-        composeRule.onNodeWithText("🥁 Rhythm challenge").performClick()
-        composeRule.onNodeWithText("Rhythm", substring = true).assertExists()
-        composeRule.onNodeWithText("50 BPM").assertExists()
-        composeRule.onNodeWithText("8 beats").assertExists()
-        composeRule.onNodeWithText("Pause").assertExists()
+        composeRule.onNodeWithContentDescription("Rhythm challenge").performClick()
+        composeRule.onNodeWithContentDescription("Follow the rhythm", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("50 BPM", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("8 beats", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("Pause").assertExists()
     }
 
     @Test
@@ -65,10 +65,9 @@ class PracticeWorldTest {
                 PracticeWorldScreen(profile = profile, onBack = {}, onFinish = { _, _ -> })
             }
         }
-        composeRule.onNodeWithText("🧠 Mental arithmetic").performClick()
-        composeRule.onNodeWithText("Mental arithmetic").assertExists()
-        composeRule.onNodeWithText("Stage 1 / 4").assertExists()
-        composeRule.onNodeWithText("Check answer  ✓").assertExists()
+        composeRule.onNodeWithContentDescription("Mental arithmetic").performClick()
+        composeRule.onNodeWithContentDescription("Stage 1 / 4").assertExists()
+        composeRule.onNodeWithContentDescription("Check answer").assertExists()
     }
 
 
@@ -80,15 +79,14 @@ class PracticeWorldTest {
                 PracticeWorldScreen(profile = profile, onBack = {}, onFinish = { _, _ -> })
             }
         }
-        composeRule.onNodeWithText("⚡ Flash numbers").performClick()
-        composeRule.onNodeWithText("Pause").performClick()
-        composeRule.onNodeWithText("Resume practice").assertExists()
+        composeRule.onNodeWithContentDescription("Flash numbers").performClick()
+        composeRule.onNodeWithContentDescription("Pause").performClick()
+        composeRule.onNodeWithContentDescription("Resume practice").assertExists()
 
         restorationTester.emulateSavedInstanceStateRestore()
 
-        composeRule.onNodeWithText("Flash").assertExists()
-        composeRule.onNodeWithText("Resume practice").assertExists()
-        composeRule.onNodeWithText("Check answer  ✓").assertExists()
+        composeRule.onNodeWithContentDescription("Flash").assertExists()
+        composeRule.onNodeWithContentDescription("Resume practice").assertExists()
     }
 
     @Test
@@ -103,12 +101,12 @@ class PracticeWorldTest {
                 )
             }
         }
-        composeRule.onNodeWithText("⚡ Flash numbers").performClick()
-        composeRule.onNodeWithText("Finish").performClick()
-        composeRule.onNodeWithText("Save result & continue").performClick()
+        composeRule.onNodeWithContentDescription("Flash numbers").performClick()
+        composeRule.onNodeWithContentDescription("Finish").performClick()
+        composeRule.onNodeWithContentDescription("Save result").performClick()
 
         composeRule.runOnIdle { org.junit.Assert.assertEquals(1, finishCount) }
-        composeRule.onNodeWithText("Choose your challenge").assertExists()
+        composeRule.onNodeWithContentDescription("Flash numbers").assertExists()
     }
 
     @Test
@@ -118,8 +116,8 @@ class PracticeWorldTest {
                 PracticeWorldScreen(profile = profile, onBack = {}, onFinish = { _, _ -> })
             }
         }
-        composeRule.onNodeWithText("🎧 Listening challenge").performClick()
-        composeRule.onNodeWithText("Replay spoken sequence").assertExists()
-        composeRule.onNodeWithText("Check answer  ✓").assertExists()
+        composeRule.onNodeWithContentDescription("Listening challenge").performClick()
+        composeRule.onNodeWithContentDescription("Replay spoken sequence").assertExists()
+        composeRule.onNodeWithContentDescription("Check answer").assertExists()
     }
 }

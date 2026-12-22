@@ -1,13 +1,12 @@
 package com.rockscoder.abacuskids
 
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
@@ -44,9 +43,9 @@ class ParentDashboardScreenTest {
 
         composeRule.onNodeWithText("FAMILY CONTROL CENTRE").assertIsDisplayed()
         composeRule.onNodeWithText("Parent dashboard").assertIsDisplayed()
-        composeRule.onNodeWithText("Last 7 days").assertIsDisplayed()
-        composeRule.onNodeWithText("Areas to practise").assertIsDisplayed()
-        composeRule.onNodeWithText("Daily time limit").assertIsDisplayed()
-        composeRule.onNodeWithText("Backup & data").assertIsDisplayed()
+        composeRule.onNodeWithText("Last 7 days").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Areas to practise").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Daily time limit").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Backup & data").performScrollTo().assertIsDisplayed()
     }
 }

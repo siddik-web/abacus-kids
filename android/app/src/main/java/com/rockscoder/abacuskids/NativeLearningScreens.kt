@@ -1,7 +1,14 @@
 package com.rockscoder.abacuskids
 
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import android.media.MediaPlayer
 import android.os.SystemClock
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,81 +84,39 @@ fun LearningMapScreen(
     val next = lessons.firstOrNull { it.id in unlocked && it.id !in profile.completed }
 
     Column(
-        modifier.fillMaxSize().background(MapSand).verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier.fillMaxSize().background(MapSand).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("YOUR LEARNING ISLAND", color = MapTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-            Text("Choose your next adventure", color = MapOcean, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Every stop teaches a new Soroban skill.", color = MapMuted, fontSize = 14.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            FilterChip(selected = profile.track == Track.JUNIOR, onClick = { onTrackChange(Track.JUNIOR) }, label = { Text("\uD83C\uDF31 Junior") })
+            FilterChip(selected = profile.track == Track.SENIOR, onClick = { onTrackChange(Track.SENIOR) }, label = { Text("\uD83D\uDE80 Senior") })
+            Spacer(Modifier.weight(1f))
+            Chip("$completedCount/${lessons.size}", "$completedCount of ${lessons.size} stops explored")
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FilterChip(selected = profile.track == Track.JUNIOR, onClick = { onTrackChange(Track.JUNIOR) }, label = { Text("🌱 Junior") })
-            FilterChip(selected = profile.track == Track.SENIOR, onClick = { onTrackChange(Track.SENIOR) }, label = { Text("🚀 Senior") })
-        }
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MapOcean)) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("ISLAND PROGRESS", color = MapGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                        Text("$completedCount of ${lessons.size} stops explored", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Text("${completedCount * 100 / lessons.size}%", color = MapGold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                LinearProgressIndicator(
-                    progress = { completedCount.toFloat() / lessons.size },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                    color = MapGold,
-                    trackColor = Color(0xFF45677A)
-                )
-                Text(next?.let { "🧭 Next stop: ${it.title}" } ?: "🎉 This track is complete!", color = Color(0xFFD5E8EE), fontSize = 13.sp)
-            }
-        }
+        val path = listOf(Alignment.Start, Alignment.CenterHorizontally, Alignment.End, Alignment.CenterHorizontally)
         lessons.forEachIndexed { index, lesson ->
             val isComplete = lesson.id in profile.completed
             val isUnlocked = lesson.id in unlocked
             val isNext = next?.id == lesson.id
             val stars = (profile.stars[lesson.id] ?: 0).coerceIn(0, 3)
-            val surface = when {
-                isComplete -> Color(0xFFE5F4EF)
-                isNext -> Color.White
-                else -> Color(0xFFF0EEE8)
-            }
-            Card(
-                modifier = Modifier.fillMaxWidth().clickable(enabled = isUnlocked) { onLessonSelected(lesson) },
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = surface),
-                elevation = CardDefaults.cardElevation(if (isNext) 3.dp else 0.dp)
+            Column(
+                Modifier.align(path[index % path.size]).width(132.dp).clickable(enabled = isUnlocked) { onLessonSelected(lesson) },
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        Modifier.size(48.dp).clip(CircleShape)
-                            .background(if (isComplete) MapTeal else if (isUnlocked) Color(0xFFFFE6B9) else Color(0xFFE2E0D9)),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(if (isComplete) "✓" else if (isUnlocked) "${index + 1}" else "🔒", color = if (isComplete) Color.White else MapOcean, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-                    }
-                    Column(Modifier.weight(1f).padding(start = 13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(lesson.title, color = MapOcean, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text(
-                            when {
-                                isComplete -> "Island explored · Replay lesson"
-                                isNext -> "Ready to explore"
-                                isUnlocked -> "Opened by a parent"
-                                else -> "Complete the previous stop to unlock"
-                            },
-                            color = MapMuted,
-                            fontSize = 11.sp
-                        )
-                        Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFD99A27), fontSize = 14.sp)
-                    }
-                    if (isUnlocked) Text(if (isNext) "START" else "OPEN", color = MapTeal, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                Box(
+                    Modifier.size(if (isNext) 92.dp else 72.dp).clip(CircleShape)
+                        .background(if (isNext) MapGold else if (isComplete) MapTeal else if (isUnlocked) Color(0xFFFFE6B9) else Color(0xFFE2E0D9)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        if (isNext) "\u25B6" else if (isComplete) "\u2713" else if (isUnlocked) "${index + 1}" else "\uD83D\uDD12",
+                        color = if (isComplete) Color.White else MapOcean, fontWeight = FontWeight.ExtraBold, fontSize = if (isNext) 36.sp else 26.sp
+                    )
                 }
+                if (isUnlocked) Text("\u2605".repeat(stars) + "\u2606".repeat(3 - stars), color = Color(0xFFD99A27), fontSize = 18.sp)
+                Text(lesson.title, color = if (isUnlocked) MapOcean else MapMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
             }
         }
-        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -181,17 +146,26 @@ fun LessonPlayerScreen(
     var foreground by remember(lesson.id) { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     var limitHandled by remember(lesson.id) { mutableStateOf(false) }
     var result by remember(lesson.id) { mutableStateOf<LessonSessionResult?>(null) }
-    var replayIntro by remember(lesson.id) { mutableIntStateOf(0) }
+    var replayVoice by remember(lesson.id) { mutableIntStateOf(0) }
+    var lastCorrect by remember(lesson.id) { mutableStateOf(false) }
+    var retrying by remember(lesson.id) { mutableStateOf(false) }
+    val voice = lessonVoiceResource(lesson.id)
 
-    DisposableEffect(lesson.id, phase, replayIntro, lifecycleOwner) {
-        val resource = lessonVoiceResource(lesson.id)
-        val player = if (phase == "intro" && replayIntro > 0 && resource != 0) {
-            MediaPlayer.create(context, resource)?.apply { start() }
-        } else null
+    // Plays on entry and on every speaker tap.
+    DisposableEffect(lesson.id, replayVoice, lifecycleOwner) {
+        val player = if (voice != 0) MediaPlayer.create(context, voice)?.apply { start() } else null
+        val silence = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) player?.pause() }
+        lifecycleOwner.lifecycle.addObserver(silence)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(silence)
+            player?.release()
+        }
+    }
+
+    DisposableEffect(lesson.id, phase, lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_STOP -> {
-                    player?.pause()
                     foreground = false
                     timeTracker.pause(SystemClock.elapsedRealtime())
                     val elapsed = (timeTracker.elapsedMillis(SystemClock.elapsedRealtime()) / 1_000L)
@@ -215,7 +189,6 @@ fun LessonPlayerScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            player?.release()
         }
     }
     val problem = problems.getOrNull(index)
@@ -239,6 +212,8 @@ fun LessonPlayerScreen(
         }
         onExit()
     }
+
+    BackHandler { leaveLesson() }
 
     LaunchedEffect(phase, foreground, sessionLimitSeconds) {
         if ((phase == "problem" || phase == "feedback") && foreground) {
@@ -266,6 +241,7 @@ fun LessonPlayerScreen(
         index = 0
         value = problems.firstOrNull()?.let { LessonEngine.startValue(it).toLong() } ?: 0L
         showHint = false
+        retrying = false
         startedAt = System.currentTimeMillis()
         timeTracker.reset(SystemClock.elapsedRealtime(), foreground)
         sessionElapsedSeconds = 0
@@ -277,7 +253,9 @@ fun LessonPlayerScreen(
 
     fun checkAnswer() {
         val current = problem ?: return
-        attempts.add(LessonAttempt(LessonEngine.isCorrect(current, value), ((System.currentTimeMillis() - startedAt).coerceAtLeast(0L)) / 1000.0))
+        lastCorrect = LessonEngine.isCorrect(current, value)
+        // Only the first try counts towards the score; retries are guided practice.
+        if (!retrying) attempts.add(LessonAttempt(lastCorrect, ((System.currentTimeMillis() - startedAt).coerceAtLeast(0L)) / 1000.0))
         phase = "feedback"
     }
 
@@ -287,6 +265,7 @@ fun LessonPlayerScreen(
             val nextProblem = problems[index]
             value = LessonEngine.startValue(nextProblem).toLong()
             showHint = false
+            retrying = false
             startedAt = System.currentTimeMillis()
             phase = "problem"
         } else {
@@ -302,107 +281,98 @@ fun LessonPlayerScreen(
         }
     }
 
+    fun retry() {
+        value = problem?.let { LessonEngine.startValue(it).toLong() } ?: 0L
+        showHint = false
+        retrying = true
+        phase = "problem"
+    }
+
     Column(
-        modifier.fillMaxSize().background(MapSand).verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier.fillMaxSize().background(MapSand).padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = ::leaveLesson) { Text("← Exit lesson") }
-            Spacer(Modifier.weight(1f))
-            Text("LESSON", color = MapTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
-        }
-        when (phase) {
-            "intro" -> {
-                Text("🧭", fontSize = 54.sp)
-                Text(lesson.title, color = MapOcean, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                Text(lesson.introVoice, color = MapMuted, fontSize = 16.sp, textAlign = TextAlign.Center)
-                TextButton(onClick = { replayIntro += 1 }) { Text("🔊 Play lesson voice") }
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Your mission", color = MapOcean, fontWeight = FontWeight.Bold)
-                        Text("${lesson.mastery.correct} correct answers out of ${lesson.mastery.of} to master this lesson.", color = MapMuted)
-                        Text("You can take your time. Let's learn one step at a time.", color = MapMuted, fontSize = 13.sp)
-                    }
+            IconAction("\u2715", "Exit lesson", ::leaveLesson)
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+                if (phase == "problem" || phase == "feedback") repeat(problems.size) { dot ->
+                    val reached = dot < index || (dot == index && phase == "feedback")
+                    Box(Modifier.size(if (dot == index) 14.dp else 10.dp).clip(CircleShape)
+                        .background(if (reached) MapTeal else if (dot == index) MapGold else Color(0xFFE3DCCB)))
                 }
-                Button(onClick = ::begin, modifier = Modifier.fillMaxWidth()) { Text("Start lesson  →") }
-                TextButton(onClick = ::leaveLesson) { Text("Back to learning map") }
             }
-            "problem", "feedback" -> {
-                LinearProgressIndicator(
-                    progress = { index.toFloat() / problems.size.coerceAtLeast(1) },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
-                )
-                Text("QUESTION ${index + 1} OF ${problems.size}", color = MapTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                Text(problem?.let { LessonEngine.problemText(it) + if (it.type.name == "SET") "" else " = ?" } ?: "", color = MapOcean, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                Text(
-                    if (problem?.type?.name == "SET") "Move the beads to show this number." else "Use the beads to work it out.",
-                    color = MapMuted,
-                    textAlign = TextAlign.Center
-                )
-                if (showHint) {
-                    if (hint != null) {
-                        HintGuideScreen(hint = hint, rods = lesson.rods, onClose = { showHint = false })
+            if (voice != 0) IconAction("\uD83D\uDD0A", "Play lesson voice") { replayVoice += 1 }
+            else Spacer(Modifier.size(48.dp))
+        }
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            when (phase) {
+                "intro" -> {
+                    Text("\uD83E\uDDED", fontSize = 96.sp)
+                    Text(lesson.title, color = MapOcean, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                    if (voice == 0) Text(lesson.introVoice, color = MapMuted, fontSize = 16.sp, textAlign = TextAlign.Center)
+                    Text("\u2B50 ${lesson.mastery.correct}/${lesson.mastery.of}", color = MapTeal, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+                "problem", "feedback" -> problem?.let { current ->
+                    val text = if (current.type.name == "SET") current.operands.first().toString() else LessonEngine.problemText(current) + " = ?"
+                    Text(text, color = MapOcean, fontSize = if (text.length <= 3) 88.sp else 44.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                    if (showHint) {
+                        if (hint != null) {
+                            HintGuideScreen(hint = hint, rods = lesson.rods, onClose = { showHint = false })
+                        } else {
+                            Text(
+                                when (current.hint) {
+                                    "use-heaven-bead" -> "Not enough bottom beads? Use the top bead, then take some bottom beads away."
+                                    "give-back-heaven" -> "Push the top bead away, then add the friend beads at the bottom."
+                                    "carry-to-tens" -> "Add one bead on the tens rod, then take the friend away on the ones rod."
+                                    "borrow-from-tens" -> "Take one bead from the tens rod, then add the friend on the ones rod."
+                                    else -> "Look at the beads carefully and try one move at a time."
+                                },
+                                color = MapOcean, textAlign = TextAlign.Center
+                            )
+                        }
                     } else {
-                        Text(
-                            when (problem?.hint) {
-                                "use-heaven-bead" -> "Not enough bottom beads? Use the top bead, then take some bottom beads away."
-                                "give-back-heaven" -> "Push the top bead away, then add the friend beads at the bottom."
-                                "carry-to-tens" -> "Add one bead on the tens rod, then take the friend away on the ones rod."
-                                "borrow-from-tens" -> "Take one bead from the tens rod, then add the friend on the ones rod."
-                                else -> "Look at the beads carefully and try one move at a time."
-                            },
-                            color = MapOcean
+                        // Pointing hands: first question, retries, and after a mistake.
+                        val showHands = if (phase == "problem") retrying || index == 0 else !lastCorrect
+                        SorobanBoard(
+                            rods = lesson.rods,
+                            value = value,
+                            onValueChange = { if (phase == "problem") value = it },
+                            enabled = phase == "problem",
+                            guide = if (showHands) LessonEngine.expectedAnswer(current).toLong() else null,
+                            showValue = false
                         )
                     }
-                } else {
-                    SorobanBoard(
-                        rods = lesson.rods,
-                        value = value,
-                        onValueChange = { if (phase == "problem") value = it },
-                        enabled = phase == "problem",
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    if (phase == "problem" && (hint != null || current.hint != null)) {
+                        IconAction(if (showHint) "\u2715" else "\uD83D\uDCA1", if (showHint) "Hide hint" else "Hint") { showHint = !showHint }
+                    }
                 }
-                if (phase == "problem") {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (hint != null || problem?.hint != null) {
-                            TextButton(onClick = { showHint = !showHint }) { Text(if (showHint) "Hide hint" else "💡 Hint") }
-                        }
-                        Button(onClick = ::checkAnswer, modifier = Modifier.weight(1f)) { Text("Check answer  ✓") }
-                    }
-                } else {
-                    val last = attempts.lastOrNull()
-                    val correctAnswer = problem?.let { LessonEngine.expectedAnswer(it).toLong().toString() } ?: ""
-                    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (last?.correct == true) Color(0xFFE5F4EF) else Color(0xFFFFEDE7))) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(if (last?.correct == true) "Great job! ⭐" else "Nice try! 💛", color = MapOcean, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                            if (last?.correct != true) Text("The correct answer is $correctAnswer.", color = MapMuted)
-                        }
-                    }
-                    Button(onClick = ::advance, modifier = Modifier.fillMaxWidth()) { Text(if (index + 1 == problems.size) "See my result" else "Next question  →") }
+                "limit" -> {
+                    Text("\uD83C\uDF19", fontSize = 96.sp)
+                    Text("Break time!", color = MapOcean, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                "result" -> {
+                    val stars = result?.stars ?: 0
+                    Text(if (result?.mastered == true) "\uD83C\uDF89" else "\uD83D\uDCAA", fontSize = 96.sp)
+                    Text("\u2605".repeat(stars) + "\u2606".repeat(3 - stars), color = Color(0xFFD99A27), fontSize = 56.sp)
+                    Text("${result?.correctCount ?: 0}/${result?.total ?: 0}", color = MapOcean, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
-            "limit" -> {
-                Text("🌙", fontSize = 58.sp)
-                Text("Adventure break time!", color = MapOcean, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Today's learning time is complete. Your progress is safe. Take a break and come back tomorrow.", color = MapMuted, textAlign = TextAlign.Center)
-                Button(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
-            }
-            "result" -> {
-                val summary = result
-                Text(if (summary?.mastered == true) "🎉" else "🌟", fontSize = 58.sp)
-                Text(if (summary?.mastered == true) "You did it!" else "Good practice!", color = MapOcean, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-                Text("★".repeat(summary?.stars ?: 0) + "☆".repeat(3 - (summary?.stars ?: 0)), color = Color(0xFFD99A27), fontSize = 30.sp)
-                Text("${summary?.correctCount ?: 0} of ${summary?.total ?: 0} correct", color = MapOcean, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    if (summary?.mastered == true) "You mastered this lesson. The next stop is ready!" else "Keep practising. You can try this lesson again whenever you're ready.",
-                    color = MapMuted,
-                    textAlign = TextAlign.Center
-                )
-                Button(onClick = ::leaveLesson, modifier = Modifier.fillMaxWidth()) { Text("Return to learning map") }
-            }
+        }
+        when (phase) {
+            "intro" -> BigButton("\u25B6", "Start lesson", MapTeal, ::begin)
+            "problem" -> BigButton("\u2713", "Check answer", MapTeal, ::checkAnswer)
+            "feedback" -> if (lastCorrect) BigButton("\u2713  \u2192", "Correct. Next", Color(0xFF2E9E4F), ::advance)
+                else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigButton("\u21BB", "Try again", Color(0xFFE8833A), ::retry, Modifier.weight(2f))
+                    BigButton("\u2192", "Skip", MapMuted, ::advance, Modifier.weight(1f))
+                }
+            "limit" -> BigButton("\u2192", "Continue", MapTeal, onExit)
+            "result" -> BigButton("\u2192", "Return to learning map", MapTeal, ::leaveLesson)
         }
     }
 }
@@ -413,47 +383,26 @@ private fun HintGuideScreen(
     rods: Int,
     onClose: () -> Unit
 ) {
-    var stepIndex by remember(hint) { mutableIntStateOf(-1) }
-    val currentStep = hint.steps.getOrNull(stepIndex)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("FINGER TECHNIQUE", color = MapTeal, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+    var stepIndex by remember(hint) { mutableIntStateOf(0) }
+    val step = hint.steps.getOrNull(stepIndex)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Dots(hint.steps.size, stepIndex, step?.let { HintEngine.stepText(it, rods) } ?: "All moves shown", color = MapGold)
         SorobanBoard(
             rods = rods,
-            value = currentStep?.after ?: hint.start,
+            value = step?.before ?: hint.answer,
             onValueChange = {},
-            enabled = false
+            enabled = false,
+            guide = step?.after
         )
-        Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEFCF))) {
-            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(if (currentStep == null) "Start with ${hint.start}" else "Step ${stepIndex + 1} of ${hint.steps.size}", color = MapOcean, fontWeight = FontWeight.Bold)
-                Text(currentStep?.let { HintEngine.stepText(it, rods) } ?: "Watch how the beads move towards or away from the beam.", color = MapOcean)
-                currentStep?.note?.let { note ->
-                    Text(
-                        when (note.name) {
-                            "FRIEND_5" -> "Friend of 5"
-                            "CARRY" -> "Carry to the next rod"
-                            else -> "Borrow from the next rod"
-                        },
-                        color = MapTeal,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
-                    )
-                }
-                Text("Number: ${currentStep?.after ?: hint.start}", color = MapMuted, fontSize = 12.sp)
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { stepIndex = (stepIndex - 1).coerceAtLeast(-1) }, enabled = stepIndex >= 0) { Text("Previous") }
-            Button(
-                onClick = { if (stepIndex + 1 < hint.steps.size) stepIndex += 1 else onClose() },
-                modifier = Modifier.weight(1f)
-            ) { Text(if (stepIndex + 1 < hint.steps.size) "Next move  →" else "Back to practice") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BigButton("\u25C0", "Previous move", MapMuted, { stepIndex -= 1 }, Modifier.weight(1f), enabled = stepIndex > 0)
+            BigButton(if (step != null) "\u25B6" else "\u2715", if (step != null) "Next move" else "Close hint", MapGold, { if (step != null) stepIndex += 1 else onClose() }, Modifier.weight(2f))
         }
     }
 }
 
 
-private fun lessonVoiceResource(lessonId: String): Int = when (lessonId) {
+private fun lessonVoiceResource(lessonId: String): Int = when (lessonId.take(4)) {
     "j-01" -> R.raw.j_01_intro
     "j-02" -> R.raw.j_02_intro
     "j-03" -> R.raw.j_03_intro

@@ -94,7 +94,6 @@ class BackupActivity : ComponentActivity() {
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text("Parent tools", style = MaterialTheme.typography.headlineMedium)
-                    Text("Back up your family's progress to a file, or restore it on this device.")
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),

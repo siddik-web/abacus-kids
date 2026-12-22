@@ -1,8 +1,12 @@
 package com.rockscoder.abacuskids
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -122,6 +126,9 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
         dismissButton = { TextButton(onClick = { profileDialog = false }) { Text("Close") } }
     )
 
+    // Screens with their own BackHandler (lesson, practice) are composed later and take precedence.
+    BackHandler(enabled = tab != 0 && tab != 6) { tab = if (state.dailyLimitReached) 6 else 0 }
+
     Scaffold(
         containerColor = Sand,
         bottomBar = {
@@ -136,7 +143,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
         }
     ) { padding ->
         when (tab) {
-            0 -> HomeDashboard(state, Modifier.padding(padding), { profileDialog = true }, { createDialog = true }, {
+            0 -> HomeDashboard(state, Modifier.padding(padding), { profileDialog = true }, {
                 if (state.dailyLimitReached) tab = 6 else { tab = 1; activeLesson = state.nextLesson }
             }, { if (state.dailyLimitReached) tab = 6 else tab = 5 })
             1 -> {
@@ -178,100 +185,53 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
 }
 
 @Composable
-private fun HomeDashboard(state: AdventureHomeState, modifier: Modifier, onProfile: () -> Unit, onAdd: () -> Unit, onContinue: () -> Unit, onSoroban: () -> Unit) {
+private fun HomeDashboard(state: AdventureHomeState, modifier: Modifier, onProfile: () -> Unit, onContinue: () -> Unit, onSoroban: () -> Unit) {
+    val total = state.trackLessons.size
     Column(
-        modifier.fillMaxSize().background(Sand).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("ADVENTURE ISLAND", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
-                Text(if (state.loading) "Welcome, Explorer!" else "Hello, ${state.activeProfile?.name ?: "Explorer"}!", color = Ocean, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Ready for a little number magic?", color = Muted, fontSize = 14.sp)
-            }
-            Box(Modifier.size(54.dp).clip(CircleShape).background(Color(0xFFFFE0B7)).clickable(onClick = onProfile), contentAlignment = Alignment.Center) {
-                Text(state.activeProfile?.avatar ?: "🧒", fontSize = 27.sp)
-            }
-        }
-        Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Ocean), elevation = CardDefaults.cardElevation(4.dp)) {
-            Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1D5873), Ocean, Color(0xFF235B68)))).padding(22.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("TODAY'S QUEST", color = Color(0xFFFFD68A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(state.nextLesson?.title ?: if (state.loading) "Preparing your adventure…" else "Your learning trail awaits", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(state.nextLesson?.let { "Lesson ${state.completedCount + 1} of ${state.trackLessons.size} · ${state.activeProfile?.track?.name?.lowercase()?.replaceFirstChar { c -> c.uppercase() } ?: "Junior"} track" } ?: "Choose a lesson and begin your number adventure.", color = Color(0xFFD5E8EE), fontSize = 13.sp)
-                    Button(onClick = onContinue, enabled = !state.loading, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD68A), contentColor = Ocean), shape = RoundedCornerShape(15.dp)) {
-                        Text(if (state.nextLesson == null) "Explore lessons" else "Continue learning"); Spacer(Modifier.width(6.dp)); Icon(Icons.Rounded.PlayArrow, null)
-                    }
-                }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("${state.activeProfile?.starsEarned ?: 0}", "Stars earned", "⭐", Modifier.weight(1f))
-            StatCard("${state.visibleStreak} days", "Daily streak", "🔥", Modifier.weight(1f))
-        }
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Your learning trail", color = Ocean, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                    Text("${state.progressPercent}%", color = Teal, fontWeight = FontWeight.Bold)
-                }
-                LinearProgressIndicator(progress = { state.progressPercent / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = Teal, trackColor = Color(0xFFE7EFED))
-                Text("${state.completedCount} of ${state.trackLessons.size} lessons completed", color = Muted, fontSize = 12.sp)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Today: ${state.todayMinutes} min practiced", color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    TextButton(onClick = onAdd, enabled = state.profiles.size < 6) { Text("Add child") }
-                }
-            }
-        }
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Row(Modifier.fillMaxWidth().clickable(onClick = onSoroban).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("🧮", fontSize = 27.sp); Spacer(Modifier.width(13.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Soroban explorer", fontWeight = FontWeight.Bold, color = Ocean)
-                    Text("Numbers are your superpower", fontSize = 12.sp, color = Muted)
-                }
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "Open Soroban explorer", tint = Teal)
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = Coral)
-            Spacer(Modifier.width(7.dp)); Text("A little practice every day makes you a number hero.", color = Muted, fontSize = 12.sp)
-        }
-    }
-}
-
-@Composable
-private fun Destination(title: String, description: String, modifier: Modifier, onBack: () -> Unit) {
-    Column(modifier.fillMaxSize().background(Sand).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, color = Ocean, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(12.dp)); Text(description, color = Muted, style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(20.dp)); Button(onClick = onBack) { Text("Back to home") }
-    }
-}
-
-@Composable
-private fun StatCard(value: String, label: String, emoji: String, modifier: Modifier = Modifier) {
-    Card(modifier, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(emoji, fontSize = 20.sp); Text(value, color = Ocean, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold); Text(label, color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-        }
-    }
-}
-
- 
-@Composable
-private fun DailyRestScreen(onParentAccess: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxSize().background(Sand).padding(28.dp),
-        verticalArrangement = Arrangement.Center,
+        modifier.fillMaxSize().background(Sand).verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("🌙", fontSize = 64.sp)
-        Spacer(Modifier.height(18.dp))
-        Text("Adventure break time!", color = Ocean, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-        Spacer(Modifier.height(10.dp))
-        Text("You have reached today's learning time limit. Take a break and come back tomorrow.", color = Muted, fontSize = 15.sp)
-        Spacer(Modifier.height(22.dp))
-        Button(onClick = onParentAccess, modifier = Modifier.fillMaxWidth()) { Text("Grown-up access") }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(60.dp).clip(CircleShape).background(Color(0xFFFFE0B7)).clickable(onClick = onProfile).semantics(mergeDescendants = true) { contentDescription = "Choose explorer" }, contentAlignment = Alignment.Center) {
+                Text(state.activeProfile?.avatar ?: "\uD83E\uDDD2", fontSize = 30.sp)
+            }
+            Text(state.activeProfile?.name ?: "Explorer", color = Ocean, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f), maxLines = 1)
+            Chip("\u2B50 ${state.activeProfile?.starsEarned ?: 0}", "Stars earned")
+            Chip("\uD83D\uDD25 ${state.visibleStreak}", "Daily streak")
+        }
+        Card(
+            onClick = onContinue, enabled = !state.loading, shape = RoundedCornerShape(32.dp),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Continue learning" }
+        ) {
+            Column(
+                Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1D5873), Ocean, Color(0xFF235B68)))).padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(state.nextLesson?.title ?: "\uD83C\uDF89", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                Box(Modifier.size(120.dp).clip(CircleShape).background(Color(0xFFFFD68A)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.PlayArrow, null, tint = Ocean, modifier = Modifier.size(80.dp))
+                }
+                Dots(total, state.completedCount, "${state.completedCount} of $total lessons completed", color = Color(0xFFFFD68A))
+            }
+        }
+        Card(
+            onClick = onSoroban, shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Open Soroban explorer" }
+        ) {
+            Text("\uD83E\uDDEE", fontSize = 64.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(14.dp))
+        }
+    }
+}
+
+@Composable
+private fun DailyRestScreen(onParentAccess: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().background(Sand).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("\uD83C\uDF19", fontSize = 120.sp)
+            Text("Break time!", color = Ocean, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            Text("\uD83D\uDE34 \u2192 \u2600\uFE0F", fontSize = 40.sp)
+        }
+        BigButton("\uD83D\uDD12", "Grown-up access", Muted, onParentAccess)
     }
 }

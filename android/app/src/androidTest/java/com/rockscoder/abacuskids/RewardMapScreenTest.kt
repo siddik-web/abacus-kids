@@ -1,7 +1,7 @@
 package com.rockscoder.abacuskids
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -20,9 +20,8 @@ class RewardMapScreenTest {
                 RewardMapScreen(ChildProfile(id = "reward-kid", name = "Ari", avatar = "🦊"))
             }
         }
-        composeRule.onNodeWithText("Sandy Beach").assertExists()
-        composeRule.onNodeWithText("Shiny Shell").assertExists()
-        composeRule.onNodeWithText("3 more stars to reach this stop").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Sandy Beach, discovered").assertExists()
+        composeRule.onNodeWithContentDescription("Next: Shiny Shell, 3 more stars").assertExists()
     }
 
     @Test
@@ -32,9 +31,8 @@ class RewardMapScreenTest {
                 RewardMapScreen(ChildProfile(id = "reward-kid", name = "Ari", avatar = "🦊", starsEarned = 8))
             }
         }
-        composeRule.onNodeWithText("Crabby Cove").assertExists()
-        composeRule.onNodeWithText("7 more stars to reach this stop").assertIsDisplayed()
-        composeRule.onNodeWithText("Fish Reef").assertExists()
+        composeRule.onNodeWithContentDescription("Crabby Cove, discovered").assertExists()
+        composeRule.onNodeWithContentDescription("Next: Fish Reef, 7 more stars").assertExists()
     }
 
     @Test
@@ -44,6 +42,6 @@ class RewardMapScreenTest {
                 RewardMapScreen(ChildProfile(id = "reward-kid", name = "Ari", avatar = "🦊", starsEarned = 150))
             }
         }
-        composeRule.onNodeWithText("Treasure Island discovered! You found every island reward.").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Treasure Island discovered! You found every island reward.").assertIsDisplayed()
     }
 }

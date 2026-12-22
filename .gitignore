@@ -3,3 +3,11 @@ dist
 dev-dist
 *.local
 .DS_Store
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore

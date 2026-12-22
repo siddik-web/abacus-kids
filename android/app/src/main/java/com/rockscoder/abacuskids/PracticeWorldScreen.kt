@@ -1,10 +1,17 @@
 package com.rockscoder.abacuskids
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import android.speech.tts.TextToSpeech
 import android.os.SystemClock
 import android.media.MediaPlayer
 import android.media.AudioManager
 import android.media.ToneGenerator
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -94,7 +101,6 @@ fun PracticeWorldScreen(
             tts?.stop()
             voicePlayer?.setOnCompletionListener(null)
             voicePlayer?.release()
-            metronome.stopTone()
         }
     }
 
@@ -253,6 +259,8 @@ fun PracticeWorldScreen(
         onBack()
     }
 
+    BackHandler { leavePractice() }
+
     fun submitAnswer(timedOut: Boolean = false) {
         val item = currentItem ?: return
         val needsPad = isMental && plan?.input == MentalInput.PAD
@@ -271,7 +279,7 @@ fun PracticeWorldScreen(
             pendingLevel = DrillEngine.nextLevel(level, updated)
             if (pendingLevel != level) recent = emptyList()
         }
-        feedback = if (right) "Excellent! That's right." else "Good try! The answer was ${DrillEngine.answer(item)}."
+        feedback = if (right) "\u2705" else "\u274C ${DrillEngine.answer(item)}"
         entry = ""
         rhythmBeat = 0
     }
@@ -289,132 +297,123 @@ fun PracticeWorldScreen(
         }
     }
 
+    val inSession = (selected != null || mental) && !finished
     Column(
-        modifier.fillMaxSize().background(PracticeSand).verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier.fillMaxSize().background(PracticeSand).padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = ::leavePractice) { Text("← Back") }
-            Spacer(Modifier.weight(1f))
-            Text("PRACTICE WORLD", color = PracticeTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconAction("\u2715", "Back", ::leavePractice)
+            if (inSession) {
+                LinearProgressIndicator(
+                    progress = { if (sessionDuration == 0) 0f else remaining.toFloat() / sessionDuration },
+                    modifier = Modifier.weight(1f).height(10.dp).semantics { contentDescription = "Time: ${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}" }
+                )
+                Spacer(Modifier.width(8.dp))
+                Chip("\u2B50 $correct", "$correct correct, $total answered")
+                if (running) IconAction("\u23F8", "Pause") { running = false }
+                IconAction("\uD83C\uDFC1", "Finish") { running = false; finished = true }
+            }
         }
-        if (selected == null && !mental) {
-            Text("Choose your challenge", color = PracticeOcean, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Short, focused adventures to sharpen your number skills.", color = Color(0xFF688092))
-            listOf(
-                Triple(DrillKind.FLASH, "⚡ Flash numbers", "See a number, then solve it."),
-                Triple(DrillKind.RHYTHM, "🥁 Rhythm challenge", "Follow the beat and keep the number moving."),
-                Triple(DrillKind.LISTENING, "🎧 Listening challenge", "Listen carefully to each spoken term.")
-            ).forEach { (mode, title, subtitle) ->
-                ModeCard(title, subtitle, onClick = { begin(mode, false) })
-            }
-            ModeCard("🧠 Mental arithmetic", "Picture the beads, then solve in your head.", onClick = { begin(null, true) })
-        } else if (finished) {
-            val stars = if (isMental) DrillEngine.starsFor(correct, total) else DrillEngine.starsFor(correct, total)
-            Text(if (isMental) "Mental quest complete!" else "Practice complete!", color = PracticeOcean, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-            Text("⭐ $stars stars", color = PracticeTeal, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text("$correct correct answers out of $total", color = PracticeOcean)
-            Text(if (isMental) "You reached mental stage $stage." else "You finished at level $level.", color = Color(0xFF688092))
-            Button(onClick = {
-                if (!resultSaved) {
-                    resultSaved = true
-                    val elapsed = (sessionDuration - remaining).coerceAtLeast(0)
-                    onFinish(DrillSummaryData(if (isMental) "MENTAL" else kind!!.name, correct, total, stars, if (isMental) stage else level), elapsed)
-                    timeRecorded = true
-                    selected = null; mental = false; finished = false
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (selected == null && !mental) {
+                val modes = listOf(
+                    Triple(DrillKind.FLASH, "\u26A1", "Flash numbers"),
+                    Triple(DrillKind.RHYTHM, "\uD83E\uDD41", "Rhythm challenge"),
+                    Triple(DrillKind.LISTENING, "\uD83C\uDFA7", "Listening challenge"),
+                    Triple(null, "\uD83E\uDDE0", "Mental arithmetic")
+                )
+                modes.chunked(2).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        row.forEach { (mode, icon, name) ->
+                            ModeCard(icon, name, Modifier.weight(1f)) { begin(mode, mode == null) }
+                        }
+                    }
                 }
-            }, enabled = !resultSaved, modifier = Modifier.fillMaxWidth()) { Text(if (resultSaved) "Result saved" else "Save result & continue") }
-            OutlinedButton(onClick = { recordElapsedTime(); selected = null; mental = false; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("Practice another mode") }
-        } else {
-            val title = if (isMental) "Mental arithmetic" else kind!!.name.lowercase().replaceFirstChar { it.uppercase() }
-            Text(title, color = PracticeOcean, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-            LinearProgressIndicator(progress = { if (sessionDuration == 0) 0f else remaining.toFloat() / sessionDuration }, modifier = Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Time: ${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}", color = PracticeOcean, fontWeight = FontWeight.Bold)
-                Text(if (isMental) "Stage $stage / 4" else "Level $level / 5", color = PracticeTeal, fontWeight = FontWeight.Bold)
-            }
-            Text("⭐ $correct correct  ·  $total answered", color = Color(0xFF688092))
-            if (isMental) {
-                Text(MentalEngine.stageById(stage).voice, color = Color(0xFF688092))
-                if (plan?.kind == MentalQuestionKind.VISUALIZATION) {
-                    Text(
-                        if (looking) "Look closely — remember the beads!" else "What number did you see?",
-                        color = PracticeTeal,
-                        fontWeight = FontWeight.Bold
-                    )
+            } else if (finished) {
+                val stars = DrillEngine.starsFor(correct, total)
+                Text("\uD83C\uDF89", fontSize = 96.sp)
+                Text("\u2605".repeat(stars) + "\u2606".repeat(3 - stars), color = Color(0xFFD99A27), fontSize = 56.sp)
+                Text("$correct/$total", color = PracticeOcean, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            } else {
+                if (isMental) {
+                    Dots(4, stage, "Stage $stage / 4")
+                    if (plan?.kind == MentalQuestionKind.VISUALIZATION) {
+                        Text(if (looking) "\uD83D\uDC40" else "\u2753", fontSize = 56.sp)
+                    } else {
+                        Text("${DrillEngine.text(currentItem ?: DrillItem(listOf(0)))} = ?", color = PracticeOcean, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
+                    }
                 } else {
-                    Text(
-                        "${DrillEngine.text(currentItem ?: DrillItem(listOf(0)))} = ?",
-                        color = PracticeOcean,
-                        fontSize = 29.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    Dots(5, level, "Level $level / 5")
+                    when (kind) {
+                        DrillKind.FLASH -> Text(
+                            if (flashVisible) currentItem?.let { DrillEngine.answer(it).toString() } ?: "\u2014" else "\u2753",
+                            color = PracticeOcean, fontSize = 64.sp, fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.semantics { contentDescription = "Flash" }
+                        )
+                        DrillKind.RHYTHM -> {
+                            val timing = DrillEngine.rhythmTiming(level)
+                            Dots(timing.beats, rhythmBeat, "Follow the rhythm, ${timing.bpm} BPM, ${timing.beats} beats")
+                            Text(currentItem?.let { DrillEngine.text(it) } ?: "\u2014", color = PracticeOcean, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        DrillKind.LISTENING -> BigButton("\uD83D\uDD0A", "Replay spoken sequence", PracticeOcean, { listeningDone = false; listeningReplay += 1 })
+                        null -> Unit
+                    }
+                }
+                if (!isMental || plan?.showAbacus == true) {
+                    SorobanBoard(
+                        rods = if (isMental) DrillEngine.levelSpec(profile.track, MentalEngine.difficultyFor(stage)).rods else DrillEngine.levelSpec(profile.track, level).rods,
+                        value = boardValue,
+                        onValueChange = { boardValue = it },
+                        enabled = running && !looking && feedback == null && (!isMental || plan?.input == MentalInput.ABACUS),
+                        beadOpacity = if (isMental && plan?.fade == MentalFade.FAINT) 0.4f else 1f,
+                        hideBeads = isMental && plan?.fade == MentalFade.GHOST,
+                        showValue = false
                     )
                 }
-            } else when (kind) {
-                DrillKind.FLASH -> {
-                    Text("Look at this number", color = Color(0xFF688092))
-                    Text(if (flashVisible) currentItem?.let { DrillEngine.answer(it).toString() } ?: "—" else "Your turn!", color = PracticeOcean, fontSize = if (flashVisible) 54.sp else 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.CenterHorizontally))
+                if (isMental && plan?.input == MentalInput.PAD && !looking) {
+                    OutlinedTextField(
+                        value = entry, onValueChange = { value -> entry = value.filter(Char::isDigit).take(5) },
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Your answer" },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
                 }
-                DrillKind.RHYTHM -> {
-                    val timing = DrillEngine.rhythmTiming(level)
-                    Text("Follow the rhythm · ${timing.bpm} BPM · ${timing.beats} beats", color = PracticeTeal, fontWeight = FontWeight.Bold)
-                    Text("${rhythmBeat.coerceAtMost(timing.beats)} / ${timing.beats}", color = PracticeTeal, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
-                    Text(currentItem?.let { DrillEngine.text(it) } ?: "—", color = PracticeOcean, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.CenterHorizontally))
-                }
-                DrillKind.LISTENING -> {
-                    Text("Listen to the number sequence", color = Color(0xFF688092))
-                    Button(
-                        onClick = { listeningDone = false; listeningReplay += 1 },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("▶ Replay spoken sequence") }
-                    Text("Use replay as often as you need.", color = Color(0xFF688092), fontSize = 12.sp)
-                }
-                null -> Unit
+                feedback?.let { Text(it, color = PracticeOcean, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold) }
             }
-            if (!isMental || plan?.showAbacus == true) {
-                SorobanBoard(
-                    rods = if (isMental) DrillEngine.levelSpec(profile.track, MentalEngine.difficultyFor(stage)).rods else DrillEngine.levelSpec(profile.track, level).rods,
-                    value = boardValue,
-                    onValueChange = { boardValue = it },
-                    enabled = running && !looking && feedback == null && (!isMental || plan?.input == MentalInput.ABACUS),
-                    beadOpacity = if (isMental && plan?.fade == MentalFade.FAINT) 0.4f else 1f,
-                    hideBeads = isMental && plan?.fade == MentalFade.GHOST,
-                    showValue = !isMental,
-                    modifier = Modifier.fillMaxWidth()
-                )
+        }
+        if (finished && (selected != null || mental)) {
+            val stars = DrillEngine.starsFor(correct, total)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton("\u21BB", "Practice another mode", Color(0xFF688092), { recordElapsedTime(); selected = null; mental = false; finished = false }, Modifier.weight(1f))
+                BigButton("\u2713", "Save result", PracticeTeal, {
+                    if (!resultSaved) {
+                        resultSaved = true
+                        val elapsed = (sessionDuration - remaining).coerceAtLeast(0)
+                        onFinish(DrillSummaryData(if (isMental) "MENTAL" else kind!!.name, correct, total, stars, if (isMental) stage else level), elapsed)
+                        timeRecorded = true
+                        selected = null; mental = false; finished = false
+                    }
+                }, Modifier.weight(2f), enabled = !resultSaved)
             }
+        } else if (inSession) {
             val needsPad = isMental && plan?.input == MentalInput.PAD
-            if (needsPad && !looking) {
-                OutlinedTextField(
-                    value = entry, onValueChange = { value -> entry = value.filter(Char::isDigit).take(5) },
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Your answer" },
-                    label = { Text("Your answer") }, singleLine = true
-                )
-            }
-            Button(
-                onClick = { submitAnswer() },
-                enabled = running && feedback == null && !looking && if (needsPad) entry.isNotBlank() else (kind != DrillKind.LISTENING || listeningDone),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Check answer  ✓") }
-            feedback?.let { Text(it, color = PracticeTeal, fontWeight = FontWeight.SemiBold) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = { running = false }, enabled = running, modifier = Modifier.weight(1f)) { Text("Pause") }
-                OutlinedButton(onClick = { running = false; finished = true }, modifier = Modifier.weight(1f)) { Text("Finish") }
-            }
-            if (!running && !finished && feedback == null) {
-                Button(onClick = { running = true }, modifier = Modifier.fillMaxWidth()) { Text("Resume practice") }
-            }
+            if (!running && feedback == null) BigButton("\u25B6", "Resume practice", PracticeTeal, { running = true })
+            else BigButton(
+                "\u2713", "Check answer", PracticeTeal, { submitAnswer() },
+                enabled = running && feedback == null && !looking && if (needsPad) entry.isNotBlank() else (kind != DrillKind.LISTENING || listeningDone)
+            )
         }
     }
 }
 
 @Composable
-private fun ModeCard(title: String, subtitle: String, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, color = PracticeOcean, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Text(subtitle, color = Color(0xFF688092), fontSize = 13.sp)
-        }
+private fun ModeCard(icon: String, name: String, modifier: Modifier, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = modifier.height(150.dp).semantics { contentDescription = name }, shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(icon, fontSize = 72.sp) }
     }
 }

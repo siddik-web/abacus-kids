@@ -1,5 +1,14 @@
 package com.rockscoder.abacuskids
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,29 +41,13 @@ fun SorobanExplorerScreen(
 ) {
     var value by remember { mutableLongStateOf(0L) }
     Column(
-        modifier.fillMaxSize().background(Color(0xFFFFF8EC)).verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        modifier.fillMaxSize().background(Color(0xFFFFF8EC)).padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("← Back to island") }
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("SOROBAN PLAYGROUND", color = Color(0xFF2B9C91), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
-            Text("Explore the beads", color = Color(0xFF153C59), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Try moving beads towards the beam. Each rod shows a different place value.", color = Color(0xFF688092))
+        IconAction("\u2715", "Back to island", onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+            SorobanBoard(rods = 5, value = value, onValueChange = { value = it })
         }
-        SorobanBoard(rods = 5, value = value, onValueChange = { value = it }, modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { value = 0L }, modifier = Modifier.weight(1f)) { Text("Reset beads") }
-            TextButton(onClick = { value = 12345L }) { Text("Try 12,345") }
-        }
-        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Remember", color = Color(0xFF153C59), fontWeight = FontWeight.Bold)
-                Text("• One heaven bead is worth 5.", color = Color(0xFF688092))
-                Text("• Each earth bead is worth 1.", color = Color(0xFF688092))
-                Text("• The leftmost rod is the largest place value.", color = Color(0xFF688092))
-                Text("• Only beads touching the middle beam count.", color = Color(0xFF688092))
-            }
-        }
+        BigButton("\u21BB", "Reset beads", Color(0xFF2B9C91), { value = 0L })
     }
 }

@@ -1,5 +1,6 @@
 package com.rockscoder.abacuskids
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,7 +72,6 @@ fun ParentDashboardScreen(
         Column(modifier.fillMaxSize().background(ParentSand).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text("🔒", fontSize = 42.sp)
             Text("Grown-ups only", fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, color = ParentNavy)
-            Text("Please answer this question to continue.", color = ParentNavy)
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(challenge.question, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = ParentNavy)
@@ -121,7 +121,7 @@ fun ParentDashboardScreen(
         dismissButton = { TextButton(onClick = { confirmAction = null }) { Text("Cancel") } }
     )
 
-    Column(modifier.fillMaxSize().background(ParentSand).verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(modifier.fillMaxSize().background(ParentSand).verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("FAMILY CONTROL CENTRE", color = ParentTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
@@ -174,7 +174,7 @@ fun ParentDashboardScreen(
                 }
             }
         }
-        ParentCard("Children & profiles") {
+        ParentCard("Children & profiles", folded = true) {
             state.profiles.forEach { profile ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { viewModel.select(profile.id) }) { Text("${profile.avatar} ${profile.name}") }
@@ -204,9 +204,8 @@ fun ParentDashboardScreen(
                     }
                 }
             }
-            Text("A rest screen should appear when the daily limit is reached.")
         }
-        ParentCard("Lesson access · ${child?.track?.name?.lowercase() ?: "junior"}") {
+        ParentCard("Lesson access · ${child?.track?.name?.lowercase() ?: "junior"}", folded = true) {
             OutlinedButton(onClick = viewModel::unlockAll) { Text("Unlock all lessons") }
             lessons.forEach { lesson ->
                 val override = lesson.id in child?.unlockedOverride.orEmpty()
@@ -219,7 +218,7 @@ fun ParentDashboardScreen(
                 }
             }
         }
-        ParentCard("Sound & accessibility") {
+        ParentCard("Sound & accessibility", folded = true) {
             SettingRow("Sounds", state.settings.sound, viewModel::setSound)
             SettingRow("Spoken instructions", state.settings.voice, viewModel::setVoice)
             SettingRow("Reduce motion", state.settings.reduceMotion, viewModel::setReduceMotion)
@@ -232,7 +231,7 @@ fun ParentDashboardScreen(
                 }
             }
         }
-        ParentCard("Backup & data") {
+        ParentCard("Backup & data", folded = true) {
             Button(onClick = onBackup) { Text("Backup, restore & reset tools") }
             OutlinedButton(onClick = { confirmAction = "child" }) { Text("Reset this child's progress") }
             OutlinedButton(onClick = { confirmAction = "all" }) { Text("Reset all profiles") }
@@ -241,11 +240,15 @@ fun ParentDashboardScreen(
 }
 
 @Composable
-private fun ParentCard(title: String, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+private fun ParentCard(title: String, folded: Boolean = false, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    var open by rememberSaveable { mutableStateOf(!folded) }
     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text(title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = ParentNavy)
-            content()
+            Row(Modifier.fillMaxWidth().clickable(enabled = folded) { open = !open }) {
+                Text(title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = ParentNavy, modifier = Modifier.weight(1f))
+                if (folded) Text(if (open) "\u25B2" else "\u25BC", color = ParentTeal)
+            }
+            if (open) content()
         }
     }
 }

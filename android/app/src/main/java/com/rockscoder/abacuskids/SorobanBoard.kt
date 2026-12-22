@@ -1,5 +1,23 @@
 package com.rockscoder.abacuskids
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -35,101 +53,106 @@ private val EarthTeal = Color(0xFF2A9D8F)
 private val InactiveBead = Color(0xFFE6E2D9)
 private val BoardInk = Color(0xFF153C59)
 
+/**
+ * Beads slide to the beam like a real soroban.
+ * When [guide] is set, a bobbing hand marks every bead that still has to move.
+ */
 @Composable
 fun SorobanBoard(
     rods: Int,
     value: Long,
     onValueChange: (Long) -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     beadOpacity: Float = 1f,
     hideBeads: Boolean = false,
     showValue: Boolean = true,
-    modifier: Modifier = Modifier
+    guide: Long? = null
 ) {
     val safeRods = rods.coerceIn(1, Soroban.MAX_RODS)
-    val safeValue = value.coerceIn(0L, Soroban.maxValue(safeRods))
-    val state = Soroban.numberToBeads(safeValue, safeRods)
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (showValue) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text("CURRENT NUMBER", color = BoardWood, fontSize = 10.sp, letterSpacing = 1.4.sp)
-                Text(safeValue.toString(), color = BoardInk, fontSize = 30.sp, style = MaterialTheme.typography.headlineMedium)
-            }
-        }
-        Surface(color = BoardFrame, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Top
-            ) {
+    val state = Soroban.numberToBeads(value.coerceIn(0L, Soroban.maxValue(safeRods)), safeRods)
+    val target = guide?.takeIf { it in 0..Soroban.maxValue(safeRods) }?.let { Soroban.numberToBeads(it, safeRods) }
+    val bob by rememberInfiniteTransition(label = "hand").animateFloat(
+        0f, 10f, infiniteRepeatable(tween(500), RepeatMode.Reverse), label = "bob"
+    )
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    if (showValue) Text(Soroban.beadsToNumber(state).toString(), color = BoardInk, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold)
+    Surface(color = BoardFrame, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.padding(12.dp), contentAlignment = Alignment.Center) {
+            val rodWidth = minOf(maxWidth / safeRods, 140.dp)
+            val beadWidth = minOf(rodWidth - 4.dp, 96.dp)
+            val h = 48.dp
+            Row(horizontalArrangement = Arrangement.Center) {
                 state.forEachIndexed { index, rod ->
                     val place = safeRods - index - 1
-                    Column(
-                        modifier = Modifier.padding(horizontal = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Text(placeLabel(place), color = BoardInk, fontSize = 10.sp)
-                        BeadControl(
-                            active = rod.heaven,
-                            color = HeavenRed,
-                            beadOpacity = beadOpacity,
-                            hideBeads = hideBeads,
-                            label = "Heaven bead worth 5, ${placeName(place)} place, ${if (rod.heaven) "active" else "inactive"}",
-                            enabled = enabled
-                        ) {
-                            val next = Soroban.setRod(state, index, Soroban.tapHeaven(rod))
-                            onValueChange(Soroban.beadsToNumber(next))
+                    val goal = target?.get(index)
+                    Column(Modifier.width(rodWidth), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.width(rodWidth).height(h * 2), contentAlignment = Alignment.TopCenter) {
+                            Box(Modifier.width(5.dp).height(h * 2).background(BoardWood.copy(alpha = 0.45f)))
+                            SlidingBead(
+                                y = if (rod.heaven) h else 0.dp, width = beadWidth, height = h, active = rod.heaven, color = HeavenRed,
+                                label = "Heaven bead worth 5, ${placeName(place)} place, ${if (rod.heaven) "active" else "inactive"}",
+                                enabled = enabled, opacity = beadOpacity, hidden = hideBeads,
+                                hand = if (goal != null && goal.heaven != rod.heaven) (if (goal.heaven) "\uD83D\uDC47" else "\uD83D\uDC46") else null,
+                                bob = bob
+                            ) { onValueChange(Soroban.beadsToNumber(Soroban.setRod(state, index, Soroban.tapHeaven(rod)))) }
                         }
-                        Spacer(Modifier.height(7.dp))
-                        Surface(color = BoardWood, shape = MaterialTheme.shapes.extraSmall, modifier = Modifier.size(width = 48.dp, height = 7.dp)) {}
-                        (1..4).forEach { bead ->
-                            BeadControl(
-                                active = bead <= rod.earth,
-                                color = EarthTeal,
-                                beadOpacity = beadOpacity,
-                                hideBeads = hideBeads,
-                                label = "Earth bead $bead worth 1, ${placeName(place)} place, ${if (bead <= rod.earth) "active" else "inactive"}",
-                                enabled = enabled
-                            ) {
-                                val next = Soroban.setRod(state, index, Soroban.tapEarth(rod, bead))
-                                onValueChange(Soroban.beadsToNumber(next))
+                        Box(Modifier.width(rodWidth).height(10.dp).background(BoardWood))
+                        Box(Modifier.width(rodWidth).height(h * 5), contentAlignment = Alignment.TopCenter) {
+                            Box(Modifier.width(5.dp).height(h * 5).background(BoardWood.copy(alpha = 0.45f)))
+                            (1..4).forEach { bead ->
+                                val active = bead <= rod.earth
+                                val wanted = goal?.let { bead <= it.earth }
+                                SlidingBead(
+                                    y = h * (if (active) bead - 1 else bead), width = beadWidth, height = h, active = active, color = EarthTeal,
+                                    label = "Earth bead $bead worth 1, ${placeName(place)} place, ${if (active) "active" else "inactive"}",
+                                    enabled = enabled, opacity = beadOpacity, hidden = hideBeads,
+                                    hand = if (wanted != null && wanted != active) (if (wanted) "\uD83D\uDC46" else "\uD83D\uDC47") else null,
+                                    bob = bob
+                                ) { onValueChange(Soroban.beadsToNumber(Soroban.setRod(state, index, Soroban.tapEarth(rod, bead)))) }
                             }
                         }
-                        Text(placeName(place), color = BoardInk, fontSize = 9.sp)
+                        if (safeRods > 1) Text(placeLabel(place), color = BoardInk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
-        Text("Move a bead towards the beam to count it. Heaven bead = 5 · Earth bead = 1.", color = Color(0xFF688092), fontSize = 12.sp)
+    }
     }
 }
 
+/** Soroban beads are bicones: seen from the front, a wide hexagon. */
+private val BeadShape = GenericShape { size, _ ->
+    moveTo(0f, size.height / 2)
+    lineTo(size.width * 0.32f, 0f)
+    lineTo(size.width * 0.68f, 0f)
+    lineTo(size.width, size.height / 2)
+    lineTo(size.width * 0.68f, size.height)
+    lineTo(size.width * 0.32f, size.height)
+    close()
+}
+
 @Composable
-private fun BeadControl(
-    active: Boolean,
-    color: Color,
-    label: String,
-    enabled: Boolean,
-    beadOpacity: Float,
-    hideBeads: Boolean,
-    onClick: () -> Unit
+private fun SlidingBead(
+    y: Dp, width: Dp, height: Dp, active: Boolean, color: Color, label: String, enabled: Boolean,
+    hand: String?, bob: Float, opacity: Float, hidden: Boolean, onClick: () -> Unit
 ) {
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        color = if (hideBeads) Color.Transparent else (if (active) color else InactiveBead).copy(alpha = beadOpacity.coerceIn(0f, 1f)),
-        border = if (hideBeads) BorderStroke(1.dp, BoardInk.copy(alpha = 0.35f)) else null,
-        contentColor = (if (active) Color.White else BoardInk).copy(alpha = if (hideBeads) 0.18f else 1f),
-        shape = CircleShape,
-        modifier = Modifier.size(width = 43.dp, height = 27.dp).semantics(mergeDescendants = true) {
-            contentDescription = label
-            selected = active
-            role = Role.Button
-        }
-    ) {
-        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text(if (hideBeads || !active) "○" else "●", fontSize = 12.sp)
+    val slide by animateDpAsState(y, label = "bead")
+    Box(Modifier.offset(y = slide).size(width, height).zIndex(if (hand != null) 1f else 0f)) {
+        Surface(
+            onClick = onClick,
+            enabled = enabled,
+            color = if (hidden) Color.Transparent else (if (active) color else color.copy(alpha = 0.35f).compositeOver(BoardFrame)).copy(alpha = opacity.coerceIn(0f, 1f)),
+            border = if (hidden) BorderStroke(1.dp, BoardInk.copy(alpha = 0.35f)) else null,
+            shape = BeadShape,
+            modifier = Modifier.fillMaxSize().padding(vertical = 2.dp).semantics {
+                contentDescription = label
+                selected = active
+                role = Role.Button
+            }
+        ) {}
+        if (hand != null) {
+            Text(hand, fontSize = 28.sp, modifier = Modifier.align(Alignment.CenterEnd).offset(x = 6.dp, y = (if (hand == "\uD83D\uDC46") -bob else bob).dp))
         }
     }
 }
