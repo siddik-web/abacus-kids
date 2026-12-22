@@ -21,6 +21,14 @@ import { usePlayTimer } from './usePlayTimer';
 type View = 'lessons' | 'practice' | 'rewards';
 type Screen = 'home' | 'gate' | 'parent';
 const KINDS: DrillKind[] = ['flash', 'rhythm', 'listening'];
+type PracticeActivity = DrillKind | 'mental';
+const PRACTICE_ACTIVITIES: PracticeActivity[] = ['flash', 'rhythm', 'listening', 'mental'];
+const PRACTICE_DETAILS: Record<PracticeActivity, { icon: string; title: string; blurb: string; tag: string }> = {
+  flash: { icon: '⚡', title: 'Flash', blurb: 'Spot the number and build it on your abacus.', tag: 'Quick eyes' },
+  rhythm: { icon: '🥁', title: 'Rhythm', blurb: 'Solve each sum before the beats run out.', tag: 'Beat the beat' },
+  listening: { icon: '👂', title: 'Listening', blurb: 'Listen carefully and keep a running total.', tag: 'Listen close' },
+  mental: { icon: '🧠', title: 'Mental', blurb: 'Picture the beads and calculate in your mind.', tag: 'Mind explorer' }
+};
 
 const starsOfActive = () => {
   const s = useProgress.getState();
@@ -261,47 +269,50 @@ export default function App() {
 
           {view === 'practice' && (
             <>
-            <div className="section-heading lesson-heading"><div><span className="eyebrow">PLAY & PRACTISE</span><h2>Choose a mini game</h2></div><span className="heading-deco" aria-hidden="true">🎮</span></div>
-            <ul className="lessons adventure-lessons">
-              {KINDS.map((k) => {
-                const rec = getDrill(child, track, k);
-                return (
-                  <li key={k}>
-                    <button className="lesson" onClick={() => setDrill(k)}>
-                      <span className="num">{DRILL_INFO[k].icon}</span>
-                      <span className="name">
-                        {DRILL_INFO[k].title}
-                        <small className="sub">{rec.sessions > 0 ? `Best: ${rec.bestCorrect} correct · Level ${rec.level}` : DRILL_INFO[k].blurb}</small>
-                      </span>
-                      <span className="mini-stars" role="img" aria-label={`${rec.bestStars} stars`}>
-                        {'★'.repeat(rec.bestStars)}
-                        {'☆'.repeat(3 - rec.bestStars)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-              {(() => {
-                const rec = getDrill(child, track, 'mental');
-                return (
-                  <li>
-                    <button className="lesson" onClick={() => setMental(true)}>
-                      <span className="num">🧠</span>
-                      <span className="name">
-                        Mental
-                        <small className="sub">
-                          {rec.sessions > 0 ? `Best: ${rec.bestCorrect} correct · ${stageById(rec.level).name}` : 'The beads fade away. See them in your mind!'}
-                        </small>
-                      </span>
-                      <span className="mini-stars" role="img" aria-label={`${rec.bestStars} stars`}>
-                        {'★'.repeat(rec.bestStars)}
-                        {'☆'.repeat(3 - rec.bestStars)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })()}
-            </ul>
+              <div className="section-heading lesson-heading">
+                <div><span className="eyebrow">PLAY & PRACTISE</span><h2>Practice game world</h2></div>
+                <span className="heading-deco" aria-hidden="true">🎮</span>
+              </div>
+              <section className="practice-world" aria-label="Practice game world">
+                <div className="practice-intro">
+                  <span aria-hidden="true">🧭</span>
+                  <p>Choose a challenge, collect stars, and grow your number skills. Your best results are saved on this device.</p>
+                </div>
+                <div className="practice-grid">
+                  {PRACTICE_ACTIVITIES.map((kind) => {
+                    const detail = PRACTICE_DETAILS[kind];
+                    const rec = getDrill(child, track, kind);
+                    const isMental = kind === 'mental';
+                    const subtitle = isMental
+                      ? (rec.sessions > 0 ? `Best: ${rec.bestCorrect} correct · ${stageById(rec.level).name}` : 'The beads fade away. See them in your mind!')
+                      : (rec.sessions > 0 ? `Best: ${rec.bestCorrect} correct · Level ${rec.level}` : DRILL_INFO[kind].blurb);
+                    return (
+                      <button
+                        key={kind}
+                        className={`practice-card practice-${kind}`}
+                        onClick={() => isMental ? setMental(true) : setDrill(kind)}
+                        aria-label={`${detail.title}. ${detail.blurb}`}
+                      >
+                        <span className="practice-card-top">
+                          <span className="practice-icon" aria-hidden="true">{detail.icon}</span>
+                          <span className="practice-tag">{detail.tag}</span>
+                        </span>
+                        <span className="practice-card-title">{detail.title}</span>
+                        <span className="practice-card-description">{detail.blurb}</span>
+                        <span className="practice-card-footer">
+                          <span className="practice-record">
+                            {rec.sessions > 0 ? subtitle : 'Ready for your first round'}
+                          </span>
+                          <span className="practice-stars" role="img" aria-label={`${rec.bestStars} stars`}>
+                            {'★'.repeat(rec.bestStars)}{'☆'.repeat(3 - rec.bestStars)}
+                          </span>
+                        </span>
+                        <span className="practice-play">Play challenge <span aria-hidden="true">→</span></span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
             </>
           )}
 
