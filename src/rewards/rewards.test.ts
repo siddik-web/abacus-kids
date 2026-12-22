@@ -51,13 +51,13 @@ describe('reward map', () => {
 });
 
 describe('parent gate', () => {
-  it('asks a two-digit times-table question and checks the answer', () => {
+  it('asks a two-digit by one-digit times question and checks the answer', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const g = makeGate(mulberry32(seed));
-      const m = g.question.match(/What is (\d) × (\d)\?/)!;
+      const m = g.question.match(/What is (\d+) × (\d)\?/)!;
       expect(m).not.toBeNull();
       expect(g.answer).toBe(Number(m[1]) * Number(m[2]));
-      expect(g.answer).toBeGreaterThanOrEqual(36);
+      expect(g.answer).toBeGreaterThanOrEqual(72);
       expect(checkGate(g, g.answer)).toBe(true);
       expect(checkGate(g, g.answer + 1)).toBe(false);
       expect(checkGate(g, null)).toBe(false);

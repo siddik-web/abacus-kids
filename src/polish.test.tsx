@@ -17,7 +17,7 @@ const typeOnPad = (n: number) => {
 
 const openParentArea = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Parents' }));
-  const m = screen.getByText(/What is \d × \d\?/).textContent!.match(/(\d) × (\d)/)!;
+  const m = screen.getByText(/What is \d+ × \d\?/).textContent!.match(/(\d+) × (\d)/)!;
   typeOnPad(Number(m[1]) * Number(m[2]));
 };
 
