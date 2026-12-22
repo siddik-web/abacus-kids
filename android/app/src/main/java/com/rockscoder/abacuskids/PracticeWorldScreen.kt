@@ -58,7 +58,8 @@ fun PracticeWorldScreen(
     var listeningDone by rememberSaveable(profile.id) { mutableStateOf(false) }
     var listeningReplay by rememberSaveable(profile.id) { mutableIntStateOf(0) }
     val metronome = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
-    var remaining by rememberSaveable(profile.id) { mutableIntStateOf(minOf(180, remainingAllowedSeconds.coerceAtLeast(0))) }
+    var sessionDuration by rememberSaveable(profile.id) { mutableIntStateOf(minOf(180, remainingAllowedSeconds.coerceAtLeast(0))) }
+    var remaining by rememberSaveable(profile.id) { mutableIntStateOf(sessionDuration) }
     var running by rememberSaveable(profile.id) { mutableStateOf(false) }
     var finished by rememberSaveable(profile.id) { mutableStateOf(false) }
     var resultSaved by rememberSaveable(profile.id) { mutableStateOf(false) }
@@ -228,7 +229,8 @@ fun PracticeWorldScreen(
         entry = ""
         feedback = null
         recent = emptyList()
-        remaining = minOf(180, remainingAllowedSeconds.coerceAtLeast(0))
+        sessionDuration = minOf(180, remainingAllowedSeconds.coerceAtLeast(0))
+        remaining = sessionDuration
         finished = false
         resultSaved = false
         flashVisible = true
@@ -301,7 +303,7 @@ fun PracticeWorldScreen(
             Button(onClick = {
                 if (!resultSaved) {
                     resultSaved = true
-                    val elapsed = (180 - remaining).coerceAtLeast(0)
+                    val elapsed = (sessionDuration - remaining).coerceAtLeast(0)
                     onFinish(DrillSummaryData(if (isMental) "MENTAL" else kind!!.name, correct, total, stars, if (isMental) stage else level), elapsed)
                     selected = null; mental = false; finished = false
                 }
