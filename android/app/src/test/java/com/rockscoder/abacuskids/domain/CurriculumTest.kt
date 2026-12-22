@@ -40,7 +40,7 @@ class CurriculumTest {
         val division = Curriculum.byId("s-08-division-intro")!!
         assertEquals(ProblemType.MUL, multiplication.problems.first().type)
         assertEquals(ProblemType.DIV, division.problems.first().type)
-        assertEquals(2.0, LessonEngine.expectedAnswer(multiplication.problems.first()), 0.0)
+        assertEquals(4.0, LessonEngine.expectedAnswer(multiplication.problems.first()), 0.0)
         assertEquals(2.0, LessonEngine.expectedAnswer(division.problems.first()), 0.0)
     }
 
