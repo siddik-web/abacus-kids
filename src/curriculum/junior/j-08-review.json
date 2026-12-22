@@ -18,43 +18,127 @@
     {
       "type": "add",
       "operands": [
-        8,
-        6
+        6,
+        2
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        5,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        7,
+        2
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        2,
+        2
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        1,
+        1
       ]
     },
     {
       "type": "add",
       "operands": [
         4,
-        9
+        1
       ]
     },
     {
       "type": "add",
       "operands": [
-        8,
-        7
+        4,
+        4
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        3,
+        2
       ]
     },
     {
       "type": "add",
       "operands": [
         1,
-        9
+        4
       ]
     },
     {
       "type": "add",
       "operands": [
-        6,
+        4,
         3
       ]
     },
     {
       "type": "add",
       "operands": [
-        1,
-        6
+        2,
+        4
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        7,
+        4
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        6,
+        3
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        3
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        6,
+        4
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        6,
+        2
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        4
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        9,
+        7
       ]
     },
     {
@@ -67,22 +151,77 @@
     {
       "type": "add",
       "operands": [
-        2,
+        4,
+        6
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        6,
+        9
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        7,
         5
       ]
     },
     {
       "type": "add",
       "operands": [
-        2,
+        3,
         7
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        15,
+        9
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        5
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        14,
+        5
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        11,
+        9
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        17,
+        9
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        10,
+        5
       ]
     }
   ],
   "mastery": {
     "correct": 8,
-    "of": 10,
-    "maxSecondsEach": 12
+    "of": 10
   },
   "unlocks": null
 }

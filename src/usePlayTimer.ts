@@ -17,9 +17,21 @@ export function usePlayTimer(active: boolean, onFlush: (seconds: number) => void
     const id = setInterval(() => {
       if (document.visibilityState === 'visible') seconds += 1;
     }, 1000);
+    const save = () => {
+      if (seconds > 0) flush.current(seconds);
+      seconds = 0;
+    };
+    // closing or backgrounding the app never runs the cleanup, so save then too
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') save();
+    };
+    document.addEventListener('visibilitychange', onHidden);
+    window.addEventListener('pagehide', save);
     return () => {
       clearInterval(id);
-      if (seconds > 0) flush.current(seconds);
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', save);
+      save();
     };
   }, [active]);
 }

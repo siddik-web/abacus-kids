@@ -11,71 +11,211 @@
     {
       "type": "add",
       "operands": [
-        161,
-        10
+        196,
+        277
       ]
     },
     {
       "type": "add",
       "operands": [
-        550,
-        110
+        123,
+        206
       ]
     },
     {
       "type": "add",
       "operands": [
-        314,
-        238
+        642,
+        65
       ]
     },
     {
       "type": "add",
       "operands": [
-        414,
-        256
+        448,
+        162
       ]
     },
     {
       "type": "add",
       "operands": [
-        177,
-        298
+        190,
+        222
       ]
     },
     {
       "type": "add",
       "operands": [
-        214,
-        272
+        683,
+        166
       ]
     },
     {
       "type": "add",
       "operands": [
-        114,
-        96
+        339,
+        246
       ]
     },
     {
       "type": "add",
       "operands": [
-        290,
-        374
+        377,
+        174
       ]
     },
     {
       "type": "add",
       "operands": [
-        450,
-        358
+        104,
+        145
       ]
     },
     {
       "type": "add",
       "operands": [
-        370,
-        358
+        733,
+        204
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        192,
+        14
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        205,
+        408
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        181,
+        382
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        106,
+        228
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        409,
+        435
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        707,
+        213
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        600,
+        428
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        170,
+        145
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        608,
+        105
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        237,
+        32
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        804,
+        335
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        797,
+        295
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        496,
+        177
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        359,
+        335
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        401,
+        41
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        588,
+        156
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        915,
+        92
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        827,
+        352
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        481,
+        460
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        907,
+        415
       ]
     }
   ],

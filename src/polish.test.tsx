@@ -92,8 +92,7 @@ describe('settings', () => {
   it('parents can change them in the parent area', () => {
     render(<App />);
     openParentArea();
-    fireEvent.change(screen.getByLabelText('Voice'), { target: { value: 'Puck' } });
-    expect(useSettings.getState().voiceName).toBe('Puck');
+    expect(screen.queryByLabelText('Voice')).toBeNull(); // only one voice has clips
     fireEvent.click(screen.getByLabelText('Spoken instructions'));
     expect(useSettings.getState().voice).toBe(false);
     fireEvent.click(screen.getByLabelText('Sounds'));

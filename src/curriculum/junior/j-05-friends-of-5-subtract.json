@@ -11,88 +11,77 @@
     {
       "type": "sub",
       "operands": [
+        5,
+        3
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        8,
+        4
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
         7,
         3
-      ],
-      "hint": "give-back-heaven"
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        5,
+        2
+      ]
     },
     {
       "type": "sub",
       "operands": [
         5,
         1
-      ],
-      "hint": "give-back-heaven"
-    },
-    {
-      "type": "sub",
-      "operands": [
-        6,
-        2
-      ],
-      "hint": "give-back-heaven"
-    },
-    {
-      "type": "sub",
-      "operands": [
-        5,
-        2
-      ],
-      "hint": "give-back-heaven"
+      ]
     },
     {
       "type": "sub",
       "operands": [
         6,
         4
-      ],
-      "hint": "give-back-heaven"
+      ]
+    },
+    {
+      "type": "sub",
+      "operands": [
+        6,
+        2
+      ]
     },
     {
       "type": "sub",
       "operands": [
         5,
-        1
-      ],
-      "hint": "give-back-heaven"
+        4
+      ]
     },
     {
       "type": "sub",
       "operands": [
-        5,
-        1
-      ],
-      "hint": "give-back-heaven"
+        6,
+        3
+      ]
     },
     {
       "type": "sub",
       "operands": [
-        5,
-        1
-      ],
-      "hint": "give-back-heaven"
-    },
-    {
-      "type": "sub",
-      "operands": [
-        5,
-        1
-      ],
-      "hint": "give-back-heaven"
-    },
-    {
-      "type": "sub",
-      "operands": [
-        5,
-        1
-      ],
-      "hint": "give-back-heaven"
+        7,
+        4
+      ]
     }
   ],
   "mastery": {
     "correct": 8,
-    "of": 10,
-    "maxSecondsEach": 12
+    "of": 10
   },
   "unlocks": "j-06-friends-of-10-add"
 }

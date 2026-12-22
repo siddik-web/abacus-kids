@@ -71,9 +71,31 @@ export function evaluateSession(lesson: Lesson, attempts: Attempt[]): SessionRes
   return { mastered, masteredCount, correctCount, total: window.length, stars };
 }
 
-/** The problems a session will use: the first `mastery.of` problems of the lesson. */
-export function sessionProblems(lesson: Lesson): Problem[] {
-  return lesson.problems.slice(0, lesson.mastery.of);
+/**
+ * The problems for one session: `mastery.of` questions drawn from the lesson's pool in random
+ * order. A small pool is reshuffled and reused, never showing the same question twice in a row.
+ */
+export function sessionProblems(lesson: Lesson, rng: () => number = Math.random): Problem[] {
+  const out: Problem[] = [];
+  while (out.length < lesson.mastery.of && lesson.problems.length > 0) {
+    const bag = [...lesson.problems];
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+    if (bag.length > 1 && bag[0] === out[out.length - 1]) bag.push(bag.shift()!);
+    out.push(...bag);
+  }
+  return out.slice(0, lesson.mastery.of);
+}
+
+/** A prompt the voice can read correctly: symbols become words. */
+export function spokenText(prompt: string): string {
+  return prompt
+    .replace(/ [-−] /g, ' minus ')
+    .replace(/ \+ /g, ' plus ')
+    .replace(/ × /g, ' times ')
+    .replace(/ ÷ /g, ' divided by ');
 }
 
 /** Lessons in play order for a track (ids are zero padded so string sort works). */

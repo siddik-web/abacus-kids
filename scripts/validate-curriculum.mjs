@@ -37,7 +37,8 @@ for (const l of lessons) {
   if (!l.intro || typeof l.intro.voice !== 'string' || !l.intro.voice) err('intro.voice is required');
   const m = l.mastery;
   if (!m || !Number.isInteger(m.correct) || !Number.isInteger(m.of) || m.correct > m.of || m.correct < 1) err('mastery.correct must be <= mastery.of');
-  if (!Array.isArray(l.problems) || l.problems.length < (m?.of ?? 1)) err(`needs at least mastery.of (${m?.of}) problems`);
+  if (!Array.isArray(l.problems) || l.problems.length < 4) err('needs at least 4 problems');
+  else if (new Set(l.problems.map((p) => JSON.stringify(p))).size !== l.problems.length) err('has duplicate problems');
   const max = 10 ** (l.rods ?? 1) - 1;
   (l.problems ?? []).forEach((p, i) => {
     const pe = (msg) => err(`problem ${i + 1}: ${msg}`);

@@ -10,6 +10,8 @@ export const VOICE_OPTIONS = [
 
 export type VoiceName = (typeof VOICE_OPTIONS)[number]['id'];
 export const DEFAULT_VOICE: VoiceName = 'Kore';
+/** Voices that have recorded clips in public/voice. Add a name here once its clips are committed. */
+export const SHIPPED_VOICES: readonly VoiceName[] = ['Kore'];
 
 /** Device settings (not per child): remembered between visits. */
 interface SettingsState {
@@ -44,6 +46,10 @@ export const useSettings = create<SettingsState>()(
     {
       name: SETTINGS_KEY,
       version: 1,
+      merge: (saved, current) => {
+        const s = { ...current, ...(saved as Partial<SettingsState>) };
+        return SHIPPED_VOICES.includes(s.voiceName) ? s : { ...s, voiceName: DEFAULT_VOICE };
+      },
       partialize: (s) => ({ sound: s.sound, voice: s.voice, voiceName: s.voiceName, reduceMotion: s.reduceMotion })
     }
   )

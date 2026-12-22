@@ -3,6 +3,7 @@ import { Soroban } from '../soroban/Soroban';
 import { NumberPad } from './NumberPad';
 import { playSuccess, playTryAgain, speak } from '../audio';
 import type { Track } from '../lesson/types';
+import { spokenText } from '../lesson/engine';
 import { drillAnswer, drillStartValue, drillText, starsFor, streakSinceChange } from '../drills/engine';
 import { levelSpec, makeItem, mulberry32 } from '../drills/generate';
 import type { Rng } from '../drills/generate';
@@ -41,6 +42,8 @@ export function MentalPlayer({ track, startStage, duration = DEFAULT_DURATION, o
   const answersRef = useRef<boolean[]>([]);
   const stageRef = useRef(clampStage(startStage));
   const finished = useRef(false);
+  const nextTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(nextTimer.current), []);
 
   const cfg = stageById(stage);
   const spec = levelSpec(track, difficultyFor(stage));
@@ -62,7 +65,7 @@ export function MentalPlayer({ track, startStage, duration = DEFAULT_DURATION, o
         setItem(next);
         setValue(drillStartValue('rhythm', next));
         setPhase('ask');
-        speak(drillText(next).replace('-', 'minus').replace('+', 'plus'));
+        speak(spokenText(drillText(next)));
       }
     },
     [track]
@@ -126,7 +129,7 @@ export function MentalPlayer({ track, startStage, duration = DEFAULT_DURATION, o
       if (ok) playSuccess();
       else playTryAgain();
       setPhase('feedback');
-      setTimeout(() => {
+      nextTimer.current = setTimeout(() => {
         if (!finished.current) startQuestion(all.length, next);
       }, FEEDBACK_MS);
     },
@@ -233,6 +236,19 @@ export function MentalPlayer({ track, startStage, duration = DEFAULT_DURATION, o
       )}
 
       {needsPad && phase === 'ask' && <NumberPad entry={entry} maxDigits={maxDigits} onChange={setEntry} onSubmit={check} />}
+
+      {phase !== 'feedback' && (
+        <div className="row">
+          {phase === 'ask' && question === 'sum' && (
+            <button className="btn ghost" onClick={() => speak(spokenText(drillText(item)))}>
+              🔊 Hear again
+            </button>
+          )}
+          <button className="btn ghost" onClick={() => (answers.length === 0 ? onExit() : finish())}>
+            Finish
+          </button>
+        </div>
+      )}
 
       {feedback && (
         <div className={lastOk ? 'feedback good' : 'feedback soft'} role="status">

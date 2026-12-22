@@ -11,88 +11,77 @@
     {
       "type": "add",
       "operands": [
-        1,
-        4
-      ],
-      "hint": "use-heaven-bead"
+        2,
+        3
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        3,
+        2
+      ]
     },
     {
       "type": "add",
       "operands": [
         2,
+        4
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        4,
         3
-      ],
-      "hint": "use-heaven-bead"
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        4,
+        4
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        4,
+        1
+      ]
+    },
+    {
+      "type": "add",
+      "operands": [
+        3,
+        4
+      ]
     },
     {
       "type": "add",
       "operands": [
         1,
         4
-      ],
-      "hint": "use-heaven-bead"
+      ]
     },
     {
       "type": "add",
       "operands": [
-        1,
-        4
-      ],
-      "hint": "use-heaven-bead"
-    },
-    {
-      "type": "add",
-      "operands": [
-        1,
-        4
-      ],
-      "hint": "use-heaven-bead"
-    },
-    {
-      "type": "add",
-      "operands": [
-        1,
-        4
-      ],
-      "hint": "use-heaven-bead"
-    },
-    {
-      "type": "add",
-      "operands": [
-        1,
-        4
-      ],
-      "hint": "use-heaven-bead"
-    },
-    {
-      "type": "add",
-      "operands": [
-        1,
-        4
-      ],
-      "hint": "use-heaven-bead"
-    },
-    {
-      "type": "add",
-      "operands": [
-        1,
-        4
-      ],
-      "hint": "use-heaven-bead"
-    },
-    {
-      "type": "add",
-      "operands": [
-        1,
-        4
-      ],
-      "hint": "use-heaven-bead"
+        3,
+        3
+      ]
     }
   ],
   "mastery": {
     "correct": 8,
-    "of": 10,
-    "maxSecondsEach": 12
+    "of": 10
   },
   "unlocks": "j-05-friends-of-5-subtract"
 }
