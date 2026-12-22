@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Soroban } from './Soroban';
 
@@ -29,6 +29,17 @@ describe('<Soroban />', () => {
     const heaven = screen.getByRole('button', { name: 'Heaven bead, worth 5, rod 1, inactive' });
     fireEvent.keyDown(heaven, { key: ' ' });
     expect(onChange).toHaveBeenLastCalledWith(5);
+  });
+
+  it('exposes bead controls as a named group and activates a bead once', () => {
+    const onChange = vi.fn();
+    render(<Soroban rods={1} value={0} onChange={onChange} />);
+    const controls = screen.getByRole('group', { name: 'Keyboard bead controls' });
+    const earth = within(controls).getByRole('button', { name: 'Earth bead 2, worth 1, rod 1, inactive' });
+    earth.focus();
+    fireEvent.click(earth);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(2);
   });
 
   it('tapping an earth bead sets the value', () => {
