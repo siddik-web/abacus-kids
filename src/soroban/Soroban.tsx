@@ -128,6 +128,12 @@ export function Soroban({
   const hi = highlightRod === undefined ? -1 : safeRods - 1 - highlightRod;
 
   return (
+    <div className="soroban-stage">
+      <div className="soroban-toolbar">
+        <span className="soroban-value-label">CURRENT NUMBER</span>
+        <strong className="soroban-value" aria-live="polite">{safeValue}</strong>
+        <span className="soroban-instruction">Tap a bead or drag it towards the beam</span>
+      </div>
     <svg
       className="soroban"
       viewBox={`0 0 ${width} ${height}`}
@@ -208,5 +214,6 @@ export function Soroban({
         );
       })}
     </svg>
+    </div>
   );
 }
