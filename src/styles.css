@@ -561,3 +561,41 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .adventure-parent * { scroll-behavior:auto; }
 }
+
+/* M7 — small-device, landscape and high-contrast polish. */
+@media (max-width: 340px) {
+  .adventure-app { padding-left: 10px; padding-right: 10px; }
+  .adventure-header h1 { gap: 6px; font-size: 1rem; letter-spacing: -.4px; }
+  .brand-mark { width: 36px; height: 36px; font-size: 1.25rem; }
+  .adventure-header .top-actions { gap: 5px; }
+  .adventure-header .top-actions .btn { min-width: 40px; min-height: 42px; padding: 0 7px; }
+  .adventure-hero { min-height: 184px; padding: 16px 12px; }
+  .hero-copy { max-width: 72%; }
+  .hero-copy h2 { font-size: 1.2rem; }
+  .hero-copy p { max-width: 175px; font-size: .8rem; }
+  .hero-island { font-size: 5.6rem; }
+  .hero-character { right: 20%; bottom: 27px; width: 46px; height: 46px; font-size: 1.6rem; }
+  .journey-summary { gap: 5px; }
+  .journey-stat { padding: 7px 6px; }
+  .journey-stat small { font-size: .6rem; }
+  .adventure-app .tabs.small { gap: 3px; padding: 4px; }
+  .adventure-app .tabs.small .tab { font-size: .72rem; }
+  .practice-grid { grid-template-columns: minmax(0, 1fr); }
+  .practice-card { min-height: 190px; }
+  .reward-top { flex-wrap: wrap; }
+  .stats { grid-template-columns: minmax(0, 1fr); }
+  .field-row > * { min-width: 0; max-width: 100%; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .adventure-app { max-width: 900px; padding-top: 8px; }
+  .adventure-header { margin-bottom: 8px; }
+  .adventure-hero { min-height: 150px; padding-top: 14px; padding-bottom: 14px; }
+  .hero-island { font-size: 6rem; }
+  .hero-character { bottom: 20px; width: 48px; height: 48px; }
+  .soroban { max-height: 48vh; }
+}
+@media (forced-colors: active) {
+  .adventure-app .tabs .tab.on, .adventure-app .lesson:disabled,
+  .map-stop.current .lesson, .map-stop.completed .lesson { border: 2px solid CanvasText; }
+  :focus-visible { outline: 3px solid Highlight; }
+}
