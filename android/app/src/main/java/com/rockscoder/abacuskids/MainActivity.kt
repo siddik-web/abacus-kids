@@ -143,6 +143,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
                         lesson = activeLesson!!,
                         onResult = { result, elapsed -> viewModel.recordLessonResult(activeLesson!!.id, result, elapsed) },
                         onExit = { activeLesson = null },
+                        onTimeSpent = viewModel::recordTimeSpent,
                         modifier = Modifier.padding(padding)
                     )
                 } else if (state.activeProfile != null) {
@@ -159,6 +160,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
                     profile = profile,
                     onBack = { tab = 0 },
                     onFinish = { summary, elapsed -> practiceViewModel.record(summary, elapsed) },
+                    onTimeSpent = practiceViewModel::recordTimeSpent,
                     remainingAllowedSeconds = state.remainingSeconds,
                     modifier = Modifier.padding(padding)
                 )

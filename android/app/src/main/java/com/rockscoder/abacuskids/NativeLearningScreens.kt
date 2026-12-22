@@ -157,6 +157,7 @@ fun LessonPlayerScreen(
     lesson: LessonDefinition,
     onResult: (LessonSessionResult, Int) -> Unit,
     onExit: () -> Unit,
+    onTimeSpent: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val problems = remember(lesson.id) { LessonEngine.sessionProblems(lesson) }
@@ -188,6 +189,14 @@ fun LessonPlayerScreen(
     }
     val problem = problems.getOrNull(index)
     val hint = remember(problem, lesson.rods) { problem?.let { HintEngine.buildHint(it, lesson.rods) } }
+
+    fun leaveLesson() {
+        if (sessionStartedAt > 0L && phase != "result") {
+            val elapsed = ((System.currentTimeMillis() - sessionStartedAt).coerceAtLeast(0L) / 1000L).toInt()
+            onTimeSpent(elapsed)
+        }
+        onExit()
+    }
 
     fun begin() {
         attempts.clear()
@@ -228,7 +237,7 @@ fun LessonPlayerScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onExit) { Text("← Exit lesson") }
+            TextButton(onClick = ::leaveLesson) { Text("← Exit lesson") }
             Spacer(Modifier.weight(1f))
             Text("LESSON", color = MapTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
         }
@@ -246,7 +255,7 @@ fun LessonPlayerScreen(
                     }
                 }
                 Button(onClick = ::begin, modifier = Modifier.fillMaxWidth()) { Text("Start lesson  →") }
-                TextButton(onClick = onExit) { Text("Back to learning map") }
+                TextButton(onClick = ::leaveLesson) { Text("Back to learning map") }
             }
             "problem", "feedback" -> {
                 LinearProgressIndicator(
@@ -314,7 +323,7 @@ fun LessonPlayerScreen(
                     color = MapMuted,
                     textAlign = TextAlign.Center
                 )
-                Button(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text("Return to learning map") }
+                Button(onClick = ::leaveLesson, modifier = Modifier.fillMaxWidth()) { Text("Return to learning map") }
             }
         }
     }

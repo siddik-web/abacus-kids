@@ -106,6 +106,14 @@ class AdventureHomeViewModel(private val container: AppContainer) : ViewModel() 
         }
     }
 
+    fun recordTimeSpent(elapsedSeconds: Int) {
+        viewModelScope.launch {
+            val id = _state.value.activeProfile?.id ?: return@launch
+            val profile = container.profiles.profile(id) ?: return@launch
+            container.profiles.save(ProfileRules.addTime(profile, LocalDate.now().toString(), elapsedSeconds))
+        }
+    }
+
     fun dismissError() { _state.value = _state.value.copy(error = null) }
 
     class Factory(private val container: AppContainer) : ViewModelProvider.Factory {

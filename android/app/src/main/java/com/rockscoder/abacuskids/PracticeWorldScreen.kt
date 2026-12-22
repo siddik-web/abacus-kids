@@ -38,6 +38,7 @@ fun PracticeWorldScreen(
     profile: ChildProfile,
     onBack: () -> Unit,
     onFinish: (DrillSummaryData, Int) -> Unit,
+    onTimeSpent: (Int) -> Unit = {},
     remainingAllowedSeconds: Int = 180,
     modifier: Modifier = Modifier
 ) {
@@ -63,6 +64,7 @@ fun PracticeWorldScreen(
     var running by rememberSaveable(profile.id) { mutableStateOf(false) }
     var finished by rememberSaveable(profile.id) { mutableStateOf(false) }
     var resultSaved by rememberSaveable(profile.id) { mutableStateOf(false) }
+    var timeRecorded by rememberSaveable(profile.id) { mutableStateOf(false) }
     var looking by rememberSaveable(profile.id) { mutableStateOf(false) }
     var recent by rememberSaveable(profile.id) { mutableStateOf(emptyList<Boolean>()) }
     val context = LocalContext.current
@@ -233,9 +235,18 @@ fun PracticeWorldScreen(
         remaining = sessionDuration
         finished = false
         resultSaved = false
+        timeRecorded = false
         flashVisible = true
         rhythmBeat = 0
         running = true
+    }
+
+    fun leavePractice() {
+        if (!timeRecorded) {
+            onTimeSpent((sessionDuration - remaining).coerceAtLeast(0))
+            timeRecorded = true
+        }
+        onBack()
     }
 
     fun submitAnswer(timedOut: Boolean = false) {
@@ -279,7 +290,7 @@ fun PracticeWorldScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("← Back") }
+            TextButton(onClick = ::leavePractice) { Text("← Back") }
             Spacer(Modifier.weight(1f))
             Text("PRACTICE WORLD", color = PracticeTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
         }
@@ -305,14 +316,15 @@ fun PracticeWorldScreen(
                     resultSaved = true
                     val elapsed = (sessionDuration - remaining).coerceAtLeast(0)
                     onFinish(DrillSummaryData(if (isMental) "MENTAL" else kind!!.name, correct, total, stars, if (isMental) stage else level), elapsed)
+                    timeRecorded = true
                     selected = null; mental = false; finished = false
                 }
             }, enabled = !resultSaved, modifier = Modifier.fillMaxWidth()) { Text(if (resultSaved) "Result saved" else "Save result & continue") }
-            OutlinedButton(onClick = { selected = null; mental = false; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("Practice another mode") }
+            OutlinedButton(onClick = { leavePractice(); selected = null; mental = false; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("Practice another mode") }
         } else {
             val title = if (isMental) "Mental arithmetic" else kind!!.name.lowercase().replaceFirstChar { it.uppercase() }
             Text(title, color = PracticeOcean, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-            LinearProgressIndicator(progress = { remaining / 180f }, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(progress = { if (sessionDuration == 0) 0f else remaining.toFloat() / sessionDuration }, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Time: ${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}", color = PracticeOcean, fontWeight = FontWeight.Bold)
                 Text(if (isMental) "Stage $stage / 4" else "Level $level / 5", color = PracticeTeal, fontWeight = FontWeight.Bold)

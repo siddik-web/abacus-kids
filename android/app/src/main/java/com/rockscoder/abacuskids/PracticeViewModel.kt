@@ -9,6 +9,13 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
 class PracticeViewModel(private val container: AppContainer) : ViewModel() {
+    fun recordTimeSpent(elapsedSeconds: Int) {
+        viewModelScope.launch {
+            val profile = container.observeActiveProfile().first() ?: return@launch
+            container.profiles.save(ProfileRules.addTime(profile, LocalDate.now().toString(), elapsedSeconds))
+        }
+    }
+
     fun record(summary: DrillSummaryData, elapsedSeconds: Int) {
         viewModelScope.launch {
             val profile = container.observeActiveProfile().first() ?: return@launch
