@@ -42,6 +42,10 @@ class MainActivity : ComponentActivity() {
         ViewModelProvider(this, AdventureHomeViewModel.Factory((application as AbacusKidsApplication).container))
             .get(AdventureHomeViewModel::class.java)
     }
+    private val parentViewModel by lazy {
+        ViewModelProvider(this, ParentDashboardViewModel.Factory((application as AbacusKidsApplication).container))
+            .get(ParentDashboardViewModel::class.java)
+    }
     private val practiceViewModel by lazy {
         ViewModelProvider(this, PracticeViewModelFactory((application as AbacusKidsApplication).container))
             .get(PracticeViewModel::class.java)
@@ -50,14 +54,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = Teal, secondary = Coral, background = Sand, surface = Color.White)) {
-                AdventureHome(homeViewModel, practiceViewModel)
+                AdventureHome(homeViewModel, practiceViewModel, parentViewModel)
             }
         }
     }
 }
 
 @Composable
-private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: PracticeViewModel) {
+private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: PracticeViewModel, parentViewModel: ParentDashboardViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var tab by remember { mutableIntStateOf(0) }
     var activeLesson by remember { mutableStateOf<com.rockscoder.abacuskids.domain.LessonDefinition?>(null) }
@@ -119,7 +123,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
                 val tabs = listOf(Triple("Home", Icons.Rounded.Home, 0), Triple("Explore", Icons.Rounded.Explore, 1), Triple("Practice", Icons.Rounded.PlayArrow, 2), Triple("Rewards", Icons.Rounded.Stars, 3), Triple("Parents", Icons.Rounded.FamilyRestroom, 4))
                 tabs.forEach { (label, icon, index) ->
                     NavigationBarItem(selected = tab == index, onClick = {
-                        if (index == 4) context.startActivity(Intent(context, BackupActivity::class.java)) else tab = index
+                        tab = index
                     }, icon = { Icon(icon, contentDescription = label) }, label = { Text(label) })
                 }
             }
@@ -156,6 +160,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
                 )
             }
             3 -> state.activeProfile?.let { profile -> RewardMapScreen(profile = profile, modifier = Modifier.padding(padding)) }
+            4 -> ParentDashboardScreen(parentViewModel, onExit = { tab = 0 }, onBackup = { context.startActivity(Intent(context, BackupActivity::class.java)) }, modifier = Modifier.padding(padding))
             5 -> SorobanExplorerScreen(onBack = { tab = 0 }, modifier = Modifier.padding(padding))
         }
     }
