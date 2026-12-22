@@ -1,6 +1,6 @@
 package com.rockscoder.abacuskids.data.repository
 
-import com.google.gson.Gson
+import com.rockscoder.abacuskids.data.DomainGson
 import com.rockscoder.abacuskids.data.local.ChildProfileDao
 import com.rockscoder.abacuskids.data.local.ChildProfileEntity
 import com.rockscoder.abacuskids.domain.ChildProfile
@@ -8,7 +8,7 @@ import com.rockscoder.abacuskids.domain.ProfileRules
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class ProfileRepository(private val dao: ChildProfileDao, private val gson: Gson = Gson()) {
+class ProfileRepository(private val dao: ChildProfileDao, private val gson: com.google.gson.Gson = DomainGson.gson) {
     fun observeProfiles(): Flow<List<ChildProfile>> =
         dao.observeAll().map { rows -> rows.mapNotNull(::decode) }
 
