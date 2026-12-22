@@ -241,11 +241,15 @@ fun PracticeWorldScreen(
         running = true
     }
 
-    fun leavePractice() {
+    fun recordElapsedTime() {
         if (!timeRecorded) {
             onTimeSpent((sessionDuration - remaining).coerceAtLeast(0))
             timeRecorded = true
         }
+    }
+
+    fun leavePractice() {
+        recordElapsedTime()
         onBack()
     }
 
@@ -320,7 +324,7 @@ fun PracticeWorldScreen(
                     selected = null; mental = false; finished = false
                 }
             }, enabled = !resultSaved, modifier = Modifier.fillMaxWidth()) { Text(if (resultSaved) "Result saved" else "Save result & continue") }
-            OutlinedButton(onClick = { leavePractice(); selected = null; mental = false; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("Practice another mode") }
+            OutlinedButton(onClick = { recordElapsedTime(); selected = null; mental = false; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("Practice another mode") }
         } else {
             val title = if (isMental) "Mental arithmetic" else kind!!.name.lowercase().replaceFirstChar { it.uppercase() }
             Text(title, color = PracticeOcean, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
