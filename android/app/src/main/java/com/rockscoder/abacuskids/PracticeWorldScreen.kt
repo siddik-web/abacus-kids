@@ -1,6 +1,7 @@
 package com.rockscoder.abacuskids
 
 import android.speech.tts.TextToSpeech
+import android.os.SystemClock
 import android.media.MediaPlayer
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -11,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,28 +40,29 @@ fun PracticeWorldScreen(
     onFinish: (DrillSummaryData, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selected by remember { mutableStateOf<DrillKind?>(null) }
-    var mental by remember { mutableStateOf(false) }
-    var level by remember(profile.id, profile.track) { mutableIntStateOf(1) }
-    var stage by remember(profile.id) { mutableIntStateOf(1) }
-    var pendingLevel by remember { mutableIntStateOf(1) }
-    var pendingStage by remember { mutableIntStateOf(1) }
-    var itemIndex by remember { mutableIntStateOf(0) }
-    var correct by remember { mutableIntStateOf(0) }
-    var total by remember { mutableIntStateOf(0) }
-    var entry by remember { mutableStateOf("") }
-    var feedback by remember { mutableStateOf<String?>(null) }
-    var flashVisible by remember { mutableStateOf(true) }
-    var rhythmBeat by remember { mutableIntStateOf(0) }
-    var boardValue by remember { mutableLongStateOf(0L) }
-    var listeningDone by remember { mutableStateOf(false) }
-    var listeningReplay by remember { mutableIntStateOf(0) }
+    var selected by rememberSaveable(profile.id) { mutableStateOf<DrillKind?>(null) }
+    var mental by rememberSaveable(profile.id) { mutableStateOf(false) }
+    var level by rememberSaveable(profile.id, profile.track) { mutableIntStateOf(1) }
+    var stage by rememberSaveable(profile.id) { mutableIntStateOf(1) }
+    var pendingLevel by rememberSaveable(profile.id) { mutableIntStateOf(1) }
+    var pendingStage by rememberSaveable(profile.id) { mutableIntStateOf(1) }
+    var itemIndex by rememberSaveable(profile.id) { mutableIntStateOf(0) }
+    var correct by rememberSaveable(profile.id) { mutableIntStateOf(0) }
+    var total by rememberSaveable(profile.id) { mutableIntStateOf(0) }
+    var entry by rememberSaveable(profile.id) { mutableStateOf("") }
+    var feedback by rememberSaveable(profile.id) { mutableStateOf<String?>(null) }
+    var flashVisible by rememberSaveable(profile.id) { mutableStateOf(true) }
+    var rhythmBeat by rememberSaveable(profile.id) { mutableIntStateOf(0) }
+    var boardValue by rememberSaveable(profile.id) { mutableLongStateOf(0L) }
+    var listeningDone by rememberSaveable(profile.id) { mutableStateOf(false) }
+    var listeningReplay by rememberSaveable(profile.id) { mutableIntStateOf(0) }
     val metronome = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
-    var remaining by remember { mutableIntStateOf(180) }
-    var running by remember { mutableStateOf(false) }
-    var finished by remember { mutableStateOf(false) }
-    var looking by remember { mutableStateOf(false) }
-    var recent by remember { mutableStateOf(emptyList<Boolean>()) }
+    var remaining by rememberSaveable(profile.id) { mutableIntStateOf(180) }
+    var running by rememberSaveable(profile.id) { mutableStateOf(false) }
+    var finished by rememberSaveable(profile.id) { mutableStateOf(false) }
+    var resultSaved by rememberSaveable(profile.id) { mutableStateOf(false) }
+    var looking by rememberSaveable(profile.id) { mutableStateOf(false) }
+    var recent by rememberSaveable(profile.id) { mutableStateOf(emptyList<Boolean>()) }
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
@@ -82,7 +85,13 @@ fun PracticeWorldScreen(
             if (event == Lifecycle.Event.ON_STOP) running = false
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            tts?.stop()
+            voicePlayer?.setOnCompletionListener(null)
+            voicePlayer?.release()
+            metronome.stopTone()
+        }
     }
 
     LaunchedEffect(running) {
@@ -130,9 +139,15 @@ fun PracticeWorldScreen(
 
     LaunchedEffect(running, finished) {
         if (running && !finished) {
+            var lastTick = SystemClock.elapsedRealtime()
             while (remaining > 0 && running && !finished) {
-                delay(1_000)
-                remaining -= 1
+                delay(250)
+                val now = SystemClock.elapsedRealtime()
+                val elapsedWholeSeconds = ((now - lastTick) / 1_000L).toInt()
+                if (elapsedWholeSeconds > 0) {
+                    remaining = (remaining - elapsedWholeSeconds).coerceAtLeast(0)
+                    lastTick += elapsedWholeSeconds * 1_000L
+                }
             }
             if (remaining <= 0) {
                 running = false
@@ -218,6 +233,7 @@ fun PracticeWorldScreen(
         recent = emptyList()
         remaining = 180
         finished = false
+        resultSaved = false
         flashVisible = true
         rhythmBeat = 0
         running = true
@@ -286,10 +302,13 @@ fun PracticeWorldScreen(
             Text("$correct correct answers out of $total", color = PracticeOcean)
             Text(if (isMental) "You reached mental stage $stage." else "You finished at level $level.", color = Color(0xFF688092))
             Button(onClick = {
-                val elapsed = (180 - remaining).coerceAtLeast(0)
-                onFinish(DrillSummaryData(if (isMental) "MENTAL" else kind!!.name, correct, total, stars, if (isMental) stage else level), elapsed)
-                selected = null; mental = false; finished = false
-            }, modifier = Modifier.fillMaxWidth()) { Text("Save result & continue") }
+                if (!resultSaved) {
+                    resultSaved = true
+                    val elapsed = (180 - remaining).coerceAtLeast(0)
+                    onFinish(DrillSummaryData(if (isMental) "MENTAL" else kind!!.name, correct, total, stars, if (isMental) stage else level), elapsed)
+                    selected = null; mental = false; finished = false
+                }
+            }, enabled = !resultSaved, modifier = Modifier.fillMaxWidth()) { Text(if (resultSaved) "Result saved" else "Save result & continue") }
             OutlinedButton(onClick = { selected = null; mental = false; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("Practice another mode") }
         } else {
             val title = if (isMental) "Mental arithmetic" else kind!!.name.lowercase().replaceFirstChar { it.uppercase() }

@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.rockscoder.abacuskids.domain.ChildProfile
@@ -67,6 +68,26 @@ class PracticeWorldTest {
         composeRule.onNodeWithText("🧠 Mental arithmetic").performClick()
         composeRule.onNodeWithText("Mental arithmetic").assertExists()
         composeRule.onNodeWithText("Stage 1 / 4").assertExists()
+        composeRule.onNodeWithText("Check answer  ✓").assertExists()
+    }
+
+
+    @Test
+    fun activePracticeSessionRestoresAfterSavedStateRecreation() {
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent {
+            MaterialTheme {
+                PracticeWorldScreen(profile = profile, onBack = {}, onFinish = { _, _ -> })
+            }
+        }
+        composeRule.onNodeWithText("⚡ Flash numbers").performClick()
+        composeRule.onNodeWithText("Pause").performClick()
+        composeRule.onNodeWithText("Resume practice").assertExists()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithText("Flash").assertExists()
+        composeRule.onNodeWithText("Resume practice").assertExists()
         composeRule.onNodeWithText("Check answer  ✓").assertExists()
     }
 
