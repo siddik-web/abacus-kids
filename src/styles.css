@@ -391,3 +391,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .map-progress span { transition:none; }
 }
+
+
+/* Interactive Soroban — clear value readout and accessible bead controls. */
+.soroban-stage { display:grid; gap:10px; width:100%; justify-items:center; }
+.soroban-toolbar { display:grid; grid-template-columns:1fr auto; align-items:center; gap:3px 12px; width:min(100%,560px); padding:11px 15px; border:1px solid #e1edf5; border-radius:17px; background:linear-gradient(135deg,#f8fcff,#edf8f5); }
+.soroban-value-label { color:#71879a; font-size:.66rem; font-weight:900; letter-spacing:1.15px; }
+.soroban-value { grid-column:2; grid-row:1 / span 2; color:#245c65; font-size:1.7rem; font-variant-numeric:tabular-nums; }
+.soroban-instruction { color:#607b8c; font-size:.78rem; }
+.soroban-stage .soroban { display:block; max-width:100%; overflow:visible; }
+.soroban-stage .soroban [role='button']:focus { outline:none; filter:drop-shadow(0 0 4px #1769aa); }
+.soroban-stage .soroban [role='button']:focus-visible { outline:none; filter:drop-shadow(0 0 5px #1769aa); }
