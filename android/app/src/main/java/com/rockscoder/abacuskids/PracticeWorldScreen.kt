@@ -1,0 +1,245 @@
+package com.rockscoder.abacuskids
+
+import android.speech.tts.TextToSpeech
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rockscoder.abacuskids.domain.*
+import kotlinx.coroutines.delay
+import java.util.Locale
+import kotlin.random.Random
+
+private val PracticeOcean = Color(0xFF153C59)
+private val PracticeTeal = Color(0xFF2B9C91)
+private val PracticeSand = Color(0xFFFFF8EC)
+
+@Composable
+fun PracticeWorldScreen(
+    profile: ChildProfile,
+    onBack: () -> Unit,
+    onFinish: (DrillSummaryData, Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var selected by remember { mutableStateOf<DrillKind?>(null) }
+    var mental by remember { mutableStateOf(false) }
+    var level by remember(profile.id, profile.track) { mutableIntStateOf(1) }
+    var stage by remember(profile.id) { mutableIntStateOf(1) }
+    var itemIndex by remember { mutableIntStateOf(0) }
+    var correct by remember { mutableIntStateOf(0) }
+    var total by remember { mutableIntStateOf(0) }
+    var entry by remember { mutableStateOf("") }
+    var feedback by remember { mutableStateOf<String?>(null) }
+    var remaining by remember { mutableIntStateOf(180) }
+    var running by remember { mutableStateOf(false) }
+    var finished by remember { mutableStateOf(false) }
+    var looking by remember { mutableStateOf(false) }
+    var revealed by remember { mutableStateOf(false) }
+    var recent by remember { mutableStateOf(emptyList<Boolean>()) }
+    var sessionStarted by remember { mutableLongStateOf(0L) }
+    val context = LocalContext.current
+    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+
+    DisposableEffect(Unit) {
+        var engine: TextToSpeech? = null
+        val instance = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) engine?.language = Locale.US
+        }
+        engine = instance
+        tts = instance
+        onDispose { instance.stop(); instance.shutdown(); tts = null }
+    }
+
+    val kind = selected
+    val isMental = mental
+    val currentItem = remember(kind, isMental, profile.track, level, stage, itemIndex) {
+        val random = Random(0xABAC + itemIndex * 97 + level * 13 + stage)
+        if (isMental) {
+            val max = when (MentalEngine.difficultyFor(stage)) { 1 -> 9; 2 -> 99; else -> 999 }
+            val first = random.nextInt(1, max + 1)
+            val second = random.nextInt(1, max + 1)
+            DrillItem(listOf(first, if (random.nextBoolean()) second else -minOf(second, first)))
+        } else if (kind != null) {
+            DrillEngine.makeItem(kind, profile.track, level, SeededRandom(0xABAC + itemIndex * 97 + level * 13))
+        } else null
+    }
+    val plan = if (isMental) MentalEngine.questionPlan(stage, itemIndex, looking) else null
+
+    LaunchedEffect(running, finished) {
+        if (running && !finished) {
+            while (remaining > 0 && running && !finished) {
+                delay(1_000)
+                remaining -= 1
+            }
+            if (remaining <= 0) {
+                running = false
+                finished = true
+            }
+        }
+    }
+
+    LaunchedEffect(isMental, itemIndex, running) {
+        if (isMental && running && MentalEngine.isVisualizationTurn(itemIndex)) {
+            looking = true
+            revealed = true
+            delay(MentalEngine.LOOK_MS)
+            looking = false
+            revealed = false
+        }
+    }
+
+    fun begin(mode: DrillKind?, mentalMode: Boolean) {
+        selected = mode
+        mental = mentalMode
+        level = if (mentalMode) stage else 1
+        itemIndex = 0
+        correct = 0
+        total = 0
+        entry = ""
+        feedback = null
+        recent = emptyList()
+        remaining = 180
+        sessionStarted = System.currentTimeMillis()
+        finished = false
+        running = true
+    }
+
+    fun submitAnswer() {
+        val item = currentItem ?: return
+        if (!running || looking || entry.isBlank()) return
+        val value = entry.toIntOrNull() ?: return
+        val right = value == DrillEngine.answer(item)
+        total += 1
+        if (right) correct += 1
+        val updated = recent + right
+        recent = updated.takeLast(5)
+        if (isMental) {
+            val nextStage = MentalEngine.stageStep(stage, recent)
+            if (nextStage != stage) {
+                stage = nextStage
+                recent = emptyList()
+            }
+        } else {
+            val nextLevel = DrillEngine.nextLevel(level, recent)
+            if (nextLevel != level) {
+                level = nextLevel
+                recent = emptyList()
+            }
+        }
+        feedback = if (right) "Excellent! That's right." else "Good try! The answer was ${DrillEngine.answer(item)}."
+        entry = ""
+        itemIndex += 1
+    }
+
+    Column(
+        modifier.fillMaxSize().background(PracticeSand).verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("← Back") }
+            Spacer(Modifier.weight(1f))
+            Text("PRACTICE WORLD", color = PracticeTeal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
+        }
+        if (selected == null && !mental) {
+            Text("Choose your challenge", color = PracticeOcean, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Short, focused adventures to sharpen your number skills.", color = Color(0xFF688092))
+            listOf(
+                Triple(DrillKind.FLASH, "⚡ Flash numbers", "See a number, then solve it."),
+                Triple(DrillKind.RHYTHM, "🥁 Rhythm challenge", "Follow the beat and keep the number moving."),
+                Triple(DrillKind.LISTENING, "🎧 Listening challenge", "Listen carefully to each spoken term.")
+            ).forEach { (mode, title, subtitle) ->
+                ModeCard(title, subtitle, onClick = { begin(mode, false) })
+            }
+            ModeCard("🧠 Mental arithmetic", "Picture the beads, then solve in your head.", onClick = { begin(null, true) })
+        } else if (finished) {
+            val stars = if (isMental) DrillEngine.starsFor(correct, total) else DrillEngine.starsFor(correct, total)
+            Text(if (isMental) "Mental quest complete!" else "Practice complete!", color = PracticeOcean, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            Text("⭐ $stars stars", color = PracticeTeal, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("$correct correct answers out of $total", color = PracticeOcean)
+            Text(if (isMental) "You reached mental stage $stage." else "You finished at level $level.", color = Color(0xFF688092))
+            Button(onClick = {
+                val elapsed = ((System.currentTimeMillis() - sessionStarted) / 1000L).toInt().coerceAtLeast(0)
+                onFinish(DrillSummaryData(if (isMental) "MENTAL" else kind!!.name, correct, total, stars, if (isMental) stage else level), elapsed)
+                selected = null; mental = false; finished = false
+            }, modifier = Modifier.fillMaxWidth()) { Text("Save result & continue") }
+            OutlinedButton(onClick = { selected = null; mental = false; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("Practice another mode") }
+        } else {
+            val title = if (isMental) "Mental arithmetic" else kind!!.name.lowercase().replaceFirstChar { it.uppercase() }
+            Text(title, color = PracticeOcean, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+            LinearProgressIndicator(progress = { remaining / 180f }, modifier = Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Time: ${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}", color = PracticeOcean, fontWeight = FontWeight.Bold)
+                Text(if (isMental) "Stage $stage / 4" else "Level $level / 5", color = PracticeTeal, fontWeight = FontWeight.Bold)
+            }
+            Text("⭐ $correct correct  ·  $total answered", color = Color(0xFF688092))
+            if (isMental) {
+                Text(MentalEngine.stageById(stage).voice, color = Color(0xFF688092))
+                if (plan?.kind == MentalQuestionKind.VISUALIZATION) {
+                    Text(if (looking) "Look closely — remember the beads!" else "Now picture the number in your mind.", color = PracticeTeal, fontWeight = FontWeight.Bold)
+                    if (revealed) NumberSequence(item = currentItem)
+                } else if (plan?.showAbacus == true) {
+                    Text(if (plan.fade == MentalFade.FULL) "Use the full abacus" else "Imagine the fading beads", color = PracticeTeal)
+                    NumberSequence(currentItem, faded = plan.fade != MentalFade.FULL)
+                } else NumberSequence(currentItem)
+            } else when (kind) {
+                DrillKind.FLASH -> {
+                    Text("Look at this number", color = Color(0xFF688092))
+                    Text(currentItem?.let { DrillEngine.answer(it).toString() } ?: "—", color = PracticeOcean, fontSize = 54.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+                DrillKind.RHYTHM -> {
+                    Text("Follow the rhythm · ${DrillEngine.rhythmTiming(level).bpm} BPM", color = PracticeTeal, fontWeight = FontWeight.Bold)
+                    Text(currentItem?.let { DrillEngine.text(it) } ?: "—", color = PracticeOcean, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+                DrillKind.LISTENING -> {
+                    Text("Listen to the number sequence", color = Color(0xFF688092))
+                    Button(onClick = {
+                        currentItem?.let { item -> item.terms.forEachIndexed { index, _ -> tts?.speak(DrillEngine.termSpeech(item, index), TextToSpeech.QUEUE_ADD, null, "term-$index") } }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("▶ Play spoken sequence") }
+                    Text("Use replay as often as you need.", color = Color(0xFF688092), fontSize = 12.sp)
+                }
+                null -> Unit
+            }
+            OutlinedTextField(
+                value = entry, onValueChange = { value -> entry = value.filter(Char::isDigit).take(5) },
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Your answer" },
+                label = { Text("Your answer") }, singleLine = true
+            )
+            Button(onClick = { submitAnswer() }, enabled = running && !looking && entry.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Check answer  ✓") }
+            feedback?.let { Text(it, color = PracticeTeal, fontWeight = FontWeight.SemiBold) }
+            OutlinedButton(onClick = { running = false; finished = true }, modifier = Modifier.fillMaxWidth()) { Text("Finish session") }
+        }
+    }
+}
+
+@Composable
+private fun ModeCard(title: String, subtitle: String, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, color = PracticeOcean, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = Color(0xFF688092), fontSize = 13.sp)
+        }
+    }
+}
+
+@Composable
+private fun NumberSequence(item: DrillItem?, faded: Boolean = false) {
+    Text(
+        item?.let { DrillEngine.text(it) } ?: "—",
+        color = if (faded) Color(0xFFB5C1C5) else PracticeOcean,
+        fontSize = 32.sp, fontWeight = FontWeight.ExtraBold,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+    )
+}
