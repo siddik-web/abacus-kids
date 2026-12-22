@@ -116,10 +116,10 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
         containerColor = Sand,
         bottomBar = {
             if (activeLesson == null) NavigationBar(containerColor = Color.White, windowInsets = WindowInsets.navigationBars) {
-                val tabs = listOf(Triple("Home", Icons.Rounded.Home, 0), Triple("Explore", Icons.Rounded.Explore, 1), Triple("Practice", Icons.Rounded.PlayArrow, 2), Triple("Parents", Icons.Rounded.FamilyRestroom, 3))
+                val tabs = listOf(Triple("Home", Icons.Rounded.Home, 0), Triple("Explore", Icons.Rounded.Explore, 1), Triple("Practice", Icons.Rounded.PlayArrow, 2), Triple("Rewards", Icons.Rounded.Stars, 3), Triple("Parents", Icons.Rounded.FamilyRestroom, 4))
                 tabs.forEach { (label, icon, index) ->
                     NavigationBarItem(selected = tab == index, onClick = {
-                        if (index == 3) context.startActivity(Intent(context, BackupActivity::class.java)) else tab = index
+                        if (index == 4) context.startActivity(Intent(context, BackupActivity::class.java)) else tab = index
                     }, icon = { Icon(icon, contentDescription = label) }, label = { Text(label) })
                 }
             }
@@ -129,7 +129,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
             0 -> HomeDashboard(state, Modifier.padding(padding), { profileDialog = true }, { createDialog = true }, {
                 tab = 1
                 activeLesson = state.nextLesson
-            }, { tab = 4 })
+            }, { tab = 5 })
             1 -> {
                 if (activeLesson != null) {
                     LessonPlayerScreen(
@@ -155,7 +155,8 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
                     modifier = Modifier.padding(padding)
                 )
             }
-            4 -> SorobanExplorerScreen(onBack = { tab = 0 }, modifier = Modifier.padding(padding))
+            3 -> state.activeProfile?.let { profile -> RewardMapScreen(profile = profile, modifier = Modifier.padding(padding)) }
+            5 -> SorobanExplorerScreen(onBack = { tab = 0 }, modifier = Modifier.padding(padding))
         }
     }
 }
