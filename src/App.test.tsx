@@ -192,6 +192,30 @@ describe('parent gate', () => {
 });
 
 describe('parent area', () => {
+  it('shows a clear family overview with progress, next lesson and quick stats', () => {
+    render(<App />);
+    openParentArea();
+    expect(screen.getByRole('heading', { name: /Parent dashboard/ })).toBeInTheDocument();
+    const overview = screen.getByRole('region', { name: 'Learning overview' });
+    expect(overview).toHaveTextContent("Explorer's journey");
+    expect(overview).toHaveTextContent('Next up: Numbers 1 to 4');
+    expect(within(overview).getByRole('img', { name: '0% of lessons completed' })).toBeInTheDocument();
+    expect(overview).toHaveTextContent('Stars');
+    expect(overview).toHaveTextContent('Today’s play');
+    expect(screen.getByRole('heading', { name: 'Children & profiles' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Backup & data' })).toBeInTheDocument();
+  });
+
+  it('updates the parent overview when switching child profiles', () => {
+    useProgress.getState().addProfile('Mia');
+    render(<App />);
+    openParentArea();
+    const children = screen.getByRole('group', { name: 'Choose a child' });
+    fireEvent.click(within(children).getByRole('button', { name: /Mia/ }));
+    expect(screen.getByRole('region', { name: 'Learning overview' })).toHaveTextContent("Mia's journey");
+    expect(active().name).toBe('Mia');
+  });
+
   it('sets the daily limit', () => {
     render(<App />);
     openParentArea();
