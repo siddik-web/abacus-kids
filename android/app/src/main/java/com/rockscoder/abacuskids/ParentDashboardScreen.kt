@@ -54,7 +54,7 @@ fun ParentDashboardScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var passed by rememberSaveable { mutableStateOf(false) }
+    var passed by remember { mutableStateOf(false) }
     var challenge by remember { mutableStateOf(ParentGateChallenge.create()) }
     var answer by rememberSaveable { mutableStateOf("") }
     var gateError by rememberSaveable { mutableStateOf(false) }
