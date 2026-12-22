@@ -41,9 +41,10 @@ class ProfileRepository(private val dao: ChildProfileDao, private val gson: com.
         save(current.copy(name = name.trim().take(20).ifBlank { current.name }, avatar = safeAvatar))
     }
 
-    suspend fun removeProfile(id: String) {
-        if (dao.count() <= 1) return
+    suspend fun removeProfile(id: String): Boolean {
+        if (dao.count() <= 1 || profile(id) == null) return false
         dao.deleteById(id)
+        return true
     }
 
     suspend fun replaceProfiles(profiles: List<ChildProfile>) {
