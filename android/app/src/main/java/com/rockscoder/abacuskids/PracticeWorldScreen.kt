@@ -279,7 +279,7 @@ fun PracticeWorldScreen(
             pendingLevel = DrillEngine.nextLevel(level, updated)
             if (pendingLevel != level) recent = emptyList()
         }
-        feedback = if (right) "\u2705" else "\u274C ${DrillEngine.answer(item)}"
+        feedback = if (right) "\u2705" else "\u2717  ${DrillEngine.answer(item)}"
         entry = ""
         rhythmBeat = 0
     }
@@ -383,7 +383,6 @@ fun PracticeWorldScreen(
                         singleLine = true
                     )
                 }
-                feedback?.let { Text(it, color = PracticeOcean, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold) }
             }
         }
         if (finished && (selected != null || mental)) {
@@ -402,10 +401,15 @@ fun PracticeWorldScreen(
             }
         } else if (inSession) {
             val needsPad = isMental && plan?.input == MentalInput.PAD
-            if (!running && feedback == null) BigButton("\u25B6", "Resume practice", PracticeTeal, { running = true })
+            val answer = feedback
+            // The result takes the button's place, so it never gets squeezed under the beads.
+            if (answer != null) {
+                val right = answer == "\u2705"
+                BigButton(if (right) "\u2713" else answer, if (right) "Correct" else "Wrong answer", if (right) Color(0xFF2E9E4F) else Color(0xFFE8833A), {})
+            } else if (!running) BigButton("\u25B6", "Resume practice", PracticeTeal, { running = true })
             else BigButton(
                 "\u2713", "Check answer", PracticeTeal, { submitAnswer() },
-                enabled = running && feedback == null && !looking && if (needsPad) entry.isNotBlank() else (kind != DrillKind.LISTENING || listeningDone)
+                enabled = running && !looking && if (needsPad) entry.isNotBlank() else (kind != DrillKind.LISTENING || listeningDone)
             )
         }
     }
