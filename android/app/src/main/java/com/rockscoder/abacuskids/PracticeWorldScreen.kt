@@ -1,6 +1,8 @@
 package com.rockscoder.abacuskids
 
 import android.speech.tts.TextToSpeech
+import android.media.AudioManager
+import android.media.ToneGenerator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +45,8 @@ fun PracticeWorldScreen(
     var entry by remember { mutableStateOf("") }
     var feedback by remember { mutableStateOf<String?>(null) }
     var flashVisible by remember { mutableStateOf(true) }
+    var rhythmBeat by remember { mutableIntStateOf(0) }
+    val metronome = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
     var remaining by remember { mutableIntStateOf(180) }
     var running by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
@@ -52,6 +56,10 @@ fun PracticeWorldScreen(
     var sessionStarted by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+
+    DisposableEffect(metronome) {
+        onDispose { metronome.release() }
+    }
 
     DisposableEffect(Unit) {
         var engine: TextToSpeech? = null
@@ -142,13 +150,14 @@ fun PracticeWorldScreen(
         sessionStarted = System.currentTimeMillis()
         finished = false
         flashVisible = true
+        rhythmBeat = 0
         running = true
     }
 
-    fun submitAnswer() {
+    fun submitAnswer(timedOut: Boolean = false) {
         val item = currentItem ?: return
-        if (!running || looking || entry.isBlank()) return
-        val value = entry.toIntOrNull() ?: return
+        if (!running || looking || (!timedOut && entry.isBlank())) return
+        val value = if (timedOut) Int.MIN_VALUE else entry.toIntOrNull() ?: return
         val right = value == DrillEngine.answer(item)
         total += 1
         if (right) correct += 1
@@ -169,6 +178,20 @@ fun PracticeWorldScreen(
         }
         feedback = if (right) "Excellent! That's right." else "Good try! The answer was ${DrillEngine.answer(item)}."
         entry = ""
+        rhythmBeat = 0
+    }
+
+    LaunchedEffect(kind, itemIndex, running, feedback, level) {
+        if (kind == DrillKind.RHYTHM && running && feedback == null) {
+            val timing = DrillEngine.rhythmTiming(level)
+            rhythmBeat = 0
+            repeat(timing.beats) { beatIndex ->
+                metronome.startTone(ToneGenerator.TONE_PROP_BEEP, 90)
+                rhythmBeat = beatIndex + 1
+                delay(timing.beatMs.toLong())
+            }
+            if (running && feedback == null) submitAnswer(timedOut = true)
+        }
     }
 
     Column(
@@ -227,7 +250,9 @@ fun PracticeWorldScreen(
                     Text(if (flashVisible) currentItem?.let { DrillEngine.answer(it).toString() } ?: "—" else "Your turn!", color = PracticeOcean, fontSize = if (flashVisible) 54.sp else 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.CenterHorizontally))
                 }
                 DrillKind.RHYTHM -> {
-                    Text("Follow the rhythm · ${DrillEngine.rhythmTiming(level).bpm} BPM", color = PracticeTeal, fontWeight = FontWeight.Bold)
+                    val timing = DrillEngine.rhythmTiming(level)
+                    Text("Follow the rhythm · ${timing.bpm} BPM · ${timing.beats} beats", color = PracticeTeal, fontWeight = FontWeight.Bold)
+                    Text("${rhythmBeat.coerceAtMost(timing.beats)} / ${timing.beats}", color = PracticeTeal, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
                     Text(currentItem?.let { DrillEngine.text(it) } ?: "—", color = PracticeOcean, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.CenterHorizontally))
                 }
                 DrillKind.LISTENING -> {
