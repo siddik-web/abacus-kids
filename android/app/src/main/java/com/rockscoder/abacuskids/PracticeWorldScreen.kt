@@ -53,6 +53,7 @@ fun PracticeWorldScreen(
     var rhythmBeat by remember { mutableIntStateOf(0) }
     var boardValue by remember { mutableLongStateOf(0L) }
     var listeningDone by remember { mutableStateOf(false) }
+    var listeningReplay by remember { mutableIntStateOf(0) }
     val metronome = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
     var remaining by remember { mutableIntStateOf(180) }
     var running by remember { mutableStateOf(false) }
@@ -179,10 +180,11 @@ fun PracticeWorldScreen(
         }
     }
 
-    LaunchedEffect(kind, itemIndex, running, feedback) {
+    LaunchedEffect(kind, itemIndex, running, feedback, listeningReplay) {
         if (kind == DrillKind.LISTENING && running && feedback == null) {
             val item = currentItem ?: return@LaunchedEffect
             listeningDone = false
+            tts?.stop()
             item.terms.forEachIndexed { index, _ ->
                 tts?.speak(DrillEngine.termSpeech(item, index), if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "auto-term-$index")
                 delay(if (index == 0) 900 else 1_700)
@@ -328,9 +330,10 @@ fun PracticeWorldScreen(
                 }
                 DrillKind.LISTENING -> {
                     Text("Listen to the number sequence", color = Color(0xFF688092))
-                    Button(onClick = {
-                        currentItem?.let { item -> item.terms.forEachIndexed { index, _ -> tts?.speak(DrillEngine.termSpeech(item, index), if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "term-$index") } }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("▶ Play spoken sequence") }
+                    Button(
+                        onClick = { listeningDone = false; listeningReplay += 1 },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("▶ Replay spoken sequence") }
                     Text("Use replay as often as you need.", color = Color(0xFF688092), fontSize = 12.sp)
                 }
                 null -> Unit
