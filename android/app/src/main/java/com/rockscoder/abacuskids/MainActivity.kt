@@ -168,7 +168,7 @@ private fun AdventureHome(viewModel: AdventureHomeViewModel, practiceViewModel: 
                 )
             }
             3 -> state.activeProfile?.let { profile -> RewardMapScreen(profile = profile, modifier = Modifier.padding(padding)) }
-            4 -> ParentDashboardScreen(parentViewModel, onExit = { tab = 0 }, onBackup = { context.startActivity(Intent(context, BackupActivity::class.java)) }, modifier = Modifier.padding(padding))
+            4 -> ParentDashboardScreen(parentViewModel, onExit = { tab = if (state.dailyLimitReached) 6 else 0 }, onBackup = { context.startActivity(Intent(context, BackupActivity::class.java)) }, modifier = Modifier.padding(padding))
             5 -> SorobanExplorerScreen(onBack = { tab = 0 }, modifier = Modifier.padding(padding))
             6 -> DailyRestScreen(onParentAccess = { tab = 4 }, modifier = Modifier.padding(padding))
         }
