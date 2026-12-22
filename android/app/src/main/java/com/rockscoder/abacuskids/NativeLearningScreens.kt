@@ -1,6 +1,7 @@
 package com.rockscoder.abacuskids
 
 import android.media.MediaPlayer
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -54,6 +56,7 @@ import com.rockscoder.abacuskids.domain.Track
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
 
 private val MapOcean = Color(0xFF153C59)
 private val MapTeal = Color(0xFF2B9C91)
@@ -158,6 +161,8 @@ fun LessonPlayerScreen(
     onResult: (LessonSessionResult, Int) -> Unit,
     onExit: () -> Unit,
     onTimeSpent: (Int) -> Unit = {},
+    remainingAllowedSeconds: Int = Int.MAX_VALUE,
+    onLimitReached: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val problems = remember(lesson.id) { LessonEngine.sessionProblems(lesson) }
@@ -167,7 +172,12 @@ fun LessonPlayerScreen(
     var value by remember(lesson.id) { mutableLongStateOf(0L) }
     var showHint by remember(lesson.id) { mutableStateOf(false) }
     var startedAt by remember(lesson.id) { mutableStateOf(0L) }
-    var sessionStartedAt by remember(lesson.id) { mutableStateOf(0L) }
+    val timeTracker = remember(lesson.id) { ForegroundTimeTracker() }
+    var sessionElapsedSeconds by remember(lesson.id) { mutableIntStateOf(0) }
+    var recordedSeconds by remember(lesson.id) { mutableIntStateOf(0) }
+    var sessionLimitSeconds by remember(lesson.id) { mutableIntStateOf(Int.MAX_VALUE) }
+    var foreground by remember(lesson.id) { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
+    var limitHandled by remember(lesson.id) { mutableStateOf(false) }
     var result by remember(lesson.id) { mutableStateOf<LessonSessionResult?>(null) }
     var replayIntro by remember(lesson.id) { mutableIntStateOf(0) }
     val context = LocalContext.current
@@ -179,7 +189,19 @@ fun LessonPlayerScreen(
             MediaPlayer.create(context, resource)?.apply { start() }
         } else null
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) player?.pause()
+            when (event) {
+                Lifecycle.Event.ON_STOP -> {
+                    player?.pause()
+                    foreground = false
+                    timeTracker.pause(SystemClock.elapsedRealtime())
+                    checkpointTime()
+                }
+                Lifecycle.Event.ON_START -> {
+                    foreground = true
+                    if (phase == "problem" || phase == "feedback") timeTracker.start(SystemClock.elapsedRealtime())
+                }
+                else -> Unit
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
@@ -190,12 +212,44 @@ fun LessonPlayerScreen(
     val problem = problems.getOrNull(index)
     val hint = remember(problem, lesson.rods) { problem?.let { HintEngine.buildHint(it, lesson.rods) } }
 
+    fun checkpointTime() {
+        val measured = (timeTracker.elapsedMillis(SystemClock.elapsedRealtime()) / 1_000L).toInt()
+        val elapsed = if (sessionLimitSeconds == Int.MAX_VALUE) measured else measured.coerceAtMost(sessionLimitSeconds)
+        sessionElapsedSeconds = elapsed
+        val unrecorded = (elapsed - recordedSeconds).coerceAtLeast(0)
+        if (unrecorded > 0) {
+            onTimeSpent(unrecorded)
+            recordedSeconds = elapsed
+        }
+    }
+
     fun leaveLesson() {
-        if (sessionStartedAt > 0L && phase != "result") {
-            val elapsed = ((System.currentTimeMillis() - sessionStartedAt).coerceAtLeast(0L) / 1000L).toInt()
-            onTimeSpent(elapsed)
+        if (phase != "result" && phase != "intro") {
+            timeTracker.pause(SystemClock.elapsedRealtime())
+            checkpointTime()
         }
         onExit()
+    }
+
+    LaunchedEffect(phase, foreground, sessionLimitSeconds) {
+        if ((phase == "problem" || phase == "feedback") && foreground) {
+            while ((phase == "problem" || phase == "feedback") && foreground) {
+                delay(250)
+                val elapsed = (timeTracker.elapsedMillis(SystemClock.elapsedRealtime()) / 1_000L).toInt()
+                sessionElapsedSeconds = elapsed
+                if (sessionLimitSeconds != Int.MAX_VALUE && elapsed >= sessionLimitSeconds) {
+                    timeTracker.pause(SystemClock.elapsedRealtime())
+                    checkpointTime()
+                    if (!limitHandled) {
+                        limitHandled = true
+                        phase = "limit"
+                        onLimitReached()
+                    }
+                    break
+                }
+                if (elapsed - recordedSeconds >= 10) checkpointTime()
+            }
+        }
     }
 
     fun begin() {
@@ -204,7 +258,11 @@ fun LessonPlayerScreen(
         value = problems.firstOrNull()?.let { LessonEngine.startValue(it).toLong() } ?: 0L
         showHint = false
         startedAt = System.currentTimeMillis()
-        sessionStartedAt = startedAt
+        timeTracker.reset(SystemClock.elapsedRealtime(), foreground)
+        sessionElapsedSeconds = 0
+        recordedSeconds = 0
+        sessionLimitSeconds = remainingAllowedSeconds.coerceAtLeast(0)
+        limitHandled = false
         phase = "problem"
     }
 
@@ -223,9 +281,14 @@ fun LessonPlayerScreen(
             startedAt = System.currentTimeMillis()
             phase = "problem"
         } else {
+            timeTracker.pause(SystemClock.elapsedRealtime())
+            val elapsed = (timeTracker.elapsedMillis(SystemClock.elapsedRealtime()) / 1_000L).toInt()
+            sessionElapsedSeconds = elapsed
+            val unrecorded = (elapsed - recordedSeconds).coerceAtLeast(0)
             val completed = LessonEngine.evaluateSession(lesson, attempts)
             result = completed
-            onResult(completed, ((System.currentTimeMillis() - sessionStartedAt).coerceAtLeast(0L) / 1000L).toInt())
+            onResult(completed, unrecorded)
+            recordedSeconds = elapsed
             phase = "result"
         }
     }
@@ -311,6 +374,12 @@ fun LessonPlayerScreen(
                     }
                     Button(onClick = ::advance, modifier = Modifier.fillMaxWidth()) { Text(if (index + 1 == problems.size) "See my result" else "Next question  →") }
                 }
+            }
+            "limit" -> {
+                Text("🌙", fontSize = 58.sp)
+                Text("Adventure break time!", color = MapOcean, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Today's learning time is complete. Your progress is safe. Take a break and come back tomorrow.", color = MapMuted, textAlign = TextAlign.Center)
+                Button(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
             }
             "result" -> {
                 val summary = result
