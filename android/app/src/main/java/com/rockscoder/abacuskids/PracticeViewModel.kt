@@ -18,3 +18,11 @@ class PracticeViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 }
+
+class PracticeViewModelFactory(private val container: AppContainer) : androidx.lifecycle.ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        require(modelClass.isAssignableFrom(PracticeViewModel::class.java))
+        return PracticeViewModel(container) as T
+    }
+}
