@@ -70,7 +70,7 @@ describe('home', () => {
     expect(within(map).getByText('1 of 8 stops explored')).toBeInTheDocument();
     expect(within(map).getByRole('progressbar', { name: 'Learning map progress' })).toHaveAttribute('aria-valuenow', '13');
     expect(within(map).getByText('Island explored')).toBeInTheDocument();
-    expect(within(map).getByText(/Next stop:/)).toHaveTextContent('Adding 1 to 4');
+    expect(within(map).getByText(/Next stop:/)).toHaveTextContent('The heaven bead');
   });
 
   it('shows the lessons with the Rewards tab, and the rewards for a new child', () => {
@@ -111,7 +111,7 @@ describe('home', () => {
     patchActive((p) => addTime({ ...p, dailyLimitMin: 15 }, TODAY(), 600));
     render(<App />);
     expect(screen.queryByRole('region', { name: 'Time to rest' })).toBeNull();
-    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByRole('button', { name: /Numbers 1 to 4/ })).toBeInTheDocument();
   });
 
   it('lets children pick who is playing when there is more than one', () => {
@@ -146,7 +146,7 @@ describe('parent gate', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Parents' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByRole('button', { name: /Numbers 1 to 4/ })).toBeInTheDocument();
   });
 });
 
@@ -251,7 +251,7 @@ describe('parent area', () => {
     render(<App />);
     openParentArea();
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByText('Numbers 1 to 4')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Adventure learning map' })).getByRole('button', { name: /Numbers 1 to 4/ })).toBeInTheDocument();
   });
 });
 
