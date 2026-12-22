@@ -43,6 +43,14 @@ afterEach(() => {
 });
 
 describe('home', () => {
+  it('shows the Adventure Island welcome, progress summary and a working start action', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /Ahoy, Explorer/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Learning progress' })).toHaveTextContent('0/8');
+    fireEvent.click(screen.getByRole('button', { name: /Start your adventure/ }));
+    expect(screen.getByRole('heading', { name: 'Numbers 1 to 4' })).toBeInTheDocument();
+  });
+
   it('shows the lessons with the Rewards tab, and the rewards for a new child', () => {
     render(<App />);
     expect(screen.getByText('Numbers 1 to 4')).toBeInTheDocument();
