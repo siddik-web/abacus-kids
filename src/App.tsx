@@ -45,6 +45,10 @@ export default function App() {
   const lessons = useMemo(() => orderLessons(allLessons, track), [track]);
   const open = useMemo(() => openLessons(lessons, child), [lessons, child]);
   const streak = visibleStreak(child.streak, today);
+  const completedCount = lessons.filter((lesson) => child.completed.includes(lesson.id)).length;
+  const progressPercent = lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
+  const nextLesson = lessons.find((lesson) => open.has(lesson.id) && !child.completed.includes(lesson.id))
+    ?? lessons.find((lesson) => open.has(lesson.id));
 
   const playing = active !== null || drill !== null || mental;
   usePlayTimer(playing, logTime);
@@ -214,24 +218,45 @@ export default function App() {
           {view === 'lessons' && (
             <>
             <div className="section-heading lesson-heading"><div><span className="eyebrow">EXPLORE & LEARN</span><h2>Your learning trail</h2></div><span className="heading-deco" aria-hidden="true">🗺️</span></div>
-            <ol className="lessons adventure-lessons">
-              {lessons.map((l, i) => {
-                const isOpen = open.has(l.id);
-                const s = child.stars[l.id] ?? 0;
-                return (
-                  <li key={l.id}>
-                    <button className="lesson" disabled={!isOpen} onClick={() => setActiveLesson(l)}>
-                      <span className="num">{isOpen ? i + 1 : '🔒'}</span>
-                      <span className="name">{l.title}</span>
-                      <span className="mini-stars" role="img" aria-label={`${s} stars`}>
-                        {'★'.repeat(s)}
-                        {'☆'.repeat(3 - s)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
+            <section className="learning-map" aria-label="Adventure learning map">
+              <div className="map-overview">
+                <div>
+                  <span className="map-kicker">YOUR ISLAND PROGRESS</span>
+                  <strong>{completedCount} of {lessons.length} stops explored</strong>
+                </div>
+                <span className="map-percent">{progressPercent}%</span>
+              </div>
+              <div className="map-progress" role="progressbar" aria-label="Learning map progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
+                <span style={{ width: `${progressPercent}%` }} />
+              </div>
+              {nextLesson && (
+                <p className="map-next"><span aria-hidden="true">🧭</span> Next stop: <strong>{nextLesson.title}</strong></p>
+              )}
+              <ol className="lessons adventure-lessons map-stops">
+                {lessons.map((l, i) => {
+                  const isOpen = open.has(l.id);
+                  const isComplete = child.completed.includes(l.id);
+                  const isNext = nextLesson?.id === l.id;
+                  const s = child.stars[l.id] ?? 0;
+                  const stateClass = isComplete ? 'completed' : isNext ? 'current' : 'locked';
+                  return (
+                    <li key={l.id} className={`map-stop ${stateClass}`}>
+                      <button className="lesson" disabled={!isOpen} onClick={() => setActiveLesson(l)} aria-current={isNext ? 'step' : undefined}>
+                        <span className="num" aria-hidden="true">{isComplete ? '✓' : isOpen ? i + 1 : '🔒'}</span>
+                        <span className="name">
+                          {l.title}
+                          <small className="map-status">{isComplete ? 'Island explored' : isNext ? 'Ready to explore' : 'Unlock the previous stop first'}</small>
+                        </span>
+                        <span className="mini-stars" role="img" aria-label={`${s} stars`}>
+                          {'★'.repeat(s)}
+                          {'☆'.repeat(3 - s)}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
             </>
           )}
 
