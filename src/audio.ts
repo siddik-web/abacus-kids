@@ -124,7 +124,7 @@ export function speak(text: string) {
   const seq = speakSeq;
   const phraseId = PHRASE_TO_ID.get(text);
   if (phraseId && typeof Audio !== 'undefined') {
-    const url = `/voice/${activeVoice}/${phraseId}.wav`;
+    const url = `${import.meta.env.BASE_URL}voice/${activeVoice}/${phraseId}.wav`;
     if (!missingClips.has(url)) {
       try {
         let audio = clipCache.get(url);
