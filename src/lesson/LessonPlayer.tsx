@@ -106,7 +106,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
   if (phase === 'result') {
     const r = evaluateSession(lesson, attempts);
     return (
-      <section className="card center result-card">
+      <section className="card center result-card lesson-md">
         <h2>{r.mastered ? 'You did it! 🎉' : 'Good practice! 💪'}</h2>
         <div className="stars" role="img" aria-label={`${r.stars} stars`}>
           {[1, 2, 3].map((n) => (
@@ -133,27 +133,27 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
   }
 
   return (
-    <section className="card activity-card">
-      <div
-        className="progress"
-        role="progressbar"
-        aria-label="Lesson progress"
-        aria-valuemin={0}
-        aria-valuemax={problems.length}
-        aria-valuenow={index}
-        aria-valuetext={`Question ${index + 1} of ${problems.length}`}
-      >
-        <div className="progress-bar" style={{ width: `${(index / problems.length) * 100}%` }} />
-      </div>
-      <div className="row between">
-        <button className="btn ghost" onClick={() => (confirmStop ? onExit() : setConfirmStop(true))}>
-          {confirmStop ? 'Tap again to stop' : '✕ Stop'}
-        </button>
+    <section className="card activity-card lesson-md">
+      <div className="md-top-bar">
         <button
-          className="btn ghost"
-          aria-label="Hear the question again"
-          onClick={() => speak(spokenText(problemText(problem)))}
+          className={confirmStop ? 'md-icon-btn confirm' : 'md-icon-btn'}
+          aria-label={confirmStop ? 'Tap again to stop' : 'Stop'}
+          onClick={() => (confirmStop ? onExit() : setConfirmStop(true))}
         >
+          {confirmStop ? 'Stop?' : '✕'}
+        </button>
+        <div
+          className="progress"
+          role="progressbar"
+          aria-label="Lesson progress"
+          aria-valuemin={0}
+          aria-valuemax={problems.length}
+          aria-valuenow={index}
+          aria-valuetext={`Question ${index + 1} of ${problems.length}`}
+        >
+          <div className="progress-bar" style={{ width: `${(index / problems.length) * 100}%` }} />
+        </div>
+        <button className="md-icon-btn" aria-label="Hear the question again" onClick={() => speak(spokenText(problemText(problem)))}>
           🔊
         </button>
       </div>
