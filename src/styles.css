@@ -678,3 +678,29 @@ body {
   .activity-card .soroban-stage > .soroban { max-height: 42svh; }
   .activity-card .row.activity-actions .btn { min-height: 44px; }
 }
+
+/* Lesson completion: keep the layout still between answering, feedback and result.
+   The feedback takes the same slot and height as the Check / Hint bar. */
+.activity-card .feedback.answer-bar {
+  position: sticky;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 5;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
+  margin: 3px -4px calc(-4px - env(safe-area-inset-bottom));
+  padding: 9px;
+  border-radius: 17px;
+}
+.activity-card .answer-bar .big { margin: 0; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
+.activity-card .answer-bar .btn.big-btn { min-height: 52px; padding: 0 20px; font-size: 1.15rem; }
+.result-card { min-height: min(498px, calc(100svh - 150px)); align-content: center; }
+.adventure-header h1 { white-space: nowrap; }
+@media (max-width: 600px) {
+  .activity-card .feedback.answer-bar { margin-top: 2px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .activity-card .feedback.answer-bar { min-height: 64px; }
+  .activity-card .answer-bar .btn.big-btn { min-height: 44px; }
+}

@@ -106,7 +106,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
   if (phase === 'result') {
     const r = evaluateSession(lesson, attempts);
     return (
-      <section className="card center">
+      <section className="card center result-card">
         <h2>{r.mastered ? 'You did it! 🎉' : 'Good practice! 💪'}</h2>
         <div className="stars" role="img" aria-label={`${r.stars} stars`}>
           {[1, 2, 3].map((n) => (
@@ -183,7 +183,7 @@ export function LessonPlayer({ lesson, onFinish, onExit }: Props) {
       {showHint && !hint && problem.hint && phase === 'problem' && <p className="hint">{HINTS[problem.hint] ?? 'Look at the beads carefully.'}</p>}
 
       {phase === 'feedback' && (
-        <div className={lastCorrect ? 'feedback good' : 'feedback soft'} role="status">
+        <div className={lastCorrect ? 'feedback good answer-bar' : 'feedback soft answer-bar'} role="status">
           <p className="big">{lastCorrect ? 'Great job! ⭐' : `Nice try! The answer is ${expectedAnswer(problem)}`}</p>
           <button className="btn big-btn" onClick={next}>
             {index + 1 < problems.length ? 'Next ▶' : 'Finish'}
