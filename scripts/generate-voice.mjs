@@ -53,8 +53,13 @@ async function record(text) {
     if (res.ok) {
       const data = (await res.json()).candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
       if (data) return Buffer.from(data, 'base64');
-    } else if (res.status !== 429 && res.status < 500) {
-      throw new Error(`${res.status} ${await res.text()}`);
+    } else {
+      const body = await res.text();
+      if (res.status !== 429 && res.status < 500) throw new Error(`${res.status} ${body}`);
+      // say which limit was hit; waiting does not help with a daily one
+      const limits = [...body.matchAll(/"(quotaId|quotaValue|retryDelay)":\s*"([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);
+      console.log(`  ${res.status} ${limits.join(' ') || body.slice(0, 300)}`);
+      if (limits.some((l) => /quotaId=.*PerDay/.test(l))) throw new Error('Daily limit reached. Run again tomorrow to continue.');
     }
     if (attempt === 5) throw new Error('Gave up after 5 tries (rate or daily limit?). Run again later to continue.');
     console.log(`  waiting before retry (${res.status})`);
